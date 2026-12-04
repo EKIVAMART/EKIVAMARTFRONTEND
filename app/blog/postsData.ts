@@ -29,10 +29,10 @@ export const categories = ['All', 'Sellers', 'Buyers', 'Platform Updates', 'Comm
 
 export const posts: BlogPost[] = [
   {
-    slug: 'how-to-sell-on-faflora-and-reach-millions',
+    slug: 'how-to-sell-on-ekivamart-and-reach-millions',
     category: 'Sellers',
     tag: 'Getting Started',
-    title: 'How to Sell on Faflora and Reach Millions of Nigerian Shoppers',
+    title: 'How to Sell on EkivaMart and Reach Millions of Nigerian Shoppers',
     excerpt:
       'Your complete guide to setting up a vendor account, listing your first products, and building a reputation that converts browsers into loyal buyers.',
     readTime: '8 min read',
@@ -48,7 +48,7 @@ export const posts: BlogPost[] = [
     content: [
       {
         type: 'paragraph',
-        text: 'Nigeria\'s e-commerce landscape is expanding rapidly, and Faflora stands at the forefront of this growth. For small business owners, artisans, and established brands alike, selling online is no longer a luxury—it is a necessity. But how do you start, and more importantly, how do you stand out?',
+        text: 'Nigeria\'s e-commerce landscape is expanding rapidly, and EkivaMart stands at the forefront of this growth. For small business owners, artisans, and established brands alike, selling online is no longer a luxury—it is a necessity. But how do you start, and more importantly, how do you stand out?',
       },
       {
         type: 'heading',
@@ -56,7 +56,7 @@ export const posts: BlogPost[] = [
       },
       {
         type: 'paragraph',
-        text: 'The onboarding process on Faflora is designed to be seamless. Navigate to the Vendor Registration page and fill out your business profile. You will need your official business name, contact details, and bank account information for payouts. Once submitted, our review team typically approves accounts within 24 to 48 hours.',
+        text: 'The onboarding process on EkivaMart is designed to be seamless. Navigate to the Vendor Registration page and fill out your business profile. You will need your official business name, contact details, and bank account information for payouts. Once submitted, our review team typically approves accounts within 24 to 48 hours.',
       },
       {
         type: 'heading',
@@ -150,10 +150,10 @@ export const posts: BlogPost[] = [
     ],
   },
   {
-    slug: 'smart-shopping-guide-faflora',
+    slug: 'smart-shopping-guide-ekivamart',
     category: 'Buyers',
     tag: 'Shopping Tips',
-    title: 'The Smart Shopper\'s Guide to Getting the Best Deals on Faflora',
+    title: 'The Smart Shopper\'s Guide to Getting the Best Deals on EkivaMart',
     excerpt:
       'Discover how to use filters, wishlist alerts, and Flash Sale notifications to never miss a bargain again.',
     readTime: '5 min read',
@@ -168,7 +168,7 @@ export const posts: BlogPost[] = [
     content: [
       {
         type: 'paragraph',
-        text: 'Everyone loves a good deal. But on a marketplace as massive as Faflora, finding the absolute best value requires a bit of strategy. From leveraging search parameters to configuring instant alerts, here is how you can shop smart and save big.',
+        text: 'Everyone loves a good deal. But on a marketplace as massive as EkivaMart, finding the absolute best value requires a bit of strategy. From leveraging search parameters to configuring instant alerts, here is how you can shop smart and save big.',
       },
       {
         type: 'heading',
@@ -258,12 +258,12 @@ export const posts: BlogPost[] = [
     ],
   },
   {
-    slug: 'faflora-2026-platform-updates',
+    slug: 'ekivamart-2026-platform-updates',
     category: 'Platform Updates',
     tag: 'New Features',
-    title: 'What\'s New on Faflora: Q2 2026 Platform Updates',
+    title: 'What\'s New on EkivaMart: Q2 2026 Platform Updates',
     excerpt:
-      'From AI-powered recommendations to faster checkout flows — here\'s everything that launched on Faflora this quarter.',
+      'From AI-powered recommendations to faster checkout flows — here\'s everything that launched on EkivaMart this quarter.',
     readTime: '4 min read',
     date: 'May 25, 2026',
     gradient: 'from-[#9d4ae3] via-[#6a0dad] to-[#1a0016]',
@@ -276,7 +276,7 @@ export const posts: BlogPost[] = [
     content: [
       {
         type: 'paragraph',
-        text: 'At Faflora, we continuously refine our tools to ensure buyers enjoy a frictionless shopping experience and vendors have the power to expand. This quarter, our engineering team focused on speed, personalization, and conversion rate optimization. Here is a summary of the latest features available on the platform.',
+        text: 'At EkivaMart, we continuously refine our tools to ensure buyers enjoy a frictionless shopping experience and vendors have the power to expand. This quarter, our engineering team focused on speed, personalization, and conversion rate optimization. Here is a summary of the latest features available on the platform.',
       },
       {
         type: 'heading',
@@ -328,7 +328,7 @@ export const posts: BlogPost[] = [
     content: [
       {
         type: 'paragraph',
-        text: 'Running a successful online store requires more than great products—it requires datacentric insights. Your Faflora vendor dashboard is packed with valuable metrics that show you exactly what is happening in your business. Let\'s explore the key performance indicators (KPIs) you should monitor.',
+        text: 'Running a successful online store requires more than great products—it requires datacentric insights. Your EkivaMart vendor dashboard is packed with valuable metrics that show you exactly what is happening in your business. Let\'s explore the key performance indicators (KPIs) you should monitor.',
       },
       {
         type: 'heading',
@@ -409,7 +409,7 @@ export const posts: BlogPost[] = [
       },
       {
         type: 'paragraph',
-        text: 'To maintain a positive buyer score on Faflora, remember these guidelines when choosing COD:',
+        text: 'To maintain a positive buyer score on EkivaMart, remember these guidelines when choosing COD:',
       },
       {
         type: 'list',
@@ -427,7 +427,7 @@ export const posts: BlogPost[] = [
     tag: 'Business Strategy',
     title: 'Scaling Your E-Commerce Business in Nigeria: From ₦100K to ₦1M Monthly',
     excerpt:
-      'Practical strategies used by top Faflora vendors to multiply their revenue — from pricing psychology to campaign timing.',
+      'Practical strategies used by top EkivaMart vendors to multiply their revenue — from pricing psychology to campaign timing.',
     readTime: '10 min read',
     date: 'May 10, 2026',
     gradient: 'from-[#ef5350] via-[#b71c1c] to-[#1a0016]',

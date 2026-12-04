@@ -53,11 +53,11 @@ function CategoryCard({ category, isDraft, onEdit, onDelete, onSubcategories, on
       {/* Floating Status Badge */}
       <div className="absolute top-3 right-3 z-10">
         {isDraft ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[9px] font-extrabold uppercase tracking-wider bg-amber-50 text-slate-600 border border-amber-200/80 shadow-sm">
+          <span className="ek-plain-label inline-flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wider text-slate-600">
             <Clock size={9} /> Draft
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[9px] font-extrabold uppercase tracking-wider bg-emerald-50 text-slate-600 border border-emerald-200/80 shadow-sm">
+          <span className="ek-plain-label inline-flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wider text-slate-600">
             <CheckCircle2 size={9} /> Published
           </span>
         )}
@@ -99,7 +99,7 @@ function CategoryCard({ category, isDraft, onEdit, onDelete, onSubcategories, on
 
             if (totalSubcategories === 0) {
               return (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-gray-50 text-gray-400 border border-gray-100">
+                <span className="ek-plain-label inline-flex items-center gap-1 text-[10px] font-bold text-gray-400">
                   <Layers size={10} />
                   0 Subcategories
                 </span>
@@ -109,13 +109,13 @@ function CategoryCard({ category, isDraft, onEdit, onDelete, onSubcategories, on
             return (
               <>
                 {publishedCount > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-brand-50 text-[#1c711c] border border-brand-100 animate-in fade-in duration-200">
+                  <span className="ek-plain-label inline-flex items-center gap-1 text-[10px] font-bold text-[#1c711c] animate-in fade-in duration-200">
                     <Layers size={10} />
                     {publishedCount} {publishedCount === 1 ? 'Subcategory' : 'Subcategories'}
                   </span>
                 )}
                 {draftCount > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-50 text-slate-600 border border-amber-200 animate-in fade-in duration-200">
+                  <span className="ek-plain-label inline-flex items-center gap-1 text-[10px] font-bold text-slate-600 animate-in fade-in duration-200">
                     <Clock size={10} />
                     {draftCount} {draftCount === 1 ? 'Draft Sub' : 'Draft Subs'}
                   </span>
@@ -126,7 +126,7 @@ function CategoryCard({ category, isDraft, onEdit, onDelete, onSubcategories, on
 
           {/* No image warning for draft */}
           {isDraft && !category.image && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold bg-red-50 text-slate-500 border border-red-100 animate-in fade-in duration-200">
+            <span className="ek-plain-label inline-flex items-center gap-1 text-[10px] font-bold text-slate-500 animate-in fade-in duration-200">
               <AlertCircle size={10} /> No Image
             </span>
           )}
@@ -417,7 +417,7 @@ export default function CategoriesModal({ isOpen, onClose }: CategoriesModalProp
                     <CheckCircle2 size={16} className="text-white" />
                   </div>
                   <h3 className="font-black text-slate-700 text-base tracking-tight">Published Categories</h3>
-                  <span className="ml-1 text-xs font-bold px-2.5 py-0.5 rounded-md bg-brand-100 text-[#1c711c]">
+                  <span className="ek-plain-label ml-1 text-xs font-bold text-[#1c711c]">
                     {published.length}
                   </span>
                 </div>
@@ -465,7 +465,7 @@ export default function CategoriesModal({ isOpen, onClose }: CategoriesModalProp
                   <h3 className="font-black text-slate-700 text-base tracking-tight">
                     {drafts.length === 1 ? 'Draft Category' : 'Draft Categories'}
                   </h3>
-                  <span className="ml-1 text-xs font-bold px-2.5 py-0.5 rounded-md bg-amber-100 text-slate-600">
+                  <span className="ek-plain-label ml-1 text-xs font-bold text-slate-600">
                     {drafts.length}
                   </span>
                   <span className="text-xs text-gray-400 font-medium ml-1">

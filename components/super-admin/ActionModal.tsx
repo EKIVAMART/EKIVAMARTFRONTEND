@@ -37,6 +37,8 @@ export function categoryIncludesWeightAndDimensions(categoryName: string): boole
 }
 
 export interface ProductFormData {
+  readonly vendorPrice?: number;
+  readonly additionalPrice?: number;
   id?: string;
   vendorId: string;
   /** Store ID (vendorProfileId) — for admin/super-admin store picker only */
@@ -99,7 +101,7 @@ export interface ProductCategoryOption {
 interface ActionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  activeTab: 'dashboard' | 'products' | 'vendors' | 'orders' | 'users' | 'waitlist' | 'admins' | 'taxes' | 'notifications' | 'blog' | 'engagement' | 'specialists' | 'deliveryRoutes';
+  activeTab: 'ambassadors' | 'dashboard' | 'products' | 'vendors' | 'orders' | 'users' | 'waitlist' | 'admins' | 'taxes' | 'notifications' | 'blog' | 'engagement' | 'specialists' | 'deliveryRoutes';
 
   editingItem?: EditableProduct;
   categories?: ProductCategoryOption[];
@@ -260,7 +262,7 @@ const ChipSelector = ({
       <label className="text-xs font-bold text-gray-600 block">{label}</label>
       <div className="flex flex-wrap gap-1.5 min-h-[44px] p-2 rounded-md border bg-white ek-field-group focus-within:border-[#228b22] transition-all">
         {selectedValues.map((val, idx) => (
-          <span key={`${val}-${idx}`} className="bg-[#e3ebdf] text-[#1c711c] text-xs font-bold px-2.5 py-1 rounded-md flex items-center gap-1.5 animate-in zoom-in-95 duration-100">
+          <span key={`${val}-${idx}`} className="ek-plain-label text-[#1c711c] text-xs font-bold flex items-center gap-1.5 animate-in zoom-in-95 duration-100">
             {val}
             <button type="button" onClick={() => handleRemove(val)} className="text-[#1c711c] hover:text-slate-900 transition">
               <X size={13} strokeWidth={3} />
@@ -1033,7 +1035,7 @@ export default function ActionModal({
           description: editingItem.description || '',
           sku: editingItem.sku || '',
           price: editingItem.price || 0,
-          compareAtPrice: isVendorProductEdit ? 0 : editingItem.compareAtPrice || 0,
+          compareAtPrice: isVendorProductEdit ? 0 : editingItem.vendorPrice ?? editingItem.compareAtPrice ?? 0,
           costPerItem: editingItem.costPerItem || 0,
           currency: editingItem.currency || 'NGN',
           condition: editingItem.condition || 'new',
@@ -1369,7 +1371,7 @@ export default function ActionModal({
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
-            className="relative flex w-full flex-col overflow-hidden bg-white dashboard-dialog dashboard-dialog--wide"
+            className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[60rem] flex-col overflow-hidden rounded-xl bg-white sm:max-h-[calc(100dvh-3rem)] dashboard-dialog dashboard-dialog--wide"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 bg-white px-5 py-5 text-slate-900 sm:px-8 dashboard-dialog-header">
               <div>
@@ -1628,7 +1630,7 @@ export default function ActionModal({
                           <label className="text-xs font-bold text-gray-600 mb-1.5 block">Tags (Press Enter to add)</label>
                           <div className="w-full p-2.5 rounded-md border bg-white focus-within:bg-white ek-field-group focus-within:border-[#228b22] ring-slate-200 min-h-[50px] flex flex-wrap gap-2 items-center">
                             {formData.tags.map((t, idx) => (
-                              <span key={`tag-${t}-${idx}`} className="bg-[#e3ebdf] text-[#228b22] text-xs font-bold px-2.5 py-1.5 rounded-md flex items-center gap-1.5">
+                              <span key={`tag-${t}-${idx}`} className="ek-plain-label text-[#228b22] text-xs font-bold flex items-center gap-1.5">
                                 {t} <X size={12} className="cursor-pointer text-[#228b22] hover:text-slate-900 transition" onClick={() => removeTag(t)} />
                               </span>
                             ))}
@@ -1659,7 +1661,7 @@ export default function ActionModal({
                       {/* Origin & Location Section - ALL FIELDS REQUIRED */}
                       <div className="bg-brand-50/40 rounded-md p-5 border border-brand-100">
                         <h4 className="font-bold text-brand-800 mb-4 text-sm flex items-center gap-2">
-                          <span className="w-2 h-2 bg-[#228b22] rounded-full inline-block" />
+
                           Origin &amp; Location <span className="text-[#228b22] text-xs ml-1">(All Fields Required)</span>
                         </h4>
 
@@ -1759,12 +1761,19 @@ export default function ActionModal({
                         </div>
                       </div>
 
+                      {editingItem && (editingItem.vendorPrice !== undefined || editingItem.additionalPrice !== undefined) && (
+                        <dl className="grid gap-3 rounded-lg bg-green-50 p-3 sm:grid-cols-2">
+                          {editingItem.vendorPrice !== undefined && <div><dt>Current vendor price</dt><dd>₦{editingItem.vendorPrice.toLocaleString('en-NG')}</dd></div>}
+                          {editingItem.additionalPrice !== undefined && <div><dt>Additional price</dt><dd>₦{editingItem.additionalPrice.toLocaleString('en-NG')}</dd></div>}
+                        </dl>
+                      )}
+
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
                         {isVendorProductEdit ? (
                           <div>
                             <p className="text-xs font-bold text-gray-600 mb-1.5">Current customer price</p>
                             <p className="text-sm font-bold text-gray-900">₦{formData.price.toLocaleString('en-NG')}</p>
-                            <p className="mt-1 text-xs text-gray-500">Includes platform commission.</p>
+                            <p className="mt-1 text-xs text-gray-500">Current listed price for shoppers.</p>
                           </div>
                         ) : !isVendorRole && (
                           <div>

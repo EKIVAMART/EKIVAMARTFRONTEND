@@ -5,6 +5,8 @@ import { AlertTriangle as PlatformAlertTriangle, Lock as PlatformLock } from '@/
 import React, { useCallback, useEffect, useState, useMemo, Suspense } from 'react';
 import AdminSidebar from '@/components/admin/AdminSidebar';
 import AdminDashboardView from '@/components/admin/AdminDashboardView';
+import { adminProductUpdate } from '@/lib/vendor-product-pricing';
+import AdminProgramme from '@/components/ambassador/AdminProgramme';
 import NotificationsView from '@/components/notifications/NotificationsView';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import ActionModal, {
@@ -109,6 +111,8 @@ type ProductRecord = {
   description?: string;
   brand?: string;
   sku?: string;
+  vendorPrice?: number;
+  additionalPrice?: number;
   price?: number | { amount?: number };
   compareAtPrice?: number | { amount?: number };
   costPerItem?: number | { amount?: number };
@@ -388,6 +392,8 @@ const normalizeProduct = (product: unknown): AdminProduct | null => {
     brand: record.brand || '',
     sku: record.sku || '',
     price,
+    vendorPrice: record.vendorPrice,
+    additionalPrice: record.additionalPrice,
     compareAtPrice,
     costPerItem: getMoneyAmount(record.costPerItem),
     category: getCategoryName(record.category),
@@ -659,11 +665,11 @@ function AdminPageContent() {
   const paramOrderId = searchParams ? searchParams.get('orderId') : null;
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'products' | 'vendors' | 'orders' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'specialists'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'ambassadors' | 'dashboard' | 'products' | 'vendors' | 'orders' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'specialists'>('dashboard');
 
   const handleTabChange = (t: unknown) => {
     const nextTab = typeof t === 'string' && t.trim() ? t : 'dashboard';
-    setActiveTab(nextTab as 'dashboard' | 'products' | 'vendors' | 'orders' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'specialists');
+    setActiveTab(nextTab as 'ambassadors' | 'dashboard' | 'products' | 'vendors' | 'orders' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'specialists');
     if (nextTab !== 'orders' && typeof window !== 'undefined' && (window.location.search.includes('tab=orders') || window.location.search.includes('orderId='))) {
       router.replace('/admin/dashboard');
     }
@@ -996,7 +1002,8 @@ function AdminPageContent() {
           }))
           .filter((store) => Boolean(store.value));
 
-        if (isMounted && mappedStores.length > 0) {
+        if (!isMounted) return;
+        if (mappedStores.length > 0) {
           setFilterVendors(mappedStores);
           return;
         }
@@ -1388,9 +1395,11 @@ function AdminPageContent() {
         throw new Error(message);
       }
 
+      const payload = buildProductPayload(productFormData, categories);
+      const existing = editingItem && 'price' in editingItem ? editingItem : null;
       const response = formData.id
-        ? await productApi.updateProduct(formData.id, buildProductPayload(productFormData, categories))
-        : await productApi.createProduct(buildProductPayload(productFormData, categories));
+        ? await productApi.updateProduct(formData.id, adminProductUpdate(payload, existing))
+        : await productApi.createProduct(payload);
       const savedProduct = normalizeProduct(response?.data);
 
       if (savedProduct) {
@@ -1626,6 +1635,8 @@ function AdminPageContent() {
 
         {activeTab === 'dashboard' ? (
           <AdminDashboardView onNavigate={(tab: string) => handleTabChange(tab)} />
+        ) : activeTab === 'ambassadors' ? (
+          <AdminProgramme />
         ) : activeTab === 'notifications' ? (
           <NotificationsView />
         ) : activeTab === 'specialists' ? (
@@ -1865,6 +1876,7 @@ function AdminPageContent() {
         />
 
         <OrderDetailsModal
+          canReviewRefunds={hasAdminRole}
           isOpen={isModalOpen && activeTab === 'orders'}
           onClose={handleCloseOrderModal}
           order={editingItem}

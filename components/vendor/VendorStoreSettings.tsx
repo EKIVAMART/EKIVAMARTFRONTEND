@@ -403,7 +403,7 @@ export default function VendorStoreSettings({ vendorDashboardApi }: Props) {
                 </p>
               </div>
               {isOnVacation && (
-                <span className="ml-auto text-xs font-bold bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg">ACTIVE</span>
+                <span className="ek-plain-label ml-auto text-xs font-bold text-amber-700">ACTIVE</span>
               )}
             </div>
 
@@ -477,7 +477,7 @@ export default function VendorStoreSettings({ vendorDashboardApi }: Props) {
                 <div>
                   <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Application Status</span>
                   <div className="mt-1">
-                    <span className={`inline-block text-xs font-bold px-2.5 py-1 rounded-lg ${
+                    <span className={`ek-plain-label inline-block text-xs font-bold px-2.5 py-1 rounded-lg ${
                       (profile.applicationStatus || profile.status) === 'approved' ? 'bg-emerald-50 text-emerald-700' :
                       (profile.applicationStatus || profile.status) === 'pending' || (profile.applicationStatus || profile.status) === 'in_review' ? 'bg-amber-50 text-amber-700' :
                       'bg-rose-50 text-rose-700'
@@ -495,7 +495,7 @@ export default function VendorStoreSettings({ vendorDashboardApi }: Props) {
                 <div>
                   <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Trust Level</span>
                   <div className="mt-1">
-                    <span className={`inline-block text-[11px] font-black px-2 py-0.5 rounded border ${
+                    <span className={`ek-plain-label inline-block text-[11px] font-black px-2 py-0.5 rounded border ${
                       (profile.trustLevel || 'verified').toLowerCase() === 'high' || (profile.trustLevel || 'verified').toLowerCase() === 'verified'
                         ? 'bg-green-50 text-green-700 border-green-200'
                         : 'bg-gray-50 text-gray-600 border-gray-200'
@@ -528,22 +528,22 @@ export default function VendorStoreSettings({ vendorDashboardApi }: Props) {
                     return (
                       <div className="flex flex-wrap gap-1.5 mt-1">
                         {socials.instagram && (
-                          <span className="text-[11px] font-bold bg-brand-50 text-brand-600 px-2 py-0.5 rounded border border-brand-100">
+                          <span className="ek-plain-label text-[11px] font-bold text-brand-600">
                             IG: {socials.instagram}
                           </span>
                         )}
                         {socials.facebook && (
-                          <span className="text-[11px] font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded border border-blue-100">
+                          <span className="ek-plain-label text-[11px] font-bold text-blue-600">
                             FB: {socials.facebook}
                           </span>
                         )}
                         {socials.twitter && (
-                          <span className="text-[11px] font-bold bg-sky-50 text-sky-600 px-2 py-0.5 rounded border border-sky-100">
+                          <span className="ek-plain-label text-[11px] font-bold text-sky-600">
                             TW: {socials.twitter}
                           </span>
                         )}
                         {socials.tiktok && (
-                          <span className="text-[11px] font-bold bg-slate-900 text-slate-100 px-2 py-0.5 rounded border border-slate-700">
+                          <span className="ek-plain-label text-[11px] font-bold text-slate-100">
                             TK: {socials.tiktok}
                           </span>
                         )}

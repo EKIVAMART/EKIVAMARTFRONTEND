@@ -105,9 +105,6 @@ export function OrderBreakdown({
                 title={`${r.status.replaceAll('_', ' ')}: ${currency(r.totalRevenue)}`}
               >
                 <div>
-                  <span
-                    className={`status-dot status-${r.status.toLowerCase()}`}
-                  />
                   <span>{r.status.replaceAll('_', ' ')}</span>
                   <strong>{r.count}</strong>
                   <small>{r.percentage.toFixed(1)}%</small>

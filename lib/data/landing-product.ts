@@ -1,14 +1,22 @@
 import type { LandingProduct } from '@/components/home/ProductCard';
 
+function amount(value: unknown) {
+  if (typeof value !== 'number' && !(typeof value === 'string' && value.trim())) return undefined;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : undefined;
+}
+
 export function mapProduct(raw: any): LandingProduct {
+  const images = Array.isArray(raw.images) ? raw.images : [];
+  const first = images.find((image: any) => image?.isPrimary && image.url)
+    ?? images.find((image: any) => typeof image === 'string' || image?.url);
   const primaryImg =
-    raw.images?.find((img: any) => img.isPrimary)?.url ||
-    raw.images?.[0]?.url ||
+    (typeof first === 'string' ? first : first?.url) ||
     raw.preview ||
     '/images/product_cover_image.png';
 
-  const priceVal = raw.price?.amount ?? raw.price ?? 0;
-  const compareAt = raw.compareAtPrice?.amount ?? raw.compareAtPrice ?? raw.mrp;
+  const priceVal = amount(raw.price?.amount ?? raw.price);
+  const compareAt = amount(raw.compareAtPrice?.amount ?? raw.compareAtPrice ?? raw.mrp);
   const discountPct = raw.discountPercentage;
 
   const locObj = raw.location;
@@ -24,8 +32,8 @@ export function mapProduct(raw: any): LandingProduct {
     id: String(raw.id || raw._id || ''),
     name: raw.name || 'Product',
     image: primaryImg,
-    price: typeof priceVal === 'number' ? priceVal : 0,
-    compareAtPrice: typeof compareAt === 'number' ? compareAt : undefined,
+    price: priceVal ?? 0,
+    compareAtPrice: priceVal === undefined ? undefined : compareAt,
     discountPercent:
       typeof discountPct === 'number' && discountPct > 0
         ? discountPct

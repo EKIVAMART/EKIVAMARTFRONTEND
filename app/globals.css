@@ -12,6 +12,38 @@
   --foreground: #171717;
 }
 
+:root {
+  --ek-menu-gutter: 16px;
+  --ek-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475850' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.ek-plain-label {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+:root select:not([multiple]):not(.PhoneInputCountrySelect):is(:not([size]), [size='0'], [size='1']) {
+  appearance: var(--ek-select-appearance, none);
+  padding-inline-end: 44px;
+  background-image: var(--ek-select-arrow);
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  background-position: right var(--ek-menu-gutter) center;
+  text-overflow: ellipsis;
+}
+
+:root select:not([multiple]):not(.PhoneInputCountrySelect):dir(rtl) {
+  background-position: left var(--ek-menu-gutter) center;
+}
+
+@media (forced-colors: active) {
+  :root { --ek-select-arrow: none; --ek-select-appearance: auto; }
+}
+
 @theme inline {
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -451,22 +483,6 @@ div[role='status'] {
 
 /* ===== VENDOR TOPBAR SECTION ANIMATIONS ===== */
 
-/* 1. Slow pulse animation for glow effects */
-@keyframes pulse-slow {
-  0%, 100% {
-    opacity: 0.3;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.02);
-  }
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 3s ease-in-out infinite;
-}
-
 /* 2. Slow bounce for the vendor block */
 @keyframes bounce-slow {
   0%, 100% {
@@ -499,40 +515,6 @@ div[role='status'] {
   animation: shimmer 3s linear infinite;
 }
 
-/* 4. Subtle glow pulse for the entire vendor section */
-@keyframes glow-pulse {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.1), 0 0 40px rgba(255, 215, 0, 0.05);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(203, 11, 209, 0.2), 0 0 60px rgba(255, 215, 0, 0.1);
-  }
-}
-
-.animate-glow-pulse {
-  animation: glow-pulse 3s ease-in-out infinite;
-}
-
-/* 5. Pulsing ring for the dot indicator */
-@keyframes ping-slow {
-  0% {
-    transform: scale(1);
-    opacity: 0.75;
-  }
-  75% {
-    transform: scale(2);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 0;
-  }
-}
-
-.animate-ping-slow {
-  animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
 /* 6. Floating animation for the entire vendor block */
 @keyframes float {
   0%, 100% {
@@ -545,22 +527,6 @@ div[role='status'] {
 
 .animate-float {
   animation: float 3s ease-in-out infinite;
-}
-
-/* 7. Border glow pulse */
-@keyframes border-glow {
-  0%, 100% {
-    border-color: rgba(255, 215, 0, 0.2);
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.05);
-  }
-  50% {
-    border-color: rgba(255, 215, 0, 0.5);
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.15);
-  }
-}
-
-.animate-border-glow {
-  animation: border-glow 2s ease-in-out infinite;
 }
 
 /* 8. Sparkle effect for the badge */

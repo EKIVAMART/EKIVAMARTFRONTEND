@@ -25,7 +25,7 @@ export const InputGroup = ({
     {isTextArea ? (
       <textarea className="w-full p-3 rounded-xl border bg-[#F0F7F8] focus:bg-white focus:ring-2 ring-[#E0F2F3] outline-none transition h-24 text-sm" />
     ) : isSelect ? (
-      <select className="w-full p-3 rounded-xl border bg-[#F0F7F8] outline-none text-sm appearance-none">
+      <select className="w-full p-3 rounded-xl border bg-[#F0F7F8] outline-none text-sm">
         <option>Nigeria</option>
       </select>
     ) : (

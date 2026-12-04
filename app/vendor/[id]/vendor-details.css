@@ -134,17 +134,11 @@
 }
 
 .vp-brilliant-badge {
-  background: rgba(30, 41, 59, 0.9);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
   color: white;
-  padding: 0.35rem 0.85rem;
-  border-radius: 20px;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
 }
 
 .vp-profile-actions {
@@ -654,7 +648,7 @@
 
   .vp-brilliant-badge {
     font-size: 0.65rem;
-    padding: 0.25rem 0.6rem;
+
   }
 
   .vp-profile-top {

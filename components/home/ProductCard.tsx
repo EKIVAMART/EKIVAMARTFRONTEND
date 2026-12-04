@@ -1,27 +1,16 @@
 'use client';
-import { Heart as ProductHeart, Star as ProductStar } from '@/components/ui/platform-icons';
 
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { MapPin, Store } from '@/components/ui/platform-icons';
+import { Heart, MapPin, Star, Store } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useAppDispatch, useAppSelector, useWishlist } from '@/lib/hooks';
 import { addWishlistItem, removeWishlistItem } from '@/lib/features/wishlist/wishlistSlice';
-import { openNoteModal } from '@/lib/features/cart/cartSlice';
-// Import the API action for direct add to cart
 import { addItemToCartApi } from '@/lib/features/cart/cartSlice';
-import toast from 'react-hot-toast';
+import './catalog-card.css';
 
-function formatNaira(amount: number) {
-  return `₦${amount.toLocaleString('en-NG')}`;
-}
-
-/** 12-point rosette/star-burst discount badge on top-right, floating over border */
-function RosetteBadge({ percent }: { percent: number }) {
-  return (
-    <span className="ek-discount">−{percent}%</span>
-  );
-}
+const money = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 export interface LandingProduct {
   id: string;
@@ -30,6 +19,7 @@ export interface LandingProduct {
   price: number;
   compareAtPrice?: number;
   discountPercent?: number;
+  isInStock?: boolean;
   rating: number;
   reviewCount: number;
   location: string;
@@ -38,139 +28,58 @@ export interface LandingProduct {
   href?: string;
 }
 
-interface ProductCardProps {
-  product: LandingProduct;
-  isMobile?: boolean;
-}
-
-export default function ProductCard({ product, isMobile = false }: ProductCardProps) {
+export default function ProductCard({ product, compact = false }: { product: LandingProduct; isMobile?: boolean; compact?: boolean }) {
   const dispatch = useAppDispatch();
-  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
-  const wishlistItems = useWishlist();
-  const isWishlisted = wishlistItems.includes(product.id);
-
-  const activeProductIds = useAppSelector((state) => state.cart.activeProductIds);
-  const savedProductIds = useAppSelector((state) => state.cart.savedProductIds);
-  const isActiveInCart = activeProductIds.includes(product.id);
-  const isSavedInCart = savedProductIds.includes(product.id);
-
-  const productHref = product.href ?? `/products/${product.id}`;
-
-  const handleWishlistToggle = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!isAuthenticated) {
-      toast.error('Please log in to manage your wishlist');
-      return;
-    }
-    if (isWishlisted) {
-      dispatch(removeWishlistItem(product.id));
-    } else {
-      dispatch(addWishlistItem(product.id));
-    }
-  };
-
-  const handleAddToCart = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (isActiveInCart || isSavedInCart) return;
-    if (!isAuthenticated) {
-      toast.error('Please log in to add items to your cart');
-      return;
-    }
-
-    // dispatch(openNoteModal({ productId: product.id, quantity: 1 }));
-
-    // direct add to cart with no note modal
-    dispatch(addItemToCartApi({ productId: product.id, quantity: 1 }));
-    toast.success('Added to cart!');
-  };
-
+  const signedIn = useAppSelector(state => state.auth.isAuthenticated);
+  const saved = useWishlist().includes(product.id);
+  const inCart = useAppSelector(state => state.cart.activeProductIds.includes(product.id));
+  const savedInCart = useAppSelector(state => state.cart.savedProductIds.includes(product.id));
+  const [adding, setAdding] = useState(false);
+  const href = product.href || '/products/' + product.id;
+  const store = product.storeName || product.vendor;
+  const rating = Number(product.rating);
+  const compare = product.compareAtPrice != null && product.compareAtPrice > product.price;
+  const location = typeof product.location === 'string' ? product.location.split(',').at(-1)?.trim() : '';
+  function toggleSaved() {
+    if (!signedIn) { toast.error('Please log in to manage your wishlist'); return; }
+    if (saved) void dispatch(removeWishlistItem(product.id));
+    else void dispatch(addWishlistItem(product.id));
+  }
+  async function addToCart() {
+    if (!signedIn) { toast.error('Please log in to add items to your cart'); return; }
+    if (adding || inCart || savedInCart || product.isInStock === false) return;
+    setAdding(true);
+    try { await dispatch(addItemToCartApi({ productId: product.id, quantity: 1 })); }
+    finally { setAdding(false); }
+  }
   return (
-    <Link
-      href={productHref}
-      className="ek-product-card group flex w-full h-full sm:w-52 sm:h-[415px] sm:shrink-0 flex-col border bg-white relative"
-    >
-      {/* Image container — no overflow-hidden so the rosette badge overflows beautifully */}
-      <div className="relative mb-3.5 aspect-square rounded-xl bg-neutral-50 border border-neutral-100/50">
-        <Image
-          src={product.image}
-          alt={product.name}
-          fill
-          sizes="208px"
-          className="object-cover rounded-xl"
-        />
-
-        {/* Rosette discount badge — conditionally shown only if discount exists */}
-        {product.discountPercent ? (
-          <RosetteBadge percent={product.discountPercent} />
-        ) : null}
-
-        {/* Wishlist Button — Positioned at bottom-right over the image */}
-        <button
-          type="button"
-          onClick={handleWishlistToggle}
-          aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className={`absolute bottom-2 right-2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 hover:bg-white border border-neutral-200/80 hover:border-brand-600 shadow-sm transition-all duration-200 ${
-            isWishlisted ? 'text-brand-600 border-brand-400' : 'text-neutral-500 hover:text-brand-600'
-          }`}
-        >
-          <ProductHeart size={14} fill={isWishlisted ? "currentColor" : "none"} className="transition-colors duration-200" aria-hidden="true" />
+    <article className={'ek-product-card catalog-card' + (compact ? ' compact-card' : '')}>
+      <div className="catalog-photo">
+        <Link href={href} prefetch={false} aria-label={product.name} tabIndex={-1}>
+          <Image src={product.image} alt="" fill sizes={compact ? '(max-width: 640px) 44vw, 205px' : '(max-width: 639px) 46vw, (max-width: 929px) 30vw, 300px'} />
+        </Link>
+        <button type="button" className="catalog-save" onClick={toggleSaved} aria-pressed={saved}
+          aria-label={(saved ? 'Remove from wishlist: ' : 'Add to wishlist: ') + product.name}>
+          <Heart size={18} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
         </button>
       </div>
-
-      {/* Product Name */}
-      <p className="mb-1 text-xs sm:text-sm font-medium text-neutral-600 group-hover:text-brand-600 transition-colors duration-200 h-13 line-clamp-2 overflow-hidden leading-tight">
-        {product.name}
-      </p>
-
-      {/* Pricing — only show compareAtPrice if it exists and is greater than price */}
-      <div className="mb-1 flex items-baseline gap-1.5 flex-wrap">
-        <span className="text-sm sm:text-base font-bold text-neutral-800">{formatNaira(product.price)}</span>
-        {product.compareAtPrice && product.compareAtPrice > product.price ? (
-          <span className="text-xs text-neutral-400 line-through">
-            {formatNaira(product.compareAtPrice)}
-          </span>
-        ) : null}
+      <div className="catalog-info">
+        <Link href={href} prefetch={false} className="catalog-name">{product.name}</Link>
+        <div className="catalog-price"><strong>{money.format(product.price)}</strong>
+          {compare && <del>{money.format(product.compareAtPrice!)}</del>}
+          {compare && !!product.discountPercent && <span className="catalog-saving">−{product.discountPercent}%</span>}
+        </div>
+        {!compact && product.reviewCount > 0 && Number.isFinite(rating) && <span className="catalog-meta">
+          <Star size={14} fill="currentColor" className="catalog-star" aria-hidden="true" />
+          {rating.toFixed(1)} ({product.reviewCount})
+        </span>}
+        {!compact && store && <span className="catalog-meta"><Store size={14} aria-hidden="true" />{store}</span>}
+        {!compact && location && <span className="catalog-meta"><MapPin size={14} aria-hidden="true" />{location}</span>}
       </div>
-
-      {/* Rating (5 Stars) */}
-      <div className="mb-1 flex items-center gap-0.5 text-xs text-amber-500">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <ProductStar key={i} className="w-3.5 h-3.5" fill="currentColor" aria-hidden="true" />
-        ))}
-        <span className="text-neutral-500 font-medium ml-1">
-          {product.rating} ({product.reviewCount})
-        </span>
-      </div>
-
-      {/* Location & Vendor */}
-      <div className="mb-3 grid min-w-0 gap-1 text-[11px] leading-4 text-stone-600">
-        {(product.storeName || product.vendor) && (
-          <span className="flex min-w-0 items-baseline gap-1.5 font-medium text-stone-700">
-            <Store size={13} strokeWidth={1.5} aria-hidden="true" className="shrink-0 self-start mt-px" />
-            <span className="min-w-0 break-words"><span className="sr-only">Sold by </span>{product.storeName || product.vendor}</span>
-          </span>
-        )}
-        <span className="flex items-baseline gap-1.5">
-          <MapPin size={13} strokeWidth={1.5} aria-hidden="true" className="shrink-0 self-start mt-px" />
-          {typeof product.location === 'object' && product.location !== null
-            ? ((product.location as any).state || 'Lagos')
-            : typeof product.location === 'string' && product.location.includes(',')
-            ? product.location.split(',').pop()?.trim() || product.location
-            : (product.location || 'Lagos')}
-        </span>
-      </div>
-
-      {/* Add to Cart Button */}
-      <button
-        type="button"
-        disabled={isActiveInCart || isSavedInCart}
-        onClick={handleAddToCart}
-        className="mt-auto w-full rounded bg-brand-600 hover:bg-brand-700 active:bg-brand-800 py-2 text-xs font-semibold text-white transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-        {isActiveInCart ? 'Added to Cart' : isSavedInCart ? 'Saved' : 'Add to cart'}
+      <button type="button" className="catalog-add" onClick={() => void addToCart()}
+        disabled={adding || inCart || savedInCart || product.isInStock === false}>
+        {inCart ? 'Added to cart' : savedInCart ? 'Saved for later' : product.isInStock === false ? 'Out of stock' : adding ? 'Adding…' : 'Add to cart'}
       </button>
-    </Link>
+    </article>
   );
 }

@@ -192,7 +192,7 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
           <div className="flex items-center justify-center gap-2">
             {expiresIn > 0 ? (
               <>
-                <div className="w-2 h-2 rounded-full bg-green-700" />
+
                 <p className="text-sm text-gray-600">
                   Code expires in{' '}
                   <span className="font-bold text-green-800">
@@ -202,7 +202,7 @@ export const EmailVerificationModal: React.FC<EmailVerificationModalProps> = ({
               </>
             ) : (
               <>
-                <div className="w-2 h-2 rounded-full bg-red-500" />
+
                 <p className="text-sm text-red-600 font-semibold">
                   Code expired
                 </p>

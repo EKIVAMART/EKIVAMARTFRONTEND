@@ -1,7 +1,7 @@
 'use client';
 import { CurrencyNgn as PlatformCurrencyNgn } from '@/components/ui/platform-icons';
 
-import React, { useState, useEffect, use } from 'react';
+import React, { useState, useEffect, useRef, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -9,6 +9,10 @@ import {
   XCircle, RotateCcw, AlertTriangle, Truck, DollarSign, Clock, HelpCircle,
   AlertCircle, ShieldCheck, FileText, ChevronDown, CheckCircle2, MessageCircle
 } from '@/components/ui/platform-icons';
+import { startCheckoutPayment } from '@/lib/checkout-payment';
+import { resultPath, canPayOrder, paymentStartError, paymentStartMessages } from '@/lib/payment-state';
+import { money, amountValue, parseAmount } from '@/lib/referrals';
+import { UnitPrice, DiscountRows } from '@/components/ambassador/ReferralPrices';
 import { ordersApi, ExpectedDelivery } from '@/lib/api';
 import { deliveryCopy, daysUntil } from '@/lib/utils/delivery';
 import toast from 'react-hot-toast';
@@ -18,7 +22,7 @@ interface OrderDetailsPageProps {
 }
 
 const statusSteps = [
-  { status: 'pending_payment', label: 'Payment Pending', icon: Clock },
+  { status: 'pending_payment', label: 'Awaiting payment', icon: Clock },
   { status: 'confirmed', label: 'Confirmed', icon: ShieldCheck },
   { status: 'processing', label: 'Processing', icon: Package },
   { status: 'shipped', label: 'Shipped', icon: Truck },
@@ -37,6 +41,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   const [order, setOrder] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const [startingPayment, setStartingPayment] = useState(false);
+
+  const paymentLock = useRef(false);
 
   // Modals state
   const [showCancelModal, setShowCancelModal] = useState(false);
@@ -47,10 +54,6 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [refundReason, setRefundReason] = useState('');
   const [refundAmount, setRefundAmount] = useState('');
   const [submittingRefund, setSubmittingRefund] = useState(false);
-
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('kora_pay');
-  const [processingPayment, setProcessingPayment] = useState(false);
 
   // Reorder Skipped items modal state
   const [reorderResult, setReorderResult] = useState<{ newOrder: any; skippedItems: any[] } | null>(null);
@@ -93,12 +96,28 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
     }
   };
 
+  const pay = async () => {
+    if (paymentLock.current || !order || !canPayOrder(order)) return;
+    paymentLock.current = true;
+    setStartingPayment(true);
+    try {
+      await startCheckoutPayment(order.id, order.customerId);
+    } catch (error) {
+      const {statusCode} = error as {statusCode?: number};
+      if (statusCode === 409) await fetchOrderDetails();
+      else toast.error(paymentStartMessages[paymentStartError(error)]);
+    } finally {
+      paymentLock.current = false;
+      setStartingPayment(false);
+    }
+  };
+
   const handleCancelOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cancelReason.trim()) return;
     setSubmittingCancel(true);
     try {
-      const res = await ordersApi.cancel(id, cancelReason.trim());
+      const res = await ordersApi.cancel(order.id, cancelReason.trim());
       if (res?.success) {
         toast.success('Order has been cancelled successfully');
         setShowCancelModal(false);
@@ -115,14 +134,17 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   const handleRequestRefund = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!refundReason.trim()) return;
+    if (!refundReason.trim() || submittingRefund) return;
+    const amount = refundAmount.trim() ? parseAmount(refundAmount) : undefined;
+    const total = amountValue(order.totalAmount ?? order.total);
+    if (amount === null || (amount !== undefined && (amount <= 0 || total === undefined || amount > total))) {
+      toast.error('Enter a positive amount up to the order total, with up to two decimal places.');
+      return;
+    }
     setSubmittingRefund(true);
     try {
-      const payload: any = { reason: refundReason.trim() };
-      if (refundAmount.trim()) {
-        payload.amount = parseFloat(refundAmount);
-      }
-      const res = await ordersApi.refundRequest(id, payload);
+      const payload = { reason: refundReason.trim(), amount };
+      const res = await ordersApi.refundRequest(order.id, payload);
       if (res?.success) {
         toast.success('Refund request submitted successfully');
         setShowRefundModal(false);
@@ -131,40 +153,16 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         toast.error(res?.message || 'Failed to request refund');
       }
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to request refund');
+      toast.error(err.message || 'Failed to request refund');
     } finally {
       setSubmittingRefund(false);
-    }
-  };
-
-  const handleProcessPayment = async () => {
-    setProcessingPayment(true);
-    try {
-      const res = await ordersApi.processPayment(id, { paymentMethod });
-      if (res?.success && res.data?.payment) {
-        const payData = res.data.payment;
-        if (payData.paymentUrl) {
-          toast.success('Redirecting to payment gateway...');
-          router.push(payData.paymentUrl);
-        } else {
-          toast.success('Payment completed successfully!');
-          void fetchOrderDetails();
-        }
-      } else {
-        toast.error(res?.message || 'Could not process payment');
-      }
-    } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Could not process payment');
-    } finally {
-      setProcessingPayment(false);
-      setShowPaymentModal(false);
     }
   };
 
   const handleReorder = async () => {
     const loadingToast = toast.loading('Processing reorder...');
     try {
-      const res = await ordersApi.reorder(id);
+      const res = await ordersApi.reorder(order.id);
       toast.dismiss(loadingToast);
       if (res?.success && res.data) {
         const orderData = res.data.order;
@@ -228,7 +226,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           <div>
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-2xl font-black text-slate-800">Order {order.orderNumber || order.id}</h1>
-              <span className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-full border ${
+              <span className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ek-plain-label border ${
                 order.paymentStatus === 'completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                 order.paymentStatus === 'failed' ? 'bg-rose-50 text-rose-700 border-rose-200' :
                 'bg-amber-50 text-amber-700 border-amber-200'
@@ -242,15 +240,15 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           </div>
 
           <div className="flex flex-wrap gap-2.5">
-            {order.status === 'pending_payment' && (
-              <button
-                onClick={() => setShowPaymentModal(true)}
-                className="px-5 py-2.5 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-xl font-bold text-sm transition-all shadow-md shadow-purple-100 flex items-center gap-1.5"
-              >
-                <CreditCard size={15} /> Pay Now
-              </button>
+            {canPayOrder(order) && (
+                <button onClick={pay} disabled={startingPayment} className="px-5 py-2.5 border rounded-xl text-sm font-bold text-green-800">
+                  {startingPayment ? 'Opening checkout…' : isFailed ? 'Try payment again' : 'Pay now'}
+                </button>
             )}
-            {order.canBeCancelled && (
+            {(canPayOrder(order) || order.paymentStatus === 'processing') && (
+              <Link className="px-5 py-2.5" href={resultPath(order.id)}>Check payment status</Link>
+            )}
+            {order.canBeCancelled && order.paymentStatus !== 'completed' && (
               <button
                 onClick={() => setShowCancelModal(true)}
                 className="px-5 py-2.5 border border-red-200 text-red-600 bg-red-50/20 hover:bg-red-50 rounded-xl font-bold text-sm transition"
@@ -266,7 +264,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               <RotateCcw size={15} /> Reorder Products
             </button>
             {/* Refund Button */}
-            {['confirmed', 'processing', 'shipped', 'delivered'].includes(order.status) && order.refundStatus === 'none' && (
+            {['confirmed', 'processing', 'shipped', 'delivered'].includes(order.status) && order.paymentStatus === 'completed' && ['none', 'rejected'].includes(order.refundStatus) && (
               <button
                 onClick={() => setShowRefundModal(true)}
                 className="px-5 py-2.5 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-bold text-sm transition"
@@ -315,11 +313,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#228b22] bg-purple-100 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#228b22] ek-plain-label">
                         {order.paymentStatus === 'completed' ? 'Delivery Promised' : 'Estimated Delivery'}
                       </span>
                       {order.expectedDelivery.isInterState && (
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-900 bg-purple-200 px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-900 ek-plain-label">
                           Inter-State
                         </span>
                       )}
@@ -434,6 +432,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               <div className="space-y-1">
                 <h3 className="font-bold text-purple-800 text-base">Refund Details</h3>
                 <p className="text-sm text-purple-700"><span className="font-bold">Status:</span> {order.refundStatus.toUpperCase()}</p>
+                {order.refundStatus === 'approved' && <p>Your refund request was accepted. The transfer is pending.</p>}
+                {order.refundStatus === 'processed' && <p>Your refund was sent. It can take several days to reach your bank.</p>}
                 {order.refundReason && <p className="text-sm text-purple-600"><span className="font-semibold text-purple-700">Reason:</span> {order.refundReason}</p>}
                 {order.refundAmount && <p className="text-sm text-purple-600"><span className="font-semibold text-purple-700">Requested Amount:</span> {order.refundAmount.formatted}</p>}
               </div>
@@ -480,8 +480,8 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                       <h4 className="font-bold text-slate-850 text-sm truncate">{item.productName}</h4>
                       <p className="text-xs text-gray-500 font-semibold mt-0.5">SKU: {item.productSku || 'N/A'}</p>
                       <div className="flex justify-between items-center mt-2.5">
-                        <span className="text-xs font-bold text-slate-700 bg-gray-100 px-2 py-0.5 rounded">Qty: {item.quantity}</span>
-                        <span className="text-sm font-bold text-slate-800">{item.unitPrice?.formatted}</span>
+                        <span className="ek-plain-label text-xs font-bold text-slate-700">Qty: {item.quantity}</span>
+                        <span className="text-sm font-bold text-slate-800"><UnitPrice line={item}/></span>
                       </div>
                     </div>
                   </div>
@@ -497,7 +497,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               <div className="space-y-3.5 text-sm">
                 <div className="flex justify-between font-medium text-gray-500">
                   <span>Subtotal</span>
-                  <span className="text-slate-800 font-bold">{order.subtotal?.formatted || `₦${order.subtotal?.amount?.toLocaleString()}`}</span>
+                  <span className="text-slate-800 font-bold">{money(amountValue(order.subtotal) ?? 0)}</span>
                 </div>
                 <div className="flex justify-between font-medium text-gray-500">
                   <span>Shipping Cost</span>
@@ -509,17 +509,12 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                     <span className="text-slate-800 font-bold">{order.taxAmount.formatted || `₦${order.taxAmount.amount.toLocaleString()}`}</span>
                   </div>
                 )}
-                {order.discountAmount?.amount > 0 && (
-                  <div className="flex justify-between font-medium text-emerald-600">
-                    <span>Discount</span>
-                    <span className="font-bold">-{order.discountAmount?.formatted}</span>
-                  </div>
-                )}
+                <DiscountRows total={order.discountAmount} referral={order.referral}/>
                 <div className="pt-3 border-t flex justify-between items-center text-slate-800">
                   <span className="font-bold text-base">Grand Total</span>
                   <span className="text-xl font-black text-purple-700 flex items-center gap-0.5">
                     <NairaIcon size={16} />
-                    {order.totalAmount?.formatted?.replace('₦', '') || order.total?.toLocaleString()}
+                    {(amountValue(order.totalAmount) ?? order.total ?? 0).toLocaleString('en-NG')}
                   </span>
                 </div>
               </div>
@@ -628,7 +623,9 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
                   </div>
                   <input
                     type="number"
-                    min="1"
+                    min="0.01"
+                    step="0.01"
+                    max={amountValue(order.totalAmount ?? order.total)}
                     placeholder={order.totalAmount?.amount?.toString() || order.total?.toString()}
                     value={refundAmount}
                     onChange={e => setRefundAmount(e.target.value)}
@@ -670,43 +667,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         </div>
       )}
 
-      {/* ── Process Payment Dialog ─────────────────────────────────────── */}
-      {showPaymentModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]">
-          <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6">
-            <h3 className="font-bold text-lg text-slate-800 mb-2">Process Checkout Payment</h3>
-            <p className="text-sm text-gray-500 mb-4 font-semibold">Select your preferred payment gateway provider:</p>
 
-            <div className="space-y-2">
-              <button
-                onClick={() => setPaymentMethod('kora_pay')}
-                className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition ${
-                  paymentMethod === 'kora_pay' ? 'border-purple-500 bg-purple-50/20 text-purple-950 font-bold' : 'border-gray-150 hover:bg-gray-50 text-gray-600'
-                }`}
-              >
-                <span>Korapay Gateway</span>
-                <span className="text-[10px] uppercase bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded font-black">Live</span>
-              </button>
-            </div>
-
-            <div className="flex justify-end gap-2 mt-6">
-              <button
-                onClick={() => setShowPaymentModal(false)}
-                className="px-4 py-2 border rounded-xl text-sm font-bold text-gray-600 hover:bg-gray-50 transition"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleProcessPayment}
-                disabled={processingPayment}
-                className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-bold transition shadow-md shadow-fuchsia-100 disabled:opacity-60 flex items-center gap-1.5"
-              >
-                {processingPayment ? 'Processing...' : 'Proceed to Checkout'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ── Reorder Skipped Items Dialog ────────────────────────────────── */}
       {reorderResult && (

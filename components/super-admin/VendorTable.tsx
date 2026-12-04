@@ -138,7 +138,7 @@ export default function VendorTable({ data, onEdit, onDelete, searchQuery = '' }
 
                 {/* Industry Type */}
                 <td className="p-4 text-center">
-                  <span className="text-sm font-semibold text-gray-600 bg-gray-100 px-3 py-1 rounded-lg">
+                  <span className="ek-plain-label text-sm font-semibold text-gray-600">
                     {vendor.type}
                   </span>
                 </td>
@@ -146,7 +146,7 @@ export default function VendorTable({ data, onEdit, onDelete, searchQuery = '' }
                 {/* Status Badge */}
                 <td className="p-4 text-center">
                   <span
-                    className={`
+                    className={`ek-plain-label
                       px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-tighter
                       ${vendor.status === 'Active'
                         ? 'bg-brand-100 text-brand-600 border border-brand-200'
@@ -202,7 +202,7 @@ export default function VendorTable({ data, onEdit, onDelete, searchQuery = '' }
                 </div>
               </div>
               <span
-                className={`
+                className={`ek-plain-label
                   px-3 py-1 rounded-md text-[10px] font-black uppercase tracking-tighter shrink-0
                   ${vendor.status === 'Active'
                     ? 'bg-brand-100 text-brand-600 border border-brand-200'
@@ -214,7 +214,7 @@ export default function VendorTable({ data, onEdit, onDelete, searchQuery = '' }
               </span>
             </div>
             <div className="flex justify-between items-center mt-2 border-t border-gray-50 pt-3">
-              <span className="text-sm font-semibold text-gray-600 bg-gray-100 px-3 py-1 rounded-lg">
+              <span className="ek-plain-label text-sm font-semibold text-gray-600">
                 {vendor.type}
               </span>
               <div className="flex gap-2">

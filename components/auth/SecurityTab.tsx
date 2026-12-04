@@ -3,7 +3,6 @@
 
 import React, { useState } from 'react';
 import {
-  Lock,
   Eye,
   EyeOff,
   AlertCircle,
@@ -72,9 +71,6 @@ export const SecurityTab: React.FC = () => {
       {/* Header */}
       <div>
         <h3 className="text-lg font-semibold text-gray-900">Change password</h3>
-        <p className="text-sm text-gray-600 mt-1">
-          Update your password to keep your account secure
-        </p>
       </div>
 
       {/* Form */}
@@ -104,23 +100,25 @@ export const SecurityTab: React.FC = () => {
 
         {/* Current Password */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Lock className="w-4 h-4" />
+          <label htmlFor="account-password-current" className="text-sm font-medium text-gray-700">
             Current password
           </label>
           <div className="relative">
             <input
+              id="account-password-current"
+              autoComplete="current-password"
               type={showPasswords.current ? 'text' : 'password'}
               required
               value={formData.currentPassword}
               onChange={(e) =>
                 setFormData({ ...formData, currentPassword: e.target.value })
               }
-              className="w-full pl-4 pr-12 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+              className="w-full pl-4 pr-12 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#183d27]/20 focus:border-[#183d27] transition-all"
               placeholder="Enter current password"
               disabled={loading}
             />
             <button
+              aria-label={showPasswords.current ? 'Hide current password' : 'Show current password'}
               type="button"
               onClick={() =>
                 setShowPasswords({
@@ -141,23 +139,25 @@ export const SecurityTab: React.FC = () => {
 
         {/* New Password */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Lock className="w-4 h-4" />
+          <label htmlFor="account-password-new" className="text-sm font-medium text-gray-700">
             New password
           </label>
           <div className="relative">
             <input
+              id="account-password-new"
+              autoComplete="new-password"
               type={showPasswords.new ? 'text' : 'password'}
               required
               value={formData.newPassword}
               onChange={(e) =>
                 setFormData({ ...formData, newPassword: e.target.value })
               }
-              className="w-full pl-4 pr-12 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+              className="w-full pl-4 pr-12 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#183d27]/20 focus:border-[#183d27] transition-all"
               placeholder="Enter new password"
               disabled={loading}
             />
             <button
+              aria-label={showPasswords.new ? 'Hide new password' : 'Show new password'}
               type="button"
               onClick={() =>
                 setShowPasswords({ ...showPasswords, new: !showPasswords.new })
@@ -180,23 +180,25 @@ export const SecurityTab: React.FC = () => {
 
         {/* Confirm New Password */}
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Lock className="w-4 h-4" />
+          <label htmlFor="account-password-confirm" className="text-sm font-medium text-gray-700">
             Confirm new password
           </label>
           <div className="relative">
             <input
+              id="account-password-confirm"
+              autoComplete="new-password"
               type={showPasswords.confirm ? 'text' : 'password'}
               required
               value={formData.confirmPassword}
               onChange={(e) =>
                 setFormData({ ...formData, confirmPassword: e.target.value })
               }
-              className="w-full pl-4 pr-12 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+              className="w-full pl-4 pr-12 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#183d27]/20 focus:border-[#183d27] transition-all"
               placeholder="Confirm new password"
               disabled={loading}
             />
             <button
+              aria-label={showPasswords.confirm ? 'Hide confirm new password' : 'Show confirm new password'}
               type="button"
               onClick={() =>
                 setShowPasswords({
@@ -229,7 +231,7 @@ export const SecurityTab: React.FC = () => {
             disabled={
               loading || formData.newPassword !== formData.confirmPassword
             }
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white font-medium rounded-lg transition-all flex items-center gap-2"
+            className="account-primary gap-2"
           >
             {loading ? (
               <>
@@ -243,37 +245,6 @@ export const SecurityTab: React.FC = () => {
         </div>
       </form>
 
-      {/* Security Info */}
-      <div className="pt-6 border-t border-gray-100">
-        <h4 className="font-medium text-gray-900 mb-3">Security tips</h4>
-        <ul className="space-y-2 text-sm text-gray-600">
-          <li className="flex items-start gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-2" />
-            <span>
-              Use a unique password that you don&apos;t use for other accounts
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-2" />
-            <span>
-              Include a mix of uppercase, lowercase, numbers, and special
-              characters
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-2" />
-            <span>
-              Avoid using personal information like names or birthdays
-            </span>
-          </li>
-          <li className="flex items-start gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-2" />
-            <span>
-              Consider using a password manager to generate and store passwords
-            </span>
-          </li>
-        </ul>
-      </div>
     </div>
   );
 };

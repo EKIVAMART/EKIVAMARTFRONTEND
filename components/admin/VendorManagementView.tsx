@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, Filter, ArrowUpDown, ChevronLeft, ChevronRight, Eye, Check, X, Ban,
@@ -82,6 +82,11 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
   const [categoriesList, setCategoriesList] = useState<any[]>([]);
 
   // Selected vendor ID for Platform Logs audit trail
+  const [payoutFilters, setPayoutFilters] = useState({ status: '', vendorId: '', startDate: '', endDate: '' });
+  function filterPayouts(field: keyof typeof payoutFilters, value: string) {
+    setPayoutFilters(previous => ({ ...previous, [field]: value }));
+    setPage(1);
+  }
   const [selectedAuditVendorId, setSelectedAuditVendorId] = useState<string>('');
 
   // Synchronize activeTab based on isSuperAdmin changes
@@ -98,6 +103,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
   }, [activeTab, page]);
 
   const [actionDecision, setActionDecision] = useState<'approved' | 'rejected'>('approved');
+  const [processingPayout, setProcessingPayout] = useState(false);
   const [withdrawalAction, setWithdrawalAction] = useState<'complete' | 'fail'>('complete');
 
   // Confirm modal
@@ -243,9 +249,12 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
   }, [currentUserId]);
 
   // Fetch Main Data based on active section and tab
+  const listVersion = useRef(0);
   const fetchData = async () => {
+    const version = ++listVersion.current;
     if (activeSection === 'applications' && activeTab === 'assigned' && !currentUserId) {
       setVendors([]);
+      setLoading(false);
       return;
     }
     setLoading(true);
@@ -298,6 +307,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
           }
         }
 
+        if (version !== listVersion.current) return;
         if (response?.success) {
           const fetchedList = response.data?.vendors || response.data?.applications || [];
           setVendors(fetchedList);
@@ -317,17 +327,19 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
           page,
           limit,
           isSuperAdmin,
-          status: searchQuery ? undefined : undefined // Search filter custom logic if needed
+          ...payoutFilters
         });
+        if (version !== listVersion.current) return;
         if (response?.success) {
           setWithdrawals(response.data?.withdrawals || []);
-          setTotalItems(response.data?.total || response.data?.withdrawals?.length || 0);
-          setTotalPages(Math.ceil((response.data?.total || 1) / limit));
+          setTotalItems(response.data?.pagination?.total ?? response.data?.total ?? response.data?.withdrawals?.length ?? 0);
+          setTotalPages(response.data?.pagination?.totalPages ?? Math.ceil((response.data?.total || 1) / limit));
         } else {
           setError('Failed to fetch withdrawal requests.');
         }
       } else if (activeSection === 'commissions' && isSuperAdmin) {
         const response = await adminVendorApi.getCommissionConfigs();
+        if (version !== listVersion.current) return;
         if (response?.success) {
           setCommissions(response.data || []);
         } else {
@@ -335,6 +347,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
         }
       } else if (activeSection === 'reviews') {
         const response = await adminVendorApi.getViewFlaggedReviews();
+        if (version !== listVersion.current) return;
         if (response?.success) {
           setReviews(response.data || []);
         } else {
@@ -351,6 +364,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
           page,
           limit
         });
+        if (version !== listVersion.current) return;
         if (response?.success) {
           setAuditLogs(response.data?.entries || []);
           const total = response.data?.pagination?.total || response.data?.entries?.length || 0;
@@ -361,16 +375,18 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
         }
       }
     } catch (err: any) {
+      if (version !== listVersion.current) return;
       setError(err?.message || 'An unexpected error occurred while loading data.');
       toast.error(err?.message || 'Could not retrieve data from server.');
     } finally {
-      setLoading(false);
+      if (version === listVersion.current) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
-  }, [activeSection, activeTab, page, searchQuery, vendorTypeFilter, trustLevelFilter, selectedAuditVendorId, currentUserId]);
+    void fetchData();
+    return () => { listVersion.current++; };
+  }, [isSuperAdmin, activeSection, activeTab, page, searchQuery, vendorTypeFilter, trustLevelFilter, selectedAuditVendorId, currentUserId, payoutFilters]);
 
   // Reset page when switching categories
   useEffect(() => {
@@ -587,17 +603,24 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
     }
   };
 
+  const hasDestination = Boolean(actionWithdrawal?.bankName?.trim() &&
+    actionWithdrawal.accountName?.trim() && /^\d{10}$/.test(actionWithdrawal.accountNumber ?? ''));
+  const incompletePayout = actionType === 'process_withdrawal' &&
+    (withdrawalAction === 'complete' ? !hasDestination : !actionReason.trim());
+
   // Payout/Withdrawal actions
   const handleProcessWithdrawal = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!actionWithdrawal) return;
+    if (!actionWithdrawal || !isSuperAdmin || processingPayout) return;
+    if (incompletePayout) return;
+    setProcessingPayout(true);
     const toastId = toast.loading('Processing withdrawal payout…');
     try {
       const res = await adminVendorApi.processWithdrawal(
         actionWithdrawal.id,
         {
           action: withdrawalAction,
-          reason: actionReason || undefined
+          reason: actionReason.trim() || undefined
         },
         isSuperAdmin
       );
@@ -612,7 +635,14 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
         toast.error(res?.message || 'Failed to complete payout.', { id: toastId });
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to process.', { id: toastId });
+      if ((err?.response?.status ?? err?.statusCode) === 409) {
+        setActionType(null);
+        setActionWithdrawal(null);
+        void fetchData();
+      }
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to process.', { id: toastId });
+    } finally {
+      setProcessingPayout(false);
     }
   };
 
@@ -876,7 +906,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Search Input (For relevant sections) */}
-            {(activeSection === 'applications' || activeSection === 'withdrawals') && (
+            {activeSection === 'applications' && (
               <div className="relative flex items-center bg-white border border-gray-200 rounded-md px-3 py-2 text-sm max-w-xs focus-within:border-brand-400 ek-field-group ring-brand-100 transition-all">
                 <Search size={16} className="text-gray-400 mr-2" />
                 <input
@@ -928,6 +958,23 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
           </div>
         </div>
 
+        {isSuperAdmin && activeSection === 'withdrawals' && (
+          <div className="flex flex-wrap gap-4 border-b px-4 py-3 text-sm" role="group" aria-label="Filter payouts">
+            <label>Status <select value={payoutFilters.status} onChange={event => filterPayouts('status', event.target.value)}>
+              <option value="">All statuses</option><option value="pending">Pending</option>
+              <option value="completed">Completed</option><option value="failed">Failed</option>
+            </select></label>
+            <label>Store <select value={payoutFilters.vendorId} onChange={event => filterPayouts('vendorId', event.target.value)}>
+              <option value="">All stores</option>
+              {allVendorsList.map(vendor => <option key={vendor.id} value={vendor.id}>{vendor.storeName}</option>)}
+            </select></label>
+            <label>From <input type="date" value={payoutFilters.startDate} max={payoutFilters.endDate || undefined}
+              onChange={event => filterPayouts('startDate', event.target.value)} /></label>
+            <label>Through <input type="date" value={payoutFilters.endDate} min={payoutFilters.startDate || undefined}
+              onChange={event => filterPayouts('endDate', event.target.value)} /></label>
+          </div>
+        )}
+
         {/* APPLICATIONS TAB STRIP */}
         {activeSection === 'applications' && (
           <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-3" role="group" aria-label="Filter applications by status">
@@ -948,7 +995,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                 key={tab.id}
                 onClick={() => { setActiveTab(tab.id); setPage(1); }}
                 aria-pressed={activeTab === tab.id}
-                className={`flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                className={`flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors ${
                   activeTab === tab.id
                     ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
                     : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
@@ -1212,7 +1259,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                         {Number(withdrawal.amount).toLocaleString()} NGN
                       </td>
                       <td className="p-4 text-center">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                        <span className={`ek-plain-label inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
                           withdrawal.status === 'completed'
                             ? 'bg-emerald-100 text-slate-700 border-emerald-200'
                             : withdrawal.status === 'pending'
@@ -1264,12 +1311,12 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                     <tr key={comm.id} className="hover:bg-slate-50/30 transition-colors">
                       <td className="p-4">
                         {!comm.categoryId && !comm.vendorId ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 border text-slate-700 text-xs font-bold rounded-lg uppercase tracking-wider">
+                          <span className="ek-plain-label inline-flex items-center gap-1 text-slate-700 text-xs font-bold uppercase tracking-wider">
                             Global Platform Configuration
                           </span>
                         ) : comm.vendorId ? (
                           <div>
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-50 border border-brand-100 text-brand-700 text-xs font-bold rounded-lg uppercase tracking-wider">
+                            <span className="ek-plain-label inline-flex items-center gap-1 text-brand-700 text-xs font-bold uppercase tracking-wider">
                               Vendor Specific Scope
                             </span>
                             <p className="text-xs text-gray-500 mt-1 font-semibold">
@@ -1278,7 +1325,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                           </div>
                         ) : (
                           <div>
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 border border-amber-100 text-slate-700 text-xs font-bold rounded-lg uppercase tracking-wider">
+                            <span className="ek-plain-label inline-flex items-center gap-1 text-slate-700 text-xs font-bold uppercase tracking-wider">
                               Category Specific Scope
                             </span>
                             <p className="text-xs text-gray-500 mt-1 font-semibold">
@@ -1332,15 +1379,15 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                     <div className="space-y-2 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-extrabold text-slate-800 text-sm">{rev.vendorStoreName || 'Store Review'}</span>
-                        <span className="text-[10px] text-slate-400 font-bold bg-slate-100 px-1.5 py-0.5 rounded">Order #{rev.orderId}</span>
+                        <span className="ek-plain-label text-[10px] text-slate-400 font-bold">Order #{rev.orderId}</span>
                         {rev.productId && (
-                          <span className="text-[10px] text-slate-600 font-bold bg-blue-50 border border-blue-100 px-1.5 py-0.5 rounded">Product: {rev.productId}</span>
+                          <span className="ek-plain-label text-[10px] text-slate-600 font-bold">Product: {rev.productId}</span>
                         )}
-                        <span className="text-[10px] text-slate-600 font-bold bg-red-50 border border-red-100 px-2 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1">
+                        <span className="ek-plain-label text-[10px] text-slate-600 font-bold uppercase tracking-wider flex items-center gap-1">
                           <AlertCircle size={10} /> Flagged: {rev.flaggedReason}
                         </span>
                         {rev.isHidden && (
-                          <span className="text-[10px] text-gray-600 font-bold bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1">
+                          <span className="ek-plain-label text-[10px] text-gray-600 font-bold uppercase tracking-wider flex items-center gap-1">
                             <Ban size={10} /> Hidden
                           </span>
                         )}
@@ -1465,7 +1512,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                       auditLogs.map((log) => (
                         <tr key={log.id} className="hover:bg-slate-50/30 transition-colors">
                           <td className="p-4">
-                            <span className={`inline-flex px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider ${
+                            <span className={`ek-plain-label inline-flex px-2 py-0.5 rounded-lg text-[9px] font-black uppercase tracking-wider ${
                               log.action.includes('APPROVE')
                                 ? 'bg-emerald-50 text-slate-700 border border-emerald-100'
                                 : log.action.includes('REJECT') || log.action.includes('BAN')
@@ -1561,7 +1608,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                 <div>
                   <h3 className="text-xl font-black tracking-tight" id="VendorManagementView-dialog-0-title">{detailData.profile.storeName}</h3>
                   <div className="flex items-center gap-3 mt-1.5">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-[#228b22] bg-white border px-2 py-0.5 rounded-md shadow-sm">
+                    <span className="ek-plain-label inline-flex items-center gap-1 text-[10px] font-black uppercase text-[#228b22]">
                       {detailData.profile.applicationStatus}
                     </span>
                     <span className="text-xs font-medium text-slate-500">
@@ -1680,13 +1727,13 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                         <h4 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider pb-2 border-b">Social Media Integration</h4>
                         <div className="flex flex-wrap gap-4 text-xs font-bold text-slate-600">
                           {detailData.profile.socialLinks.instagram && (
-                            <span className="bg-slate-50 border px-3 py-1.5 rounded-lg">Instagram: {detailData.profile.socialLinks.instagram}</span>
+                            <span className="ek-plain-label ">Instagram: {detailData.profile.socialLinks.instagram}</span>
                           )}
                           {detailData.profile.socialLinks.facebook && (
-                            <span className="bg-slate-50 border px-3 py-1.5 rounded-lg">Facebook: {detailData.profile.socialLinks.facebook}</span>
+                            <span className="ek-plain-label ">Facebook: {detailData.profile.socialLinks.facebook}</span>
                           )}
                           {detailData.profile.socialLinks.twitter && (
-                            <span className="bg-slate-50 border px-3 py-1.5 rounded-lg">Twitter: {detailData.profile.socialLinks.twitter}</span>
+                            <span className="ek-plain-label ">Twitter: {detailData.profile.socialLinks.twitter}</span>
                           )}
                         </div>
                       </div>
@@ -1710,7 +1757,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                                 File: <span className="underline select-all">{doc.originalFilename}</span> ({Math.ceil(doc.fileSizeBytes / 1024)} KB)
                               </p>
                               <div className="flex items-center gap-2 mt-2">
-                                <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${
+                                <span className={`ek-plain-label text-[10px] font-black uppercase px-2 py-0.5 rounded border ${
                                   doc.status === 'verified'
                                     ? 'bg-emerald-50 text-slate-700 border-emerald-100'
                                     : doc.status === 'pending'
@@ -1720,7 +1767,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                                   Status: {doc.status}
                                 </span>
                                 {doc.rejectionReason && (
-                                  <span className="text-[10px] text-slate-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded">
+                                  <span className="ek-plain-label text-[10px] text-slate-600">
                                     Reason: {doc.rejectionReason}
                                   </span>
                                 )}
@@ -1799,7 +1846,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                               <p className="text-xs text-gray-400 font-semibold mt-1">Bank Code: {account.bankCode} • {account.accountType.toUpperCase()}</p>
                             </div>
                             {account.isPrimary && (
-                              <span className="text-[10px] font-black uppercase bg-brand-50 border border-brand-100 text-[#228b22] px-2 py-0.5 rounded">
+                              <span className="ek-plain-label text-[10px] font-black uppercase text-[#228b22]">
                                 Primary payout
                               </span>
                             )}
@@ -1847,7 +1894,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                             detailData.recentAuditLog.map((log) => (
                               <tr key={log.id} className="hover:bg-slate-50/20">
                                 <td className="p-3">
-                                  <span className="inline-flex px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-slate-100 border text-slate-700">
+                                  <span className="ek-plain-label inline-flex text-[9px] font-black uppercase tracking-wider text-slate-700">
                                     {log.action}
                                   </span>
                                 </td>
@@ -2275,6 +2322,15 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                     </div>
                   )}
 
+                  {actionType === 'process_withdrawal' && actionWithdrawal && (
+                    <div className="space-y-1 text-sm">
+                      <strong>{actionWithdrawal.accountName || 'Destination account unavailable'}</strong>
+                      <p>{actionWithdrawal.bankName} {actionWithdrawal.accountNumber}</p>
+                      <p>{withdrawalAction === 'complete' ? (hasDestination
+                        ? 'Confirm that you have sent this transfer to the account above.'
+                        : 'The full destination account is unavailable. Refresh the queue before recording a completed transfer.') : 'Confirm that the transfer failed. The amount will return to the vendor’s balance.'}</p>
+                    </div>
+                  )}
                   {/* Context fields for processing withdrawal payouts */}
                   {(actionType === 'process_withdrawal' || actionType === 'override_withdrawal') && (
                     <div className="space-y-1.5">
@@ -2333,9 +2389,10 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                   </button>
                   <button
                     type="submit"
+                    disabled={processingPayout || incompletePayout}
                     className="px-4 py-2 bg-[#228b22] text-white rounded-md text-xs font-bold shadow-sm transition"
                   >
-                    Confirm Action
+                    {processingPayout ? 'Recording transfer…' : 'Confirm Action'}
                   </button>
                 </div>
               </form>

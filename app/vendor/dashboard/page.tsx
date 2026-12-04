@@ -64,6 +64,8 @@ type WarrantyPeriod = 'none' | '3 months' | '6 months' | '1 year' | '2 years' | 
 type ProductCondition = 'new' | 'used' | 'refurbished';
 
 export type VendorProduct = {
+  vendorPrice?: number;
+  additionalPrice?: number;
   id: string;
   vendorId?: string;
   categoryId?: string;
@@ -134,6 +136,8 @@ type ProductRecord = {
   description?: string;
   brand?: string;
   sku?: string;
+  vendorPrice?: number;
+  additionalPrice?: number;
   price?: number | { amount?: number };
   compareAtPrice?: number | { amount?: number };
   costPerItem?: number | { amount?: number };
@@ -301,6 +305,8 @@ const normalizeProduct = (product: unknown): VendorProduct | null => {
     brand: record.brand || '',
     sku: record.sku || '',
     price,
+    vendorPrice: record.vendorPrice,
+    additionalPrice: record.additionalPrice,
     compareAtPrice: getMoneyAmount(record.compareAtPrice),
     costPerItem: getMoneyAmount(record.costPerItem),
     category: getCategoryName(record.category),
@@ -1071,7 +1077,7 @@ function VendorDashboardContent() {
         <div className="flex items-center gap-1.5 shrink-0">
           <Link href="/" className="flex items-center gap-2">
             <Image src="/brand/ekivamart-logo.svg" alt="EkivaMart" width={100} height={28} className="object-contain" />
-            <span className="text-[10px] text-brand-600 font-bold uppercase tracking-wider bg-brand-50 px-2 py-0.5 rounded border border-brand-100">Vendor</span>
+            <span className="ek-plain-label text-[10px] text-brand-600 font-bold uppercase tracking-wider">Vendor</span>
           </Link>
         </div>
         <div className="flex items-center gap-3">
@@ -1093,7 +1099,7 @@ function VendorDashboardContent() {
         {/* Desktop Top Header Bar */}
         <div className="hidden md:flex items-center justify-between mb-6 pb-4 border-b border-gray-200/60">
           <div>
-            <span className="text-xs font-bold text-brand-600 bg-brand-50 px-2.5 py-1 rounded-full uppercase tracking-wider border border-brand-100">
+            <span className="text-xs font-bold text-brand-600 ek-plain-label uppercase tracking-wider">
               Vendor Portal
             </span>
           </div>
@@ -1258,6 +1264,8 @@ function VendorDashboardContent() {
           brand: editingProduct.brand,
           sku: editingProduct.sku,
           price: editingProduct.price,
+          vendorPrice: editingProduct.vendorPrice,
+          additionalPrice: editingProduct.additionalPrice,
           costPerItem: editingProduct.costPerItem,
           currency: editingProduct.currency || 'NGN',
           condition: editingProduct.condition,

@@ -94,7 +94,7 @@ const CautionGrid = ({ items }: { items: string[] }) => (
 /** Shipping-label styled checklist — a returns-specific motif for "what condition should this come back in". */
 const TagChecklist = ({ items }: { items: string[] }) => (
   <div className="mt-6 relative rounded-lg border-2 border-dashed border-[#d8b8e0] bg-[#fdf9ff] p-6 md:p-7">
-    <div className="absolute -top-3.5 left-6 inline-flex items-center gap-1.5 bg-white border border-[#e2e7e1] text-[#1c711c] text-[10px] font-semibold uppercase tracking-[2px] px-3 py-1.5 rounded-full">
+    <div className="absolute -top-3.5 left-6 inline-flex items-center gap-1.5 text-[#1c711c] text-[10px] font-semibold uppercase tracking-[2px] ek-plain-label">
       <Tag size={10} /> Return Condition
     </div>
     <ul className="space-y-3 mt-2">
@@ -112,7 +112,7 @@ const ProcessTimeline = ({ steps }: { steps: string[] }) => (
     <ol className="space-y-6">
       {steps.map((step, i) => (
         <li key={step} className="relative flex items-start gap-4">
-          <span className="relative z-10 flex-shrink-0 w-10 h-10 rounded-full bg-white border-2 border-[#228b22] text-[#1c711c] font-semibold text-sm flex items-center justify-center">
+          <span className="ek-plain-label relative z-10 flex-shrink-0 w-10 h-10 text-[#1c711c] font-semibold text-sm flex items-center justify-center">
             {i + 1}
           </span>
           <span className="text-gray-600 text-[15px] md:text-[16px] leading-relaxed pt-2">

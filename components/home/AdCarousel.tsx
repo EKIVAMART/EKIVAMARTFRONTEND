@@ -35,14 +35,14 @@ export default function AdCarousel({ images, intervalMs = 4000, className = '' }
         ))}
       </div>
 
-      <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full bg-white/75 px-2.5 py-1.5 backdrop-blur-sm">
+      <div className="absolute bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-md bg-white/75 px-2.5 py-1.5 backdrop-blur-sm">
         {images.map((_, i) => (
           <button
             key={i}
             type="button"
             aria-label={`Go to slide ${i + 1}`}
             onClick={() => setIndex(i)}
-            className={`h-1.5 rounded-full transition-all ${
+            className={`h-1.5 rounded-none transition-all ${
               i === index ? 'w-4 bg-brand-primary' : 'w-1.5 bg-brand-primary/50'
             }`}
           />

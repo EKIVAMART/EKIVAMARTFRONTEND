@@ -25,6 +25,7 @@ export default function ExploreMenu() {
       <ChevronDown className="ek-explore-chevron" size={13} aria-hidden="true" />
     </summary>
     <div className="ek-explore-links">
+      <Link href="/ambassador" onClick={() => { if (menu.current) menu.current.open = false; }}>Student Ambassador programme</Link>
       <Link href="/stores" onClick={() => { if (menu.current) menu.current.open = false; }}>Featured stores</Link>
       <Link href="/why-ekivamart" onClick={() => { if (menu.current) menu.current.open = false; }}>Why shop with EkivaMart?</Link>
       <Link href="/blog" onClick={() => { if (menu.current) menu.current.open = false; }}>Blog</Link>

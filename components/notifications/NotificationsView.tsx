@@ -163,13 +163,13 @@ export default function NotificationsView() {
               setFilterUnreadOnly((v) => !v);
               setCurrentPage(1);
             }}
+            aria-pressed={filterUnreadOnly}
             className={`px-4 py-2.5 rounded-md border text-xs font-bold transition cursor-pointer flex items-center gap-2 ${
               filterUnreadOnly
                 ? 'bg-brand-50 border-brand-200 text-brand-700 shadow-sm'
                 : 'bg-white border-neutral-200 text-neutral-600 hover:bg-neutral-50'
             }`}
           >
-            <span className={`w-2 h-2 rounded-full ${filterUnreadOnly ? 'bg-brand-600' : 'bg-neutral-300'}`} />
             <span>Unread Only</span>
           </button>
 

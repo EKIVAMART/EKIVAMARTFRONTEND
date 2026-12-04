@@ -210,9 +210,9 @@ export function NotificationItem({
         </p>
       </div>
 
-      {/* Unread Indicator Dot */}
+
       {!isRead && (
-        <span className="absolute top-3.5 right-3 w-2.5 h-2.5 rounded-full bg-brand-600 " />
+        <span className="self-start text-xs font-semibold text-brand-800">Unread</span>
       )}
     </div>
   );

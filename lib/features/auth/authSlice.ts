@@ -37,7 +37,7 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    setCredentials: (state, action: PayloadAction<{ user: User; accessToken: string; refreshToken: string }>) => {
+    setCredentials: (state, action: PayloadAction<{ user: User; accessToken: string; refreshToken: string; sessionId?: string }>) => {
       state.user = action.payload.user;
       state.accessToken = action.payload.accessToken;
       state.refreshToken = action.payload.refreshToken;
@@ -47,9 +47,11 @@ const authSlice = createSlice({
       if (typeof window !== 'undefined') {
         localStorage.setItem('accessToken', action.payload.accessToken);
         localStorage.setItem('refreshToken', action.payload.refreshToken);
+        if (action.payload.sessionId) localStorage.setItem('authSessionId', action.payload.sessionId);
+        else localStorage.removeItem('authSessionId');
       }
     },
-    setTokens: (state, action: PayloadAction<{ accessToken: string; refreshToken: string }>) => {
+    setTokens: (state, action: PayloadAction<{ accessToken: string; refreshToken: string; sessionId?: string }>) => {
       state.accessToken = action.payload.accessToken;
       state.refreshToken = action.payload.refreshToken;
       state.isAuthenticated = true;
@@ -58,6 +60,8 @@ const authSlice = createSlice({
       if (typeof window !== 'undefined') {
         localStorage.setItem('accessToken', action.payload.accessToken);
         localStorage.setItem('refreshToken', action.payload.refreshToken);
+        if (action.payload.sessionId) localStorage.setItem('authSessionId', action.payload.sessionId);
+        else localStorage.removeItem('authSessionId');
       }
     },
     setUser: (state, action: PayloadAction<User>) => {
@@ -75,6 +79,7 @@ const authSlice = createSlice({
       if (typeof window !== 'undefined') {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
+        localStorage.removeItem('authSessionId');
       }
     },
     setLoading: (state, action: PayloadAction<boolean>) => {

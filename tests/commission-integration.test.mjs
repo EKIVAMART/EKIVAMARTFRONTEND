@@ -14,7 +14,7 @@ function loadModule(path) {
   return exports;
 }
 
-const { getVendorPricingFields } = loadModule('lib/vendor-product-pricing.ts');
+const { getVendorPricingFields, adminProductUpdate } = loadModule('lib/vendor-product-pricing.ts');
 const { mapProduct } = loadModule('lib/data/landing-product.ts');
 
 test('vendor edits without a new price omit both price and discount from the request', () => {
@@ -48,4 +48,13 @@ test('the product mapper preserves the customer prices and returned discount per
   assert.equal(product.compareAtPrice, 5500);
   assert.equal(product.discountPercent, 9.09);
   assert.equal(mapProduct(raw).discountPercent, undefined);
+});
+
+test('admin metadata edits preserve stored prices and price edits send the entered base once', () => {
+  const saved = { compareAtPrice: 1150, vendorPrice: 1000, additionalPrice: 100, discount: 5 };
+  const same = { name: 'Edited name', compareAtPrice: 1000, discount: 5 };
+  assert.deepEqual({ ...adminProductUpdate(same, saved) }, { name: 'Edited name' });
+  assert.deepEqual({ ...adminProductUpdate({ ...same, discount: 10 }, saved) }, { ...same, discount: 10 });
+  assert.deepEqual({ ...adminProductUpdate({ ...same, compareAtPrice: 900 }, saved) }, { ...same, compareAtPrice: 900 });
+  assert.deepEqual({ ...adminProductUpdate({ compareAtPrice: 1000 }, { compareAtPrice: 1000 }) }, {});
 });

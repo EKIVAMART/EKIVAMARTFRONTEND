@@ -4,7 +4,7 @@ import { Star as PlatformStar } from '@/components/ui/platform-icons';
 import { useState, useEffect, use } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, Search, Share, UserPlus, Calendar, Heart, MapPin, CheckCircle, ChevronDown, Plus, Monitor, Watch, Headphones, Speaker, MousePointerClick, Home, AlertCircle } from '@/components/ui/platform-icons';
+import { ArrowLeft, Search, Share, UserPlus, Calendar, Heart, MapPin, CheckCircle, ChevronDown, Plus, Monitor, Watch, Headphones, Speaker, MousePointerClick, Home, AlertCircle } from '@/components/ui/platform-icons';
 import './vendor-details.css';
 import { useAppDispatch, useAppSelector, useWishlist } from '@/lib/hooks';
 import { addItemToCartApi } from '@/lib/features/cart/cartSlice';
@@ -182,8 +182,8 @@ export default function VendorPage({ params }: VendorPageProps) {
     <div className="vp-container">
       {/* Header */}
       <header className="vp-header">
-        <Link href="/" className="vp-back-btn">
-          <ChevronLeft size={24} />
+        <Link href="/" className="vp-back-btn" aria-label="Back to home">
+          <ArrowLeft size={24} />
         </Link>
         <div className="vp-header-actions ml-auto">
           <button title="Search in store"><Search size={22} /></button>

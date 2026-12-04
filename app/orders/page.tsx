@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { UnitPrice } from '@/components/ambassador/ReferralPrices';
 import { useRouter } from 'next/navigation';
 import {
   ShoppingBag, Calendar, ArrowRight, Star, MessageSquare, Edit3,
@@ -14,7 +15,7 @@ import toast from 'react-hot-toast';
 
 /* ─── Enums & Color Badges ──────────────────────────────────────────────── */
 const orderStatusStyles: Record<string, { label: string; bg: string; text: string }> = {
-  pending_payment: { label: 'Pending Payment', bg: 'bg-amber-50 border-amber-200', text: 'text-amber-700' },
+  pending_payment: { label: 'Awaiting payment', bg: 'bg-amber-50 border-amber-200', text: 'text-amber-700' },
   payment_failed: { label: 'Payment Failed', bg: 'bg-rose-50 border-rose-200', text: 'text-rose-700' },
   confirmed: { label: 'Confirmed', bg: 'bg-emerald-50 border-emerald-200', text: 'text-emerald-700' },
   processing: { label: 'Processing', bg: 'bg-indigo-50 border-indigo-200', text: 'text-indigo-700' },
@@ -237,6 +238,9 @@ export default function CustomerOrdersPage() {
     <div className="min-h-screen bg-gray-50/50 py-10">
       <div className="max-w-6xl mx-auto px-4">
 
+        {authResolved && new URLSearchParams(window.location.search).get('checkout') === 'check' && (
+          <p role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4">Check your recent orders before placing this order again. The checkout response could not be confirmed.</p>
+        )}
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
@@ -341,11 +345,11 @@ export default function CustomerOrdersPage() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider border rounded-full ${status.bg} ${status.text}`}>
+                          <span className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider border ek-plain-label ${status.bg} ${status.text}`}>
                             {status.label}
                           </span>
                           {order.refundStatus && order.refundStatus !== 'none' && (
-                            <span className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider border rounded-full ${
+                            <span className={`px-2.5 py-1 text-[10px] font-black uppercase tracking-wider border ek-plain-label ${
                               refundStatusStyles[order.refundStatus]?.bg || 'bg-gray-100 border-gray-200'
                             } ${refundStatusStyles[order.refundStatus]?.text || 'text-gray-600'}`}>
                               {refundStatusStyles[order.refundStatus]?.label}
@@ -373,7 +377,7 @@ export default function CustomerOrdersPage() {
                               <p className="text-xs text-gray-500 mt-0.5">Quantity: {item.quantity} • SKU: {item.productSku || 'N/A'}</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-xs font-bold text-slate-700">{item.subtotal?.formatted || `₦${item.subtotal?.amount?.toLocaleString()}`}</p>
+                              <p className="text-xs font-bold text-slate-700">{item.referralDiscount > 0 ? <UnitPrice line={item}/> : item.subtotal?.formatted || `₦${(item.subtotal?.amount ?? item.subtotal)?.toLocaleString() ?? '—'}`}</p>
                             </div>
                           </div>
                         ))}
@@ -391,7 +395,7 @@ export default function CustomerOrdersPage() {
                                 Expected by <strong className="text-purple-950 font-bold">{order.expectedDelivery.expectedDeliveryLabel}</strong>
                               </span>
                               {order.expectedDelivery.isInterState && (
-                                <span className="text-[10px] bg-purple-200 text-purple-900 px-1.5 py-0.2 rounded font-bold">
+                                <span className="ek-plain-label text-[10px] text-purple-900 font-bold">
                                   Inter-state
                                 </span>
                               )}

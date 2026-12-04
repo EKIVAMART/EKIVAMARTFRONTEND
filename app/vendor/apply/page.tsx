@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import FieldDropdown from '@/components/ui/FieldDropdown';
+import VendorBankAccounts from '@/components/vendor/VendorBankAccounts';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -103,34 +105,7 @@ const NIGERIAN_STATES = [
   'Zamfara',
 ];
 
-const MAX_BANK_ACCOUNTS = 2;
 const MAX_CATEGORIES = 20;
-
-// Use unique identifiers for banks - combine name and code
-const NIGERIAN_BANKS = [
-  { name: 'Guaranty Trust Bank', code: '058', id: 'gtb-058' },
-  { name: 'Access Bank', code: '044', id: 'access-044' },
-  { name: 'Zenith Bank', code: '057', id: 'zenith-057' },
-  { name: 'United Bank for Africa', code: '033', id: 'uba-033' },
-  { name: 'First Bank of Nigeria', code: '011', id: 'firstbank-011' },
-  { name: 'Union Bank of Nigeria', code: '032', id: 'union-032' },
-  { name: 'Sterling Bank', code: '050', id: 'sterling-050' },
-  { name: 'Wema Bank', code: '035', id: 'wema-035' },
-  { name: 'Fidelity Bank', code: '070', id: 'fidelity-070' },
-  { name: 'Polaris Bank', code: '076', id: 'polaris-076' },
-  { name: 'Keystone Bank', code: '082', id: 'keystone-082' },
-  { name: 'Stanbic IBTC Bank', code: '219', id: 'stanbic-219' },
-  { name: 'Ecobank Nigeria', code: '050', id: 'ecobank-050' },
-  { name: 'Unity Bank', code: '215', id: 'unity-215' },
-  { name: 'First City Monument Bank', code: '214', id: 'fcmb-214' },
-  { name: 'Heritage Bank', code: '030', id: 'heritage-030' },
-  { name: 'Providus Bank', code: '101', id: 'providus-101' },
-  { name: 'Taj Bank', code: '302', id: 'taj-302' },
-  { name: 'Jaiz Bank', code: '301', id: 'jaiz-301' },
-  { name: 'Globus Bank', code: '103', id: 'globus-103' },
-  { name: 'Titan Trust Bank', code: '102', id: 'titan-102' },
-  { name: 'PremiumTrust Bank', code: '105', id: 'premiumtrust-105' },
-];
 
 const VENDOR_TYPES = [
   {
@@ -351,15 +326,6 @@ export default function VendorApplyPage() {
   const [showDocumentModal, setShowDocumentModal] = useState(false);
 
   // Step 7: Bank Account
-  const [accountNumber, setAccountNumber] = useState('');
-  const [accountName, setAccountName] = useState('');
-  const [bankName, setBankName] = useState('');
-  const [bankCode, setBankCode] = useState('');
-  const [accountType, setAccountType] = useState<'savings' | 'current'>(
-    'savings'
-  );
-  const [bankSearchText, setBankSearchText] = useState('');
-  const [isBankDropdownOpen, setIsBankDropdownOpen] = useState(false);
   const [bankAccountsList, setBankAccountsList] = useState<VendorBankAccount[]>(
     []
   );
@@ -1200,74 +1166,6 @@ export default function VendorApplyPage() {
     setShowDocumentModal(true);
   };
 
-  const handleAddBank = async () => {
-    if (bankAccountsList.length >= MAX_BANK_ACCOUNTS) {
-      toast.error(`Maximum of ${MAX_BANK_ACCOUNTS} bank accounts allowed`);
-      return;
-    }
-
-    if (!accountNumber || accountNumber.length !== 10) {
-      toast.error('Account number must be 10 digits');
-      return;
-    }
-    if (!accountName || accountName.length < 2) {
-      toast.error('Please enter the account holder name');
-      return;
-    }
-    if (!bankName || !bankCode) {
-      toast.error('Please select a bank');
-      return;
-    }
-
-    try {
-      const res = await vendorApi.addBankAccount({
-        accountName: accountName,
-        accountNumber,
-        bankName,
-        bankCode,
-        accountType,
-      });
-
-      if (res.success && res.data) {
-        setBankAccountsList((prev) => [...prev, res.data!]);
-        setAccountNumber('');
-        setAccountName('');
-        setBankName('');
-        setBankCode('');
-        setBankSearchText('');
-        toast.success('Bank account linked successfully!');
-      }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to add bank account');
-    }
-  };
-
-  const handleDeleteBank = async (bankId: string) => {
-    try {
-      const res = await vendorApi.deleteBankAccount(bankId);
-      if (res.success) {
-        setBankAccountsList((prev) => prev.filter((a) => a.id !== bankId));
-        toast.success('Bank account removed');
-      }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to remove bank account');
-    }
-  };
-
-  const handleSetPrimaryBank = async (bankId: string) => {
-    try {
-      const res = await vendorApi.setPrimaryBankAccount(bankId);
-      if (res.success) {
-        setBankAccountsList((prev) =>
-          prev.map((a) => ({ ...a, isPrimary: a.id === bankId }))
-        );
-        toast.success('Primary account updated');
-      }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to update primary bank account');
-    }
-  };
-
   const handleSubmitAll = async () => {
     if (!confirmAccurate || !confirmTerms) {
       toast.error('You must agree to terms and check all boxes');
@@ -1367,7 +1265,12 @@ export default function VendorApplyPage() {
     const selectedOption = options.find((opt: any) => opt.value === value);
 
     return (
-      <div ref={selectRef} className={`relative ${className}`}>
+      <div ref={selectRef} className={`relative ${className}`} onKeyDown={(event) => {
+        if (event.key === 'Escape' && isOpen) {
+          setIsOpen(false);
+          selectRef.current?.querySelector('button')?.focus();
+        }
+      }}>
         <button
           type="button"
           onClick={() => {
@@ -1377,8 +1280,9 @@ export default function VendorApplyPage() {
             }
           }}
           onBlur={() => setIsFocused(false)}
+          aria-expanded={isOpen && !disabled}
           disabled={disabled}
-          className={`w-full border-2 rounded-xl px-4 py-3 text-sm transition-all outline-none text-slate-800 font-medium flex items-center justify-between ${
+          className={`w-full border-2 rounded-xl px-4 py-3 text-sm transition-all outline-none text-slate-800 font-medium flex items-center justify-between gap-3 ${
             disabled
               ? 'bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed'
               : isFocused || isOpen
@@ -1387,24 +1291,18 @@ export default function VendorApplyPage() {
           }`}
         >
           <span
-            className={
-              selectedOption && !disabled
-                ? 'text-slate-800'
-                : disabled
-                  ? 'text-slate-500'
-                  : 'text-slate-400'
-            }
+            className={`min-w-0 flex-1 truncate text-left ${selectedOption && !disabled ? 'text-slate-800' : disabled ? 'text-slate-500' : 'text-slate-400'}`}
           >
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           <ChevronDown
             size={16}
-            className={`text-slate-400 transition-transform ${isOpen && !disabled ? 'rotate-180' : ''}`}
+            className={`shrink-0 text-slate-400 transition-transform ${isOpen && !disabled ? 'rotate-180' : ''}`}
           />
         </button>
 
         {isOpen && !disabled && (
-          <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto">
+          <FieldDropdown className="z-30 rounded-xl border border-slate-200 bg-white shadow-lg">
             {options.map((option: any) => (
               <button
                 key={option.value || option.id || option.label}
@@ -1423,7 +1321,7 @@ export default function VendorApplyPage() {
                 {option.label}
               </button>
             ))}
-          </div>
+          </FieldDropdown>
         )}
       </div>
     );
@@ -1600,7 +1498,7 @@ export default function VendorApplyPage() {
         {/* Sidebar */}
         <div className="hidden lg:block w-64 shrink-0 sticky top-8">
           <div className="bg-gradient-to-br from-brand-900 to-[#1c711c] text-white rounded-2xl p-5 shadow-lg mb-4 relative overflow-hidden">
-            <div className="absolute right-0 top-0 w-24 h-24 bg-white/5 rounded-full blur-xl pointer-events-none" />
+
             <div className="flex items-center gap-3 mb-3">
               <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                 <Store className="w-5 h-5 text-[#00bca6]" />
@@ -1816,7 +1714,7 @@ export default function VendorApplyPage() {
                           </p>
                         </div>
                         {isStep1Completed && (
-                          <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs font-bold border border-green-200">
+                          <div className="flex items-center gap-2 text-green-700 ek-plain-label text-xs font-bold">
                             <Check size={14} />
                             Locked & Confirmed
                           </div>
@@ -2385,7 +2283,7 @@ export default function VendorApplyPage() {
                           </p>
                         </div>
                         {!shouldShowBusinessStep && (
-                          <div className="flex items-center gap-2 bg-slate-100 text-slate-500 px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200">
+                          <div className="flex items-center gap-2 text-slate-500 ek-plain-label text-xs font-bold">
                             <Ban size={14} />
                             Not Applicable
                           </div>
@@ -2880,7 +2778,7 @@ export default function VendorApplyPage() {
                                   {docMeta.label}
                                   {uploadedFile && (
                                     <span
-                                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getDocumentStatusColor(uploadedFile.status)}`}
+                                      className={`text-[10px] font-bold px-2 py-0.5 ek-plain-label border ${getDocumentStatusColor(uploadedFile.status)}`}
                                     >
                                       {getDocumentStatusLabel(
                                         uploadedFile.status
@@ -3061,219 +2959,7 @@ export default function VendorApplyPage() {
                   </div>
                 )}
 
-                {/* STEP 7: Bank Account */}
-                {currentStep === 7 && (
-                  <div className="space-y-6">
-                    <div className="space-y-1">
-                      <h2 className="text-2xl font-extrabold text-[#228b22] flex items-center gap-2">
-                        <CreditCard className="w-6 h-6 text-[#228b22]" />
-                        Add Bank Account
-                      </h2>
-                      <p className="text-sm text-slate-500">
-                        Provide bank credentials to receive weekly sales
-                        payouts.
-                      </p>
-                      {bankAccountsList.length >= MAX_BANK_ACCOUNTS && (
-                        <div className="mt-2 p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-700 text-xs font-medium flex items-center gap-2">
-                          <Info size={14} />
-                          Maximum of {MAX_BANK_ACCOUNTS} bank accounts linked.
-                          You cannot add more.
-                        </div>
-                      )}
-                    </div>
-
-                    <div
-                      className={`bg-slate-50 border border-slate-100 rounded-2xl p-6 space-y-4 ${
-                        bankAccountsList.length >= MAX_BANK_ACCOUNTS
-                          ? 'opacity-50 pointer-events-none'
-                          : ''
-                      }`}
-                    >
-                      <h3 className="font-extrabold text-sm text-slate-700">
-                        Link Bank Account
-                      </h3>
-
-                      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
-                        <div className="relative">
-                          <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                            Bank Name
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="Search Bank..."
-                            value={bankSearchText}
-                            onChange={(e) => {
-                              setBankSearchText(e.target.value);
-                              setIsBankDropdownOpen(true);
-                            }}
-                            onFocus={() => setIsBankDropdownOpen(true)}
-                            className="w-full bg-white border-2 border-slate-200 hover:border-slate-300 focus:border-[#228b22] focus:ring-2 focus:ring-brand-500/10 rounded-xl px-4 py-3 text-sm outline-none text-slate-800 font-medium"
-                            disabled={
-                              bankAccountsList.length >= MAX_BANK_ACCOUNTS
-                            }
-                          />
-                          {isBankDropdownOpen && (
-                            <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto">
-                              {NIGERIAN_BANKS.filter((b) =>
-                                b.name
-                                  .toLowerCase()
-                                  .includes(bankSearchText.toLowerCase())
-                              ).map((bank) => (
-                                <button
-                                  type="button"
-                                  key={bank.id}
-                                  onClick={() => {
-                                    setBankName(bank.name);
-                                    setBankCode(bank.code);
-                                    setBankSearchText(bank.name);
-                                    setIsBankDropdownOpen(false);
-                                  }}
-                                  className="w-full text-left px-4 py-2.5 text-xs hover:bg-brand-50 text-slate-700 font-medium border-b border-slate-50 last:border-0"
-                                >
-                                  {bank.name}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                            Account Number
-                          </label>
-                          <input
-                            type="text"
-                            maxLength={10}
-                            value={accountNumber}
-                            onChange={(e) =>
-                              setAccountNumber(
-                                e.target.value.replace(/\D/g, '')
-                              )
-                            }
-                            placeholder="10-digit NUBAN"
-                            className="w-full bg-white border-2 border-slate-200 hover:border-slate-300 focus:border-[#228b22] focus:ring-2 focus:ring-brand-500/10 rounded-xl px-4 py-3 text-sm outline-none text-slate-800 font-medium"
-                            disabled={
-                              bankAccountsList.length >= MAX_BANK_ACCOUNTS
-                            }
-                          />
-                          <p className="text-[10px] text-slate-400 mt-1">
-                            Enter exactly 10 digits
-                          </p>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                            Account Holder Name
-                          </label>
-                          <input
-                            type="text"
-                            value={accountName}
-                            onChange={(e) =>
-                              setAccountName(e.target.value.toUpperCase())
-                            }
-                            placeholder="e.g. JOHN DOE"
-                            className="w-full bg-white border-2 border-slate-200 hover:border-slate-300 focus:border-[#228b22] focus:ring-2 focus:ring-brand-500/10 rounded-xl px-4 py-3 text-sm outline-none text-slate-800 font-medium placeholder:text-slate-400 uppercase"
-                            disabled={
-                              bankAccountsList.length >= MAX_BANK_ACCOUNTS
-                            }
-                          />
-                          <p className="text-[10px] text-slate-400 mt-1">
-                            Enter the account holder's name
-                          </p>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-600 mb-1.5">
-                            Account Type
-                          </label>
-                          <StyledSelect
-                            value={accountType}
-                            onChange={(val: any) => setAccountType(val)}
-                            options={[
-                              { value: 'savings', label: 'Savings' },
-                              { value: 'current', label: 'Current' },
-                            ]}
-                            placeholder="Select"
-                            disabled={
-                              bankAccountsList.length >= MAX_BANK_ACCOUNTS
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex justify-end">
-                        <button
-                          type="button"
-                          onClick={handleAddBank}
-                          disabled={
-                            bankAccountsList.length >= MAX_BANK_ACCOUNTS
-                          }
-                          className="bg-[#228b22] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs px-6 py-2.5 rounded-xl transition-all"
-                        >
-                          Link Account
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      <h3 className="font-extrabold text-sm text-slate-700">
-                        Linked Accounts ({bankAccountsList.length}/
-                        {MAX_BANK_ACCOUNTS})
-                      </h3>
-                      {bankAccountsList.length === 0 ? (
-                        <p className="text-xs text-slate-400 italic">
-                          No bank accounts linked yet.
-                        </p>
-                      ) : (
-                        <div className="grid md:grid-cols-2 gap-4">
-                          {bankAccountsList.map((acc) => (
-                            <div
-                              key={acc.id}
-                              className="border border-slate-200 rounded-2xl p-5 bg-white shadow-sm flex justify-between items-start relative overflow-hidden"
-                            >
-                              {acc.isPrimary && (
-                                <div className="absolute right-0 top-0 bg-green-500 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-bl-lg">
-                                  Primary
-                                </div>
-                              )}
-
-                              <div className="space-y-1">
-                                <p className="text-xs font-extrabold text-slate-700">
-                                  {acc.bankName}
-                                </p>
-                                <p className="text-[10px] text-slate-400 tracking-wider">
-                                  Number: {acc.accountNumber}
-                                </p>
-                                <p className="text-xs font-bold text-slate-800">
-                                  {acc.accountName}
-                                </p>
-
-                                {!acc.isPrimary && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSetPrimaryBank(acc.id)}
-                                    className="text-[10px] font-bold text-brand-600 hover:text-brand-700 hover:underline mt-2 block"
-                                  >
-                                    Make Primary
-                                  </button>
-                                )}
-                              </div>
-
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteBank(acc.id)}
-                                className="text-red-500 hover:text-red-700 transition-colors p-1"
-                                title="Delete account"
-                              >
-                                <Trash2 size={15} />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
+                {currentStep === 7 && <VendorBankAccounts bankAccountsList={bankAccountsList} setBankAccountsList={setBankAccountsList} />}
 
                 {/* STEP 8: Review & Submit */}
                 {currentStep === 8 && (
@@ -3347,7 +3033,7 @@ export default function VendorApplyPage() {
                               .map((c) => (
                                 <span
                                   key={c.id}
-                                  className="text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full font-medium"
+                                  className="text-[10px] text-brand-700 ek-plain-label font-medium"
                                 >
                                   {c.name}
                                 </span>
@@ -3508,7 +3194,7 @@ export default function VendorApplyPage() {
                                   {doc ? (
                                     <>
                                       <span
-                                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getDocumentStatusColor(doc.status)}`}
+                                        className={`text-[10px] font-bold px-2 py-0.5 ek-plain-label border ${getDocumentStatusColor(doc.status)}`}
                                       >
                                         {getDocumentStatusLabel(doc.status)}
                                       </span>
@@ -3566,7 +3252,7 @@ export default function VendorApplyPage() {
                                   </p>
                                 </div>
                                 {acc.isPrimary && (
-                                  <span className="px-2 py-0.5 bg-green-50 text-green-600 rounded text-[9px] font-bold flex-shrink-0">
+                                  <span className="ek-plain-label text-green-600 text-[9px] font-bold flex-shrink-0">
                                     Primary
                                   </span>
                                 )}
@@ -3819,7 +3505,7 @@ export default function VendorApplyPage() {
               {/* Document Info */}
               <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3 bg-slate-50/50 flex-shrink-0">
                 <span
-                  className={`text-xs font-bold px-3 py-1 rounded-full border ${getDocumentStatusColor(selectedDocument.status)}`}
+                  className={`text-xs font-bold px-3 py-1 ek-plain-label border ${getDocumentStatusColor(selectedDocument.status)}`}
                 >
                   {getDocumentStatusLabel(selectedDocument.status)}
                 </span>

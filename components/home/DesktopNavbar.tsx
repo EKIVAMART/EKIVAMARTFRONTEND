@@ -7,12 +7,13 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { useAppSelector, useCartCount } from '@/lib/hooks';
-import CategoryDropdown from './CategoryDropdown';
+import CategoryDropdown, { type NavigationCategory } from './CategoryDropdown';
 import MarketplaceNav from './MarketplaceNav';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import CategoryIcon from '@/components/ui/CategoryIcon';
 
 interface DesktopNavbarProps {
-  categories: any[];
+  categories: NavigationCategory[];
   onOpenLogin: () => void;
   onOpenProfile: () => void;
 }
@@ -63,7 +64,7 @@ export default function DesktopNavbar({ categories, onOpenLogin, onOpenProfile }
 
           {/* Search bar — clean border line, no shadow, no inner division line */}
           <div
-            className={`flex w-[40%] items-center overflow-hidden rounded-full border bg-white transition-all duration-200 ${
+            className={`flex w-[40%] items-center overflow-hidden rounded-md border bg-white transition-all duration-200 ${
               searchFocused ? '!border-brand-600' : 'border-neutral-300 hover:border-brand-300'
             }`}
           >
@@ -128,10 +129,12 @@ export default function DesktopNavbar({ categories, onOpenLogin, onOpenProfile }
 
       {/* ── Row 3: categories strip ── */}
       <div className="border-b border-neutral-100 w-full bg-white">
-        <div className="w-full px-4 md:px-12 flex items-center py-2 text-sm text-neutral-700 relative mx-auto">
+        <div className="ek-category-strip w-full flex items-center py-2 text-sm text-neutral-700 relative mx-auto">
           {/* Categories dropdown button */}
-          <div className="relative shrink-0">
+          <div className="shrink-0">
             <button
+              aria-expanded={categoriesOpen}
+              aria-controls="ek-category-menu"
               ref={catBtnRef}
               type="button"
               onClick={() => setCategoriesOpen((v) => !v)}
@@ -152,14 +155,15 @@ export default function DesktopNavbar({ categories, onOpenLogin, onOpenProfile }
           </div>
 
           {/* Scrollable category name strip */}
-          <div className="flex flex-1 gap-7 overflow-x-auto scrollbar-hide py-1 min-w-0">
+          <div className="flex flex-1 gap-4 overflow-x-auto scrollbar-hide py-1 min-w-0 lg:gap-5 xl:gap-7">
             {categories.map((category) => (
               <Link
                 key={category.id}
                 href={`/categories/${category.slug}`}
-                className="shrink-0 font-medium text-neutral-600 hover:text-brand-600 transition-colors whitespace-nowrap"
+                className="inline-flex shrink-0 items-center gap-1.5 font-medium text-neutral-600 hover:text-brand-600 transition-colors whitespace-nowrap"
               >
-                {category.name}
+                <CategoryIcon name={category.name} size={16} strokeWidth={1.75} className="shrink-0" />
+                <span>{category.name}</span>
               </Link>
             ))}
           </div>
