@@ -176,7 +176,7 @@ export default function VendorStoreCard({ product }: VendorStoreCardProps) {
           <div className="flex items-center gap-2">
             <h4 className="pd-vendor-name">{storeData.name}</h4>
             {storeData.trustLevel && (
-              <span className="text-[9px] font-black uppercase bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded border border-emerald-100/70">
+              <span className="ek-plain-label text-[9px] font-black uppercase text-emerald-700">
                 {storeData.trustLevel.replace(/_/g, ' ')}
               </span>
             )}

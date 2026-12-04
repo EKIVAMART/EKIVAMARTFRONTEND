@@ -1,5 +1,6 @@
 'use client';
 
+import { OffersLabel } from '@/components/seasonal/SeasonalDetails';
 import { LayoutGrid, Store } from '@/components/ui/platform-icons';
 import Link from 'next/link';
 
@@ -12,7 +13,7 @@ export default function MobileSecondaryNav({ onOpenCategories }: { onOpenCategor
         <LayoutGrid size={19} strokeWidth={1.8} aria-hidden="true" /><span>Categories</span>
       </button>
       <Link href="/#special-offers" aria-label="Offers" className={`${itemClass} ek-mobile-offers`}>
-        <span className="sr-only">Offers</span>
+        <OffersLabel />
       </Link>
       <Link href="/become-a-vendor" className={`${itemClass} ek-mobile-sell`}>
         <Store size={19} strokeWidth={1.8} aria-hidden="true" /><span>Sell</span>

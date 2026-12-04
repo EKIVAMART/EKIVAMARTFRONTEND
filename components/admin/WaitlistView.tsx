@@ -737,7 +737,7 @@ export default function WaitlistView() {
                       <div className="flex flex-wrap gap-1">
                         {sub.interestTags && sub.interestTags.length > 0 ? (
                           sub.interestTags.map((tag, i) => (
-                            <span key={i} className="inline-block bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-md">
+                            <span key={i} className="ek-plain-label inline-block text-slate-600 text-[10px] font-bold">
                               {tag}
                             </span>
                           ))
@@ -936,7 +936,7 @@ export default function WaitlistView() {
                   <h4 className="text-lg font-black text-slate-800 tracking-tight leading-none">{launchForm.title || 'Something Amazing is Coming'}</h4>
                   <p className="text-xs text-slate-500 max-w-sm mx-auto">{launchForm.subtitle || "Nigeria's Premier Multi-Vendor Marketplace"}</p>
                   <div className="inline-flex gap-2 justify-center pt-2">
-                    <span className="bg-[#228b22]/10 text-[#228b22] px-3 py-1 rounded-md text-xs font-black">
+                    <span className="ek-plain-label text-[#228b22] text-xs font-black">
                       {launchForm.launchDate ? formatDate(new Date(launchForm.launchDate).toISOString()) : 'Set a Date'}
                     </span>
                   </div>

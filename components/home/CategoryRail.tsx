@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Children, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from '@/components/ui/platform-icons';
 import Link from 'next/link';
 
@@ -27,6 +27,7 @@ export default function MarketplaceRail({
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
   const loops = Boolean(loopCards);
+  const cardCount = Children.count(children);
 
   useEffect(() => {
     const row = track.current;
@@ -44,7 +45,7 @@ export default function MarketplaceRail({
       observer.disconnect();
       row.removeEventListener('scroll', update);
     };
-  }, [loops, loading]);
+  }, [loops, loading, cardCount]);
 
   useEffect(() => {
     const row = track.current;

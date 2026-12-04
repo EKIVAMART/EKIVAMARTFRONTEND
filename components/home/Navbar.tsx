@@ -1,15 +1,17 @@
 'use client';
 
+import { GreetingStrip } from '@/components/seasonal/SeasonalDetails';
 import { useState, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
-import { categoryApi, authApi } from '@/lib/api';
-import { getCategories, cachedRequest } from '@/lib/catalog-cache';
+import { authApi } from '@/lib/api';
+import { getCategories } from '@/lib/catalog-cache';
 import { fetchWishlistCount } from '@/lib/features/wishlist/wishlistSlice';
 import { fetchCartCount, fetchCart } from '@/lib/features/cart/cartSlice';
 import { setUser } from '@/lib/features/auth/authSlice';
 
 import { departments, departmentSlug } from '@/lib/data/departments';
 import DesktopNavbar from './DesktopNavbar';
+import type { NavigationCategory } from './CategoryDropdown';
 import MobileHeader from './MobileHeader';
 import MobileSecondaryNav from './MobileSecondaryNav';
 import MobileCategorySidebar from './MobileCategorySidebar';
@@ -21,12 +23,12 @@ import { ForgotPasswordModal } from '@/components/auth/ForgotPasswordModal';
 
 const navigationDepartments = departments.map(name => {
   const slug = departmentSlug(name);
-  return { id: slug, name, slug, imageUrl: `/images/departments/${slug}.webp`, subcategories: [] };
+  return { id: slug, name, slug, imageUrl: `/images/category-collages/${slug}.webp` };
 });
 
 export default function Navbar() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [categories, setCategories] = useState<any[]>(navigationDepartments);
+  const [categories, setCategories] = useState<NavigationCategory[]>(navigationDepartments);
 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false);
@@ -79,46 +81,12 @@ export default function Navbar() {
         );
         const parents = published.filter((item: any) => !item.parentId);
 
-        const formatted = await Promise.all(
-          parents.map(async (parent: any) => {
-            const parentId = String(parent.id || parent._id || parent.categoryId || parent.uuid);
-            let subData: any[] = [];
-            try {
-              const subRes = await cachedRequest(`subcategories:${parentId}`, () => categoryApi.getSubcategories(parentId));
-              if (subRes?.data && Array.isArray(subRes.data)) subData = subRes.data;
-              else if (subRes?.data?.data && Array.isArray(subRes.data.data)) subData = subRes.data.data;
-              else if (subRes?.data?.categories && Array.isArray(subRes.data.categories)) subData = subRes.data.categories;
-              else if (subRes?.data?.docs && Array.isArray(subRes.data.docs)) subData = subRes.data.docs;
-              else if (Array.isArray(subRes)) subData = subRes;
-            } catch (err) {
-              console.error(`Subcategories failed for ${parentId}:`, err);
-            }
-
-            const subcategories = subData
-              .filter((item: any) => {
-                const ok = Boolean(item.isActive ?? item.is_active ?? (item.status === 'published' || item.status === 'active'));
-                return ok && item.status !== 'draft';
-              })
-              .map((sub: any) => ({
-                id: String(sub.id || sub._id || sub.categoryId || sub.uuid),
-                name: sub.name || sub.title || sub.displayName || 'Unknown',
-                slug: (sub.name || '').toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, ''),
-              }));
-
-            return {
-              id: parentId,
-              name: parent.name || parent.title || parent.displayName || 'Unknown',
-              slug: departmentSlug(parent.slug || parent.name || ''),
-              imageUrl: parent.imageUrl || '/images/product_cover_image.png',
-              subcategories,
-            };
-          })
-        );
-
         if (isMounted) {
           setCategories(navigationDepartments.map(department => {
-            const live = formatted.find(item => item.slug === department.slug || departmentSlug(item.name) === department.slug);
-            return live ? { ...department, id: live.id, subcategories: live.subcategories } : department;
+            const live = parents.find(item =>
+              [item.slug, item.name].some(value => typeof value === 'string' && departmentSlug(value) === department.slug)
+            );
+            return live ? { ...department, id: String(live.id || live._id || live.categoryId || live.uuid) } : department;
           }));
         }
       } catch (err) {
@@ -132,6 +100,7 @@ export default function Navbar() {
   return (
     <>
       <header className="!sticky top-0 z-50 w-full bg-white shadow-sm">
+        <GreetingStrip />
         <DesktopNavbar
           categories={categories}
           onOpenLogin={() => setIsLoginModalOpen(true)}

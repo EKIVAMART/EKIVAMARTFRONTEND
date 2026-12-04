@@ -40,8 +40,7 @@ export default function Features() {
       <div className="max-w-7xl mx-auto">
         <div className="rounded-3xl bg-gradient-to-br from-[#fdf4ff] via-[#f5eeff] to-[#fdf4ff] px-6 sm:px-8 lg:px-10 py-10 border border-[#e8d5f5] shadow-sm relative overflow-hidden">
 
-          {/* Subtle background glow */}
-          <div className="absolute top-[-50%] right-[10%] w-[40vw] h-[40vw] max-w-[300px] max-h-[300px] rounded-full bg-[#228b22] opacity-[0.06] blur-[80px] pointer-events-none" />
+
 
           {/* Header */}
           <div className="flex items-center gap-3 mb-6">

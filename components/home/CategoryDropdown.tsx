@@ -2,13 +2,18 @@
 import { ArrowRight as CategoryArrow } from '@/components/ui/platform-icons';
 
 import Image from 'next/image';
+import type { Category } from '@/lib/api-vendor';
 import { LayoutGrid } from '@/components/ui/platform-icons';
 import Link from 'next/link';
-import { useState } from 'react';
-import { useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigationChildren } from '@/lib/use-navigation-children';
+
+export interface NavigationCategory extends Pick<Category, 'id' | 'name' | 'slug'> {
+  imageUrl: string;
+}
 
 interface CategoryDropdownProps {
-  categories: any[];
+  categories: NavigationCategory[];
   onClose: () => void;
   anchorRef?: React.RefObject<HTMLButtonElement | null>;
 }
@@ -33,6 +38,7 @@ export function CategoryImage({ src, size = 36 }: { src: string; alt: string; si
 export default function CategoryDropdown({ categories, onClose, anchorRef }: CategoryDropdownProps) {
   const [activeSlug, setActiveSlug] = useState<string>(FEATURED_SLUG);
   const activeCategory = categories.find((c) => c.slug === activeSlug);
+  const children = useNavigationChildren(activeCategory);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Close on click outside
@@ -46,14 +52,25 @@ export default function CategoryDropdown({ categories, onClose, anchorRef }: Cat
         onClose();
       }
     }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        onClose();
+        anchorRef?.current?.focus();
+      }
+    }
     document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, [onClose, anchorRef]);
 
   return (
     <div
       ref={dropdownRef}
-      className="absolute top-full left-0 z-50 mt-1 flex w-[780px] max-w-[96vw] overflow-hidden rounded-2xl bg-white shadow-[0_8px_40px_-8px_rgba(24,28,24,0.12)] ring-1 ring-neutral-100"
+      id="ek-category-menu"
+      className="ek-category-panel absolute top-full z-50 mt-2 flex overflow-hidden rounded-2xl bg-white shadow-[0_8px_40px_-8px_rgba(24,28,24,0.12)] ring-1 ring-neutral-100"
       style={{ minHeight: '320px' }}
     >
       {/* Left rail */}
@@ -105,7 +122,7 @@ export default function CategoryDropdown({ categories, onClose, anchorRef }: Cat
                   key={chip.name}
                   href={chip.href}
                   onClick={onClose}
-                  className="rounded-full bg-white text-neutral-700 border border-neutral-200 hover:border-brand-400 hover:text-brand-700 px-4 py-1.5 text-xs font-semibold transition-all"
+                  className="inline-flex min-h-10 items-center px-2 py-1.5 text-sm font-medium text-brand-800 underline-offset-4 hover:underline focus-visible:underline"
                 >
                   {chip.name}
                 </Link>
@@ -123,16 +140,16 @@ export default function CategoryDropdown({ categories, onClose, anchorRef }: Cat
               <CategoryArrow size={14} aria-hidden="true" />
             </Link>
 
-            {activeCategory?.subcategories && activeCategory.subcategories.length > 0 ? (
+            {activeCategory && children.items.length > 0 ? (
               <>
                 <p className="mb-2.5 text-[10px] font-black uppercase tracking-[3px] text-neutral-400">Subcategories</p>
                 <div className="flex flex-wrap gap-2">
-                  {activeCategory.subcategories.map((sub: any) => (
+                  {children.items.map((sub) => (
                     <Link
                       key={sub.id}
                       href={`/categories/${activeCategory.slug}?subcategory=${sub.slug}`}
                       onClick={onClose}
-                      className="rounded-full bg-neutral-50 border border-neutral-200 hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700 px-4 py-1.5 text-xs font-semibold text-neutral-600 transition-all"
+                      className="inline-flex min-h-10 items-center px-2 py-1.5 text-sm font-medium text-brand-800 underline-offset-4 hover:underline focus-visible:underline"
                     >
                       {sub.name}
                     </Link>
@@ -140,7 +157,7 @@ export default function CategoryDropdown({ categories, onClose, anchorRef }: Cat
                 </div>
               </>
             ) : (
-              <span className="text-xs text-neutral-400 italic">No subcategories found</span>
+              <span className="text-xs text-neutral-400 italic">{children.message}</span>
             )}
           </div>
         )}

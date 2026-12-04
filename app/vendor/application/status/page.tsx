@@ -371,21 +371,21 @@ export default function VendorStatusPage() {
   const getStatusBadge = () => {
     switch (status) {
       case 'submitted':
-        return <span className="bg-blue-50 text-blue-700 border border-blue-100 px-3 py-1 rounded-full text-xs font-bold capitalize">Submitted</span>;
+        return <span className="text-blue-700 ek-plain-label text-xs font-bold capitalize">Submitted</span>;
       case 'in_review':
-        return <span className="bg-amber-50 text-amber-700 border border-amber-100 px-3 py-1 rounded-full text-xs font-bold capitalize">In Review</span>;
+        return <span className="text-amber-700 ek-plain-label text-xs font-bold capitalize">In Review</span>;
       case 'requires_resubmission':
-        return <span className="bg-orange-50 text-orange-700 border border-orange-100 px-3 py-1 rounded-full text-xs font-bold capitalize">Action Required</span>;
+        return <span className="text-orange-700 ek-plain-label text-xs font-bold capitalize">Action Required</span>;
       case 'approved':
-        return <span className="bg-green-50 text-green-700 border border-green-100 px-3 py-1 rounded-full text-xs font-bold capitalize">Approved</span>;
+        return <span className="text-green-700 ek-plain-label text-xs font-bold capitalize">Approved</span>;
       case 'rejected':
-        return <span className="bg-red-50 text-red-700 border border-red-100 px-3 py-1 rounded-full text-xs font-bold capitalize">Rejected</span>;
+        return <span className="text-red-700 ek-plain-label text-xs font-bold capitalize">Rejected</span>;
       case 'suspended':
-        return <span className="bg-yellow-50 text-yellow-700 border border-yellow-100 px-3 py-1 rounded-full text-xs font-bold capitalize">Suspended</span>;
+        return <span className="text-yellow-700 ek-plain-label text-xs font-bold capitalize">Suspended</span>;
       case 'banned':
-        return <span className="bg-slate-900 text-slate-100 border border-slate-700 px-3 py-1 rounded-full text-xs font-bold capitalize">Banned</span>;
+        return <span className="text-red-800 ek-plain-label text-xs font-bold capitalize">Banned</span>;
       default:
-        return <span className="bg-slate-50 text-slate-700 border border-slate-100 px-3 py-1 rounded-full text-xs font-bold capitalize">{status}</span>;
+        return <span className="text-slate-700 ek-plain-label text-xs font-bold capitalize">{status}</span>;
     }
   };
 
@@ -397,7 +397,7 @@ export default function VendorStatusPage() {
         <div className="max-w-4xl mx-auto px-6 mb-6">
           <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping" />
+
               <span className="text-xs font-black text-slate-500 uppercase tracking-wider">Dev Status Controls (Click to test UI)</span>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -592,7 +592,7 @@ export default function VendorStatusPage() {
                 {/* 2. Approved celebration banner */}
                 {status === 'approved' && (
                   <div className="p-6 bg-green-50 border border-green-100 rounded-3xl space-y-4 text-green-800 relative overflow-hidden">
-                    <div className="absolute right-0 top-0 w-32 h-32 bg-white/5 rounded-full blur-2xl pointer-events-none" />
+
 
                     <div className="flex gap-4">
                       <div className="w-12 h-12 rounded-full bg-green-500 text-white flex items-center justify-center shrink-0">
@@ -684,9 +684,7 @@ export default function VendorStatusPage() {
 
                     {/* Step 1 */}
                     <div className="relative">
-                      <div className="absolute -left-[31px] top-0 w-4.5 h-4.5 rounded-full bg-green-500 border-2 border-white flex items-center justify-center text-white">
-                        <Check className="w-2.5 h-2.5 stroke-[3]" />
-                      </div>
+
                       <div>
                         <h4 className="font-extrabold text-slate-800">Store Profile Initialized</h4>
                         <p className="text-[10px] text-slate-400 mt-0.5">Basics, contact and email credentials confirmed.</p>
@@ -695,9 +693,7 @@ export default function VendorStatusPage() {
 
                     {/* Step 2 */}
                     <div className="relative">
-                      <div className="absolute -left-[31px] top-0 w-4.5 h-4.5 rounded-full bg-green-500 border-2 border-white flex items-center justify-center text-white">
-                        <Check className="w-2.5 h-2.5 stroke-[3]" />
-                      </div>
+
                       <div>
                         <h4 className="font-extrabold text-slate-800">Information Submitted</h4>
                         <p className="text-[10px] text-slate-400 mt-0.5">BVN, addresses and bank accounts fully linked.</p>
@@ -706,19 +702,7 @@ export default function VendorStatusPage() {
 
                     {/* Step 3 */}
                     <div className="relative">
-                      <div className={`absolute -left-[31px] top-0 w-4.5 h-4.5 rounded-full border-2 border-white flex items-center justify-center text-white ${
-                        status === 'approved' || status === 'rejected'
-                          ? 'bg-green-500'
-                          : status === 'requires_resubmission'
-                            ? 'bg-orange-500'
-                            : 'bg-blue-500'
-                      }`}>
-                        {status === 'approved' || status === 'rejected' ? (
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
-                        ) : (
-                          <div className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                        )}
-                      </div>
+
                       <div>
                         <h4 className="font-extrabold text-slate-800">Admin Review</h4>
                         <p className="text-[10px] text-slate-400 mt-0.5">
@@ -734,16 +718,7 @@ export default function VendorStatusPage() {
 
                     {/* Step 4 */}
                     <div className="relative">
-                      <div className={`absolute -left-[31px] top-0 w-4.5 h-4.5 rounded-full border-2 border-white flex items-center justify-center text-white ${
-                        status === 'approved'
-                          ? 'bg-green-500'
-                          : status === 'rejected'
-                            ? 'bg-red-500'
-                            : 'bg-slate-200'
-                      }`}>
-                        {status === 'approved' && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                        {status === 'rejected' && <X className="w-2.5 h-2.5 stroke-[3]" />}
-                      </div>
+
                       <div>
                         <h4 className="font-extrabold text-slate-800">Activation Status</h4>
                         <p className="text-[10px] text-slate-400 mt-0.5">
@@ -779,7 +754,7 @@ export default function VendorStatusPage() {
                               )}
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${getDocumentStatusColor(doc.status)}`}>
+                              <span className={`text-[10px] font-bold px-2.5 py-0.5 ek-plain-label border ${getDocumentStatusColor(doc.status)}`}>
                                 {getDocumentStatusLabel(doc.status)}
                               </span>
                               {doc.documentUrl && (
@@ -902,7 +877,7 @@ export default function VendorStatusPage() {
                             ? (c.name || c.categoryName || c.title || foundCat?.name || c.id || c.categoryId)
                             : (foundCat?.name || c);
                           return (
-                            <span key={catId || idx} className="text-[10px] bg-brand-50 text-brand-700 border border-brand-100 px-2.5 py-1 rounded-full font-bold">
+                            <span key={catId || idx} className="text-[10px] text-brand-700 ek-plain-label font-bold">
                               {displayName}
                             </span>
                           );
@@ -1016,22 +991,22 @@ export default function VendorStatusPage() {
                         <span className="text-slate-400 text-xs">Social Handles:</span>
                         <div className="flex flex-wrap gap-3 mt-1.5">
                           {appDraft.storeInfo.socialLinks.instagram && (
-                            <span className="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg font-medium">
+                            <span className="ek-plain-label text-xs text-slate-700 font-medium">
                               Instagram: @{appDraft.storeInfo.socialLinks.instagram.split('/').pop()}
                             </span>
                           )}
                           {appDraft.storeInfo.socialLinks.facebook && (
-                            <span className="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg font-medium">
+                            <span className="ek-plain-label text-xs text-slate-700 font-medium">
                               Facebook: @{appDraft.storeInfo.socialLinks.facebook.split('/').pop()}
                             </span>
                           )}
                           {appDraft.storeInfo.socialLinks.twitter && (
-                            <span className="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg font-medium">
+                            <span className="ek-plain-label text-xs text-slate-700 font-medium">
                               Twitter: @{appDraft.storeInfo.socialLinks.twitter.split('/').pop()}
                             </span>
                           )}
                           {appDraft.storeInfo.socialLinks.tiktok && (
-                            <span className="text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded-lg font-medium">
+                            <span className="ek-plain-label text-xs text-slate-700 font-medium">
                               TikTok: @{appDraft.storeInfo.socialLinks.tiktok.split('@').pop()}
                             </span>
                           )}
@@ -1055,7 +1030,7 @@ export default function VendorStatusPage() {
                           <div key={doc.id} className="flex items-center justify-between text-xs border-b border-slate-50 last:border-0 pb-2 last:pb-0">
                             <span className="text-slate-600">{docLabel}</span>
                             <div className="flex items-center gap-2">
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getDocumentStatusColor(doc.status)}`}>
+                              <span className={`text-[10px] font-bold px-2 py-0.5 ek-plain-label border ${getDocumentStatusColor(doc.status)}`}>
                                 {getDocumentStatusLabel(doc.status)}
                               </span>
                               <button
@@ -1111,8 +1086,8 @@ export default function VendorStatusPage() {
                               <p className="text-[10px] text-slate-400 font-mono mt-0.5">{acc.accountName} • {acc.accountNumber || acc.maskedAccountNumber}</p>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              {acc.isVerified && <span className="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-[9px] font-bold">Verified</span>}
-                              {acc.isPrimary && <span className="px-2 py-0.5 bg-green-50 text-green-600 rounded text-[9px] font-bold">Primary</span>}
+                              {acc.isVerified && <span className="ek-plain-label text-blue-600 text-[9px] font-bold">Verified</span>}
+                              {acc.isPrimary && <span className="ek-plain-label text-green-600 text-[9px] font-bold">Primary</span>}
                             </div>
                           </div>
                         ))
@@ -1170,7 +1145,7 @@ export default function VendorStatusPage() {
 
               {/* Document Info */}
               <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3 bg-slate-50/50 flex-shrink-0">
-                <span className={`text-xs font-bold px-3 py-1 rounded-full border ${getDocumentStatusColor(selectedDocument.status)}`}>
+                <span className={`text-xs font-bold px-3 py-1 ek-plain-label border ${getDocumentStatusColor(selectedDocument.status)}`}>
                   {getDocumentStatusLabel(selectedDocument.status)}
                 </span>
                 <span className="text-xs text-slate-400 flex items-center gap-1">

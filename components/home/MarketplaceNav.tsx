@@ -1,3 +1,4 @@
+import { OffersLabel } from '@/components/seasonal/SeasonalDetails';
 import Link from 'next/link';
 import { Store } from '@/components/ui/platform-icons';
 import ExploreMenu from './ExploreMenu';
@@ -6,7 +7,7 @@ export default function MarketplaceNav() {
   return (
     <nav className="ek-market-nav" aria-label="Marketplace shortcuts">
       <Link className="ek-market-nav-item ek-market-nav-offers" href="/#special-offers">
-        <span className="sr-only">Offers</span>
+        <OffersLabel />
       </Link>
       <ExploreMenu />
       <Link className="ek-market-nav-item ek-market-nav-sell" href="/become-a-vendor">

@@ -359,7 +359,7 @@ export default function VendorEarningsView() {
                         {fmt(net)}
                       </td>
                       <td className="px-6 py-4 text-center">
-                        <span className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
+                        <span className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 ek-plain-label border ${
                           status === 'paid' || status === 'available' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                           status === 'pending' ? 'bg-amber-50 text-amber-700 border-amber-200' :
                           status === 'refunded' ? 'bg-rose-50 text-rose-700 border-rose-200' :

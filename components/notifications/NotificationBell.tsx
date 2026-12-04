@@ -9,13 +9,7 @@ import { Bell, CheckCheck, Volume2, VolumeX, ArrowRight } from '@/components/ui/
 
 import { NotificationBell as BellControl } from '@/components/ui/notification-bell';
 
-interface DropdownPos {
-  top: number;
-  /** right offset from the right viewport edge, so the dropdown is right-anchored */
-  right: number;
-  /** on very narrow screens, stretch full width left-to-right with these insets */
-  left?: number;
-}
+const MENU_WIDTH = 384;
 
 const subscribeToHydration = () => () => {};
 
@@ -24,7 +18,7 @@ export function NotificationBell() {
   const mounted = useSyncExternalStore(subscribeToHydration, () => true, () => false);
 
   const [isOpen, setIsOpen] = useState(false);
-  const [dropdownPos, setDropdownPos] = useState<DropdownPos | null>(null);
+  const [dropdownPos, setDropdownPos] = useState<React.CSSProperties | null>(null);
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -46,28 +40,25 @@ export function NotificationBell() {
   const computePosition = useCallback(() => {
     if (!buttonRef.current) return;
     const rect = buttonRef.current.getBoundingClientRect();
-    const vw = window.innerWidth;
-    const GAP = 8; // px gap between bottom of button and top of dropdown
-    const SIDE_MARGIN = 12; // px from viewport edges on narrow screens
+    const viewport = window.visualViewport;
+    const width = viewport?.width ?? window.innerWidth;
+    const height = viewport?.height ?? window.innerHeight;
+    const viewLeft = viewport?.offsetLeft ?? 0;
+    const viewTop = viewport?.offsetTop ?? 0;
+    const gutter = parseFloat(getComputedStyle(buttonRef.current).getPropertyValue('--ek-menu-gutter'));
+    const gap = 8;
+    const panelWidth = width < 480 ? width - 2 * gutter : Math.min(MENU_WIDTH, width - 2 * gutter);
+    const left = Math.max(viewLeft + gutter, Math.min(rect.right - panelWidth, viewLeft + width - gutter - panelWidth));
+    const below = viewTop + height - rect.bottom - gap - gutter;
+    const above = rect.top - viewTop - gap - gutter;
+    const opensUp = below < 280 && above > below;
 
-    // On very narrow screens: stretch edge-to-edge
-    if (vw < 480) {
-      setDropdownPos({
-        top: rect.bottom + GAP,
-        right: SIDE_MARGIN,
-        left: SIDE_MARGIN,
-      });
-    } else {
-      // Right-anchor to the button's right edge, clamped so panel never goes off left edge
-      const panelWidth = Math.min(384, vw - SIDE_MARGIN * 2);
-      const rightFromViewport = vw - rect.right;
-      // Clamp so panel doesn't overflow left
-      const clampedRight = Math.min(rightFromViewport, vw - panelWidth - SIDE_MARGIN);
-      setDropdownPos({
-        top: rect.bottom + GAP,
-        right: Math.max(SIDE_MARGIN, clampedRight),
-      });
-    }
+    setDropdownPos({
+      left,
+      width: panelWidth,
+      ...(opensUp ? { bottom: window.innerHeight - rect.top + gap } : { top: rect.bottom + gap }),
+      maxHeight: Math.max(0, opensUp ? above : below),
+    });
   }, []);
 
   const handleToggle = () => {
@@ -81,10 +72,14 @@ export function NotificationBell() {
   useEffect(() => {
     if (!isOpen) return;
     const onUpdate = () => computePosition();
-    window.addEventListener('scroll', onUpdate, { passive: true });
+    window.addEventListener('scroll', onUpdate, true);
+    window.visualViewport?.addEventListener('resize', onUpdate);
+    window.visualViewport?.addEventListener('scroll', onUpdate);
     window.addEventListener('resize', onUpdate, { passive: true });
     return () => {
-      window.removeEventListener('scroll', onUpdate);
+      window.removeEventListener('scroll', onUpdate, true);
+      window.visualViewport?.removeEventListener('resize', onUpdate);
+      window.visualViewport?.removeEventListener('scroll', onUpdate);
       window.removeEventListener('resize', onUpdate);
     };
   }, [isOpen, computePosition]);
@@ -138,35 +133,23 @@ export function NotificationBell() {
         onClick={handleToggle}
         aria-expanded={isOpen}
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
-        className="cursor-pointer hover:text-[#22643e]"
+        className="cursor-pointer [&_svg]:size-[22px] lg:[&_svg]:size-6"
       />
 
       {/* Popover Dropdown Panel — rendered via fixed positioning calculated from the button rect */}
       {isOpen && dropdownPos && (
         <div
           ref={dropdownRef}
-          className="fixed bg-white rounded-md shadow-sm border border-neutral-100 z-[9999] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200"
-          style={
-            dropdownPos.left !== undefined
-              ? {
-                  top: dropdownPos.top,
-                  left: dropdownPos.left,
-                  right: dropdownPos.right,
-                }
-              : {
-                  top: dropdownPos.top,
-                  right: dropdownPos.right,
-                  width: Math.min(384, window.innerWidth - 24),
-                }
-          }
+          className="fixed flex flex-col overflow-y-auto overscroll-contain bg-white rounded-md shadow-sm border border-neutral-100 z-[9999] animate-in fade-in slide-in-from-top-2 duration-200"
+          style={dropdownPos}
         >
           {/* Header */}
-          <div className="p-4 border-b border-neutral-100 bg-neutral-50/50 flex items-center justify-between">
+          <div className="shrink-0 p-4 border-b border-neutral-100 bg-neutral-50/50 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <h3 className="font-extrabold text-sm text-neutral-900">Notifications</h3>
 
               {unreadCount > 0 && (
-                <span className="bg-brand-100 text-brand-700 text-xs font-bold px-2 py-0.5 rounded-md">
+                <span className="ek-plain-label text-brand-700 text-xs font-bold">
                   {unreadCount} new
                 </span>
               )}
@@ -200,7 +183,7 @@ export function NotificationBell() {
           </div>
 
           {/* List Content */}
-          <div className="max-h-[380px] overflow-y-auto p-3 space-y-2 scrollbar-thin scrollbar-thumb-neutral-200">
+          <div className="min-h-0 max-h-[380px] overflow-y-auto p-3 space-y-2 scrollbar-thin scrollbar-thumb-neutral-200">
             {loading && notifications.length === 0 ? (
               <div className="py-8 text-center text-xs text-neutral-400 font-medium">
                 Loading notifications...
@@ -231,7 +214,7 @@ export function NotificationBell() {
           </div>
 
           {/* Footer view all link */}
-          <div className="p-3 border-t border-neutral-100 bg-neutral-50/50 text-center">
+          <div className="shrink-0 p-3 border-t border-neutral-100 bg-neutral-50/50 text-center">
             <Link
               href="/notifications"
               onClick={() => setIsOpen(false)}

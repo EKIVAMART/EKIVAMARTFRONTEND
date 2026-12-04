@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import axiosInstance from './axios';
+import type { ReferralLine, ReferralSummary } from './ambassador-types';
+import axiosInstance, { refreshSession } from './axios';
+import { getStorefrontJson } from './api-base-url';
 
 import { normalizeApiError } from './api-error';
 export type { ApiError } from './api-error';
@@ -152,13 +154,7 @@ const findCurrentSessionId = (sessions: AuthSessionRecord[] = []) => {
     (session) => getSessionIdentifier(session) && isCurrentSession(session)
   );
 
-  if (currentSession) {
-    return getSessionIdentifier(currentSession);
-  }
-
-  return getSessionIdentifier(
-    sessions.find((session) => getSessionIdentifier(session))
-  );
+  return getSessionIdentifier(currentSession);
 };
 
 const extractSessions = (payload: unknown): AuthSessionRecord[] => {
@@ -202,6 +198,7 @@ function handleApiError(error: unknown): never {
 // Auth API
 export const authApi = {
   async register(data: {
+    referralCode?: string;
     firstName: string;
     lastName: string;
     email: string;
@@ -252,7 +249,7 @@ export const authApi = {
     }
   },
 
-  async updateProfile(data: { firstName?: string; lastName?: string }) {
+  async updateProfile(data: { firstName?: string; lastName?: string; avatar?: string }) {
     try {
       const response = await axiosInstance.patch<ApiResponse<any>>(
         '/auth/me',
@@ -289,7 +286,8 @@ export const authApi = {
   async getCurrentSessionId() {
     try {
       const response = await axiosInstance.get<ApiResponse<AuthSessionRecord[]>>(
-        '/auth/sessions'
+        '/auth/sessions',
+        { requireAuth: true }
       );
       return findCurrentSessionId(extractSessions(response.data));
     } catch (error) {
@@ -299,13 +297,15 @@ export const authApi = {
 
   async logoutCurrentSession() {
     try {
-      const sessionsResponse =
-        await axiosInstance.get<ApiResponse<AuthSessionRecord[]>>(
-          '/auth/sessions'
-        );
-      const sessionId = findCurrentSessionId(
-        extractSessions(sessionsResponse.data)
-      );
+      let sessionId = typeof window === 'undefined' ? null : localStorage.getItem('authSessionId');
+      if (!sessionId) {
+        const currentSessionId = await this.getCurrentSessionId();
+        sessionId = (typeof window === 'undefined' ? null : localStorage.getItem('authSessionId')) ??
+          currentSessionId ?? null;
+        if (!sessionId) {
+          sessionId = (await refreshSession()).sessionId ?? null;
+        }
+      }
 
       if (!sessionId) {
         throw {
@@ -316,7 +316,8 @@ export const authApi = {
 
       const response = await axiosInstance.post<ApiResponse<any>>(
         '/auth/logout',
-        { sessionId }
+        { sessionId },
+        { requireAuth: true }
       );
       return response.data;
     } catch (error) {
@@ -666,10 +667,9 @@ export const productApi = {
         sortOrder: resolvedSortOrder,
         ...normalized,
       });
-      const config: any = skipAuth ? { skipAuth: true } : {};
+      if (skipAuth) return await getStorefrontJson<ApiResponse<any>>(`/products?${queryParams}`);
       const response = await axiosInstance.get<ApiResponse<any>>(
-        `/products?${queryParams.toString()}`,
-        config
+        `/products?${queryParams.toString()}`
       );
       return response.data;
     } catch (error) {
@@ -677,8 +677,9 @@ export const productApi = {
     }
   },
 
-  async getProductById(id: string) {
+  async getProductById(id: string, publicOnly = false) {
     try {
+      if (publicOnly) return await getStorefrontJson<ApiResponse<any>>(`/products/${encodeURIComponent(id)}`);
       const response = await axiosInstance.get<ApiResponse<any>>(`/products/${id}`);
       return response.data;
     } catch (error) {
@@ -935,7 +936,7 @@ export const categoryApi = {
     limit?: number;
     sortBy?: string;
     sortOrder?: 'asc' | 'desc';
-  } = {}) {
+  } = {}, publicOnly = false) {
     try {
       const queryParams = new URLSearchParams({
         page: String(params.page || 1),
@@ -943,6 +944,7 @@ export const categoryApi = {
         sortBy: params.sortBy || 'name',
         sortOrder: params.sortOrder || 'asc',
       });
+      if (publicOnly) return await getStorefrontJson<ApiResponse<any>>(`/categories?${queryParams}`);
       const response = await axiosInstance.get<ApiResponse<any>>(
         `/categories?${queryParams.toString()}`
       );
@@ -1021,8 +1023,9 @@ export const categoryApi = {
     }
   },
 
-  async getSubcategories(id: string) {
+  async getSubcategories(id: string, publicOnly = false) {
     try {
+      if (publicOnly) return await getStorefrontJson<ApiResponse<any>>(`/categories/${encodeURIComponent(id)}/children`);
       const response = await axiosInstance.get<ApiResponse<any>>(`/categories/${id}/children`);
       return response.data;
     } catch (error) {
@@ -1241,7 +1244,8 @@ export const wishlistApi = {
 
 // ─── Cart API ─────────────────────────────────────────────────────────────────
 
-export interface CartItem {
+export interface CartItem extends ReferralLine {
+  unitPrice?: number;
   productId: string;
   quantity: number;
   isSelected: boolean;
@@ -1295,6 +1299,8 @@ export interface DeliveryBreakdown {
 }
 
 export interface CartSummaryResponse {
+  referral?: ReferralSummary;
+  discountAmount?: number;
   subtotal: number;
   shipping: number;
   total: number;
@@ -1310,6 +1316,7 @@ export interface CartSummaryResponse {
 export type CartSummary = CartSummaryResponse;
 
 export interface OrderQuote {
+  referral?: ReferralSummary;
   currency: string;
   subtotal: number;
   shippingCost: number;
@@ -1318,14 +1325,14 @@ export interface OrderQuote {
   deliveryBreakdown: DeliveryBreakdown;
   discountAmount: number;
   total: number;
-  items: {
+  items: (ReferralLine & {
     productId: string;
     productName: string;
     productImage?: string;
     unitPrice: number;
     quantity: number;
     subtotal: number;
-  }[];
+  })[];
   expectedDelivery?: ExpectedDelivery;
 }
 
@@ -2478,18 +2485,20 @@ export const reviewsApi = {
 
 // ─── Backward-compat types & aliases ─────────────────────────────────────────
 
-export interface OrderItem {
+export interface OrderItem extends ReferralLine {
   id: string;
   productId: string;
   productName: string;
   productSku?: string;
   productImage?: string;
-  unitPrice: { amount: number; currency: string; formatted?: string };
+  unitPrice: number | { amount: number; currency: string; formatted?: string };
   quantity: number;
   subtotal: { amount: number; currency: string; formatted?: string };
 }
 
 export interface OrderData {
+  referral?: ReferralSummary;
+  paymentIntentId?: string;
   id: string;
   orderNumber: string;
   customerId: string;

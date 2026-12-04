@@ -125,7 +125,7 @@ function ViewModal({ specialist, onClose, onEdit, onDelete, onToggleActive }: Vi
                 <DetailRow icon={User} label="Full Name" value={specialist.name} />
                 <DetailRow icon={Phone} label="Contact Phone" value={specialist.contactPhone} />
                 <DetailRow icon={MapPin} label="Operating State" value={
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-brand-100 text-brand-700 border border-brand-200">
+                  <span className="ek-plain-label inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-700">
                     {formatStateLabel(specialist.state)}
                   </span>
                 } />
@@ -709,7 +709,7 @@ export default function VendorSpecialistsView() {
 
                       {/* State */}
                       <td className="p-4 text-center">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+                        <span className="ek-plain-label inline-flex items-center gap-1 text-[11px] font-bold text-brand-700">
                           <MapPin size={10} />
                           {formatStateLabel(s.state)}
                         </span>
@@ -780,7 +780,7 @@ export default function VendorSpecialistsView() {
                     </button>
                   </div>
                   <div className="flex items-center justify-between mt-3 border-t border-gray-50 pt-3">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand-50 text-brand-700 border border-brand-200">
+                    <span className="ek-plain-label inline-flex items-center gap-1 text-[11px] font-bold text-brand-700">
                       <MapPin size={10} /> {formatStateLabel(s.state)}
                     </span>
                     <RecordActions name={s.name} actions={[

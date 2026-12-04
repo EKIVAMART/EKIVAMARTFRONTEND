@@ -14,6 +14,8 @@ import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/Button';
+import { ReferralCode } from './ReferralCode';
+import { normalizeCode } from '@/lib/referrals';
 import { PasswordStrength } from './PasswordStrength';
 import { EmailVerificationModal } from './EmailVerificationModal';
 
@@ -67,6 +69,7 @@ const getErrorMessage = (error: unknown, fallback: string) => {
 };
 
 interface SignupModalProps {
+  initialCode?: string;
   isOpen: boolean;
   onClose: () => void;
   onSwitchToLogin: () => void;
@@ -74,9 +77,11 @@ interface SignupModalProps {
 
 export const SignupModal: React.FC<SignupModalProps> = ({
   isOpen,
+  initialCode = '',
   onClose,
   onSwitchToLogin,
 }) => {
+  const [referralCode, setReferralCode] = useState(normalizeCode(initialCode));
   const [verificationModalOpen, setVerificationModalOpen] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState('');
   const [registrationError, setRegistrationError] = useState<ApiError | null>(null);
@@ -107,7 +112,9 @@ export const SignupModal: React.FC<SignupModalProps> = ({
   const onSubmit = async (data: SignupFormData) => {
     setRegistrationError(null);
     try {
-      await authApi.register({
+      const code = normalizeCode(referralCode);
+      const response = await authApi.register({
+        ...(code ? { referralCode: code } : {}),
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,
@@ -115,7 +122,10 @@ export const SignupModal: React.FC<SignupModalProps> = ({
         phoneNumber: data.phoneNumber,
       });
 
-      toast.success('Account created! Please verify your email.');
+      if (!response.success) throw new Error(response.message || 'Could not create your account.');
+      const outcome = code && typeof response.data?.referralApplied === 'boolean'
+        ? (response.data.referralApplied ? ' Your referral was applied.' : ' Your referral was not applied.') : '';
+      toast.success('Account created.' + outcome + ' Please verify your email.', { duration: 6500 });
       setRegisteredEmail(data.email);
       setVerificationModalOpen(true);
     } catch (error: unknown) {
@@ -147,6 +157,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({
 
   const handleVerificationComplete = () => {
     setVerificationModalOpen(false);
+    setReferralCode(normalizeCode(initialCode));
     reset();
     onClose();
     toast.success('Email verified! You can now sign in.');
@@ -155,12 +166,14 @@ export const SignupModal: React.FC<SignupModalProps> = ({
 
   const handleSwitchToLogin = () => {
     setRegistrationError(null);
+    setReferralCode(normalizeCode(initialCode));
     reset();
     onSwitchToLogin();
   };
 
   const handleCloseSignup = () => {
     setRegistrationError(null);
+    setReferralCode(normalizeCode(initialCode));
     reset();
     onClose();
   };
@@ -168,7 +181,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({
   return (
     <>
       <Modal
-        isOpen={isOpen}
+        isOpen={isOpen && !verificationModalOpen}
         onClose={handleCloseSignup}
         title="Create account"
         description="Get started with your free account"
@@ -288,6 +301,8 @@ export const SignupModal: React.FC<SignupModalProps> = ({
               </div>
             )}
           />
+
+          {isOpen && <ReferralCode value={referralCode} onChange={setReferralCode}/>}
 
           {/* Terms */}
           <p className="text-xs text-gray-600">

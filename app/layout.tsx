@@ -1,6 +1,8 @@
+import { festiveSeason } from '@/lib/seasonal-theme';
 import type { Metadata } from 'next';
 import './globals.css';
 import './marketplace.css';
+import './seasonal.css';
 import './workspace.css';
 import './dashboard-dialogs.css';
 import { DM_Sans } from 'next/font/google';
@@ -27,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" data-season={festiveSeason ? 'festive' : undefined}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

@@ -183,7 +183,7 @@ export default function VendorDashboardOverview({ vendorDashboardApi }: Props) {
             <p className="text-xs text-slate-500 font-medium mt-1 flex items-center gap-2">
               <span className="font-bold text-slate-700">{storeName}</span>
               {isOnVacation && (
-                <span className="text-amber-700 bg-amber-50 border border-amber-200 text-[10px] font-black px-2 py-0.5 rounded-full">
+                <span className="text-amber-700 text-[10px] font-black ek-plain-label">
                   On Vacation
                 </span>
               )}
@@ -406,7 +406,7 @@ export default function VendorDashboardOverview({ vendorDashboardApi }: Props) {
                     </div>
                     <div className="text-right">
                       <p className="text-xs font-black text-slate-800">{fmt(amount)}</p>
-                      <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${
+                      <span className={`ek-plain-label text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${
                         status === 'delivered' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                         status === 'shipped' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                         status === 'cancelled' ? 'bg-rose-50 text-rose-700 border-rose-200' :
@@ -445,7 +445,7 @@ export default function VendorDashboardOverview({ vendorDashboardApi }: Props) {
                 return (
                   <div key={product?.productId || product?.id || i} className="flex items-center justify-between px-6 py-3.5 hover:bg-slate-50/60 transition-colors">
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-black text-brand-600 bg-brand-50 w-6 h-6 rounded-lg flex items-center justify-center">
+                      <span className="ek-plain-label text-xs font-black text-brand-600 w-6 h-6 flex items-center justify-center">
                         #{i + 1}
                       </span>
                       <div>

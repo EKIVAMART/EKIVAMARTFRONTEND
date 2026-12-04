@@ -255,7 +255,7 @@ export default function SubcategoryModal({ isOpen, onClose, category, onSubcateg
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-slate-700 text-sm">{sub.name}</span>
                         {!sub.isActive && (
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-slate-600 border border-amber-200">
+                          <span className="ek-plain-label text-[10px] font-bold text-slate-600">
                             Draft
                           </span>
                         )}

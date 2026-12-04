@@ -34,7 +34,7 @@ export default function HeroSubscribe() {
             />
 
             {/* Button */}
-            <button className="shrink-0 rounded-full bg-[#183d27] px-4 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white transition-all hover:bg-[#245435] active:scale-95">
+            <button className="shrink-0 rounded-md bg-[#183d27] px-4 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white transition-all hover:bg-[#245435] active:scale-95">
               Subscribe
             </button>
           </div>

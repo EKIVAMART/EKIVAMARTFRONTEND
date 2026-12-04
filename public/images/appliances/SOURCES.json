@@ -1,0 +1,38 @@
+[
+  {
+    "asset": "blender.webp",
+    "productId": "58133d28-08de-4dab-be6c-ba0a6275488a",
+    "product": "Bardefu 8-in-1 Multi-Purpose Commercial Blender & Food Processor",
+    "source": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/541f7d39-c082-4947-a3ec-54bf60a5c8d5-87dbff4a-b6b5-44a1-a318-ed0520828ced.jpg"
+  },
+  {
+    "asset": "air-fryer.webp",
+    "productId": "7a87e4ba-67d4-402e-8d39-2e5c0299826e",
+    "product": "Kenwood Extra Large Capacity Air Fryer",
+    "source": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/02615895-c056-442a-8ca0-940f6e8abf7a-8fd61ed8-e7d7-4124-9332-f2078120a82e.jpg"
+  },
+  {
+    "asset": "microwave.webp",
+    "productId": "acfaa8d1-0e17-47e2-bcb9-709a6b5c3451",
+    "product": "HISENSE MICROWAVE",
+    "source": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/b264c0f4-c917-4cd0-9f0c-ea8e9f42edbb-img-1984.png"
+  },
+  {
+    "asset": "juicer.webp",
+    "productId": "40a1f3d0-b906-4954-8790-c2f3adf6b357",
+    "product": "SOKANY SLOW JUICER",
+    "source": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/1b8a9b1b-3a84-4a74-8ec7-b571ce95f108-3642e3af-b47a-49c7-8cd0-f99a6403742e.jpg"
+  },
+  {
+    "asset": "washing-machine.webp",
+    "productId": "aeccd458-aea8-4c5f-b2bb-5ede6ecf69b3",
+    "product": "HISENSE WASHING MACHINE",
+    "source": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/cef78438-9892-45d2-b47f-7cd096ded807-img-1971.jpg"
+  },
+  {
+    "asset": "rice-cooker.webp",
+    "productId": "95cfab13-8aea-4bd1-812b-efb8704abb70",
+    "product": "SOKANY DIGITAL RICE COOKER",
+    "source": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/c8ad56c2-5745-41d1-beed-c54fe3a2d7eb-1739acf4-cc69-4892-b03a-85006774f24b.jpg"
+  }
+]

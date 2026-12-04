@@ -199,7 +199,7 @@ const HeroCarousel = () => {
               duration={0.7}
               resetKey={currentSlide}
             >
-              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-white/90 text-sm font-medium px-5 py-2 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 text-white/90 text-sm font-medium ek-plain-label mb-6">
                 <Sparkles size={14} className="text-[#228b22]" />
                 <span>EkivaMart — Nigeria's Premier Marketplace</span>
                 <Shield size={12} className="text-[#228b22]" />
@@ -290,7 +290,7 @@ const HeroCarousel = () => {
                 {currentSlide === 0 ? (
                   <button
                     onClick={handlePrimaryClick}
-                    className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#228b22] to-[#1c711c] hover:from-[#1c711c] hover:to-[#228b22] text-white px-6 py-3 md:px-8 md:py-3.5 rounded-full font-bold text-sm md:text-base transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-[#228b22]/25 group cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#228b22] to-[#1c711c] hover:from-[#1c711c] hover:to-[#228b22] text-white px-6 py-3 md:px-8 md:py-3.5 rounded-md font-bold text-sm md:text-base transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-[#228b22]/25 group cursor-pointer"
                   >
                     {current.primaryButton.text}
                     <ArrowRight className="w-4 h-4 md:w-4 md:h-4 group-hover:translate-x-1 transition-transform" />
@@ -298,7 +298,7 @@ const HeroCarousel = () => {
                 ) : (
                   <Link
                     href={current.primaryButton.link}
-                    className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#228b22] to-[#1c711c] hover:from-[#1c711c] hover:to-[#228b22] text-white px-6 py-3 md:px-8 md:py-3.5 rounded-full font-bold text-sm md:text-base transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-[#228b22]/25 group"
+                    className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#228b22] to-[#1c711c] hover:from-[#1c711c] hover:to-[#228b22] text-white px-6 py-3 md:px-8 md:py-3.5 rounded-md font-bold text-sm md:text-base transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg shadow-[#228b22]/25 group"
                   >
                     {current.primaryButton.text}
                     <ArrowRight className="w-4 h-4 md:w-4 md:h-4 group-hover:translate-x-1 transition-transform" />
@@ -307,7 +307,7 @@ const HeroCarousel = () => {
 
                 <Link
                   href={current.secondaryButton.link}
-                  className="inline-flex items-center justify-center gap-2 bg-white/10 backdrop-blur-md border border-white/30 hover:bg-white/20 text-white px-6 py-3 md:px-8 md:py-3.5 rounded-full font-semibold text-sm md:text-base transition-all duration-300 hover:scale-105"
+                  className="inline-flex items-center justify-center gap-2 bg-white/10 backdrop-blur-md border border-white/30 hover:bg-white/20 text-white px-6 py-3 md:px-8 md:py-3.5 rounded-md font-semibold text-sm md:text-base transition-all duration-300 hover:scale-105"
                 >
                   {current.secondaryButton.text}
                 </Link>
@@ -362,7 +362,7 @@ const HeroCarousel = () => {
               aria-label={`Go to slide ${idx + 1}`}
             >
               <div
-                className={`w-10 md:w-16 h-1 rounded-full transition-all duration-300 ${
+                className={`w-10 md:w-16 h-1 rounded-md transition-all duration-300 ${
                   currentSlide === idx
                     ? 'bg-white/20'
                     : 'bg-white/30 group-hover:bg-white/50'

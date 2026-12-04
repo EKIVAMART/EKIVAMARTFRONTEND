@@ -33,8 +33,8 @@ function EmptyState({ category }: { category: string }) {
         <span className="font-semibold text-brand-900">{category}</span>{' '}
         collection at the moment.
       </p>
-      <div className="inline-flex items-center gap-2 px-4 py-2 mt-4 bg-brand-50 rounded-full border border-brand-100">
-        <Sparkles size={13} className="text-brand-500 animate-pulse" />
+      <div className="inline-flex items-center gap-2 mt-4 ek-plain-label">
+        <Sparkles size={13} className="text-brand-500" />
         <span className="text-[10px] font-bold text-brand-700 uppercase tracking-wider">
           New Stock Arriving Daily!
         </span>

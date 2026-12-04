@@ -1,0 +1,483 @@
+{
+  "fashion": [
+    {
+      "id": "2eb2e9f9-2283-4cdb-8c28-e7c48a62ab15",
+      "name": "WOMEN'S FLORAL HALTER NECK PLEATED BABYDOLL MINI DRESS",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/1718eaa0-129b-496b-a401-5a528dabd61a-1000132619.jpg"
+    },
+    {
+      "id": "2c062754-54af-40f1-8410-1a49622649ea",
+      "name": "WOMEN'S RIBBED BODYSUIT ROMPER AND CHUNKY KNIT SHRUG SET",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/83a393d7-48d3-4a30-9cb4-69ec51c8134e-1000132612.jpg"
+    },
+    {
+      "id": "8f179403-aa81-4c18-9577-0b492393c70e",
+      "name": "WOMEN'S AFRICAN PRINT DRAPED TWO-PIECE TROUSER SET",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/d4ab9113-fe03-4860-a0ab-0408db44acc5-1000132611.jpg"
+    }
+  ],
+  "footwear": [
+    {
+      "id": "5c48f89b-8d94-43a3-a775-e81db3533b04",
+      "name": "Nike Air Force 1 Classic Triple White Sneakers",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/7522ec0a-7895-47a3-adb6-846547f74538-d6c60758-edb1-4c91-bc44-d3348dd1e448.jpg"
+    },
+    {
+      "id": "e59e03f3-fde4-46b5-9ed5-93eaf4023320",
+      "name": "Patent Knot-Strap Chunky Lug-Sole Loafers",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/d14823b6-5eb9-4cc2-941a-d3a92e3bbfb7-09a0b4ee-e63b-4334-9753-ce117f0d15a7.jpg"
+    },
+    {
+      "id": "47099b1b-99f1-4f28-8288-cbd982fa10f1",
+      "name": "Tonal Chain Patent Lug-Sole Loafers",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/ca8082d6-ee67-4470-9042-2275fc72bb12-d3c63b05-1534-4ef0-918e-7ab48b61edef.jpg"
+    }
+  ],
+  "bags-luggage": [
+    {
+      "id": "3a2e1a27-0976-4909-90f8-b1aad4f9e1ef",
+      "name": "WOMEN'S KNOTTED HANDLE STRUCTURED TOP-HANDLE TOTE BAG",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/a806851b-cfe8-41b4-b37f-3aa8ed1ee124-whatsapp-image-2026-11-18-at-4.34.45-am.jpg"
+    },
+    {
+      "id": "6e5961bf-7ba7-406a-8257-97012f6f2c70",
+      "name": "WOMEN'S HALF-MOON SADDLE TOP-HANDLE CROSSBODY BAG",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/50d82469-fd1f-4ffd-87a8-0fd88149c0d7-a.jpg"
+    },
+    {
+      "id": "46b8cbad-c6e4-4c74-b048-5585633ca168",
+      "name": "WOMEN'S EMBROIDERED TOP-HANDLE MINI TOTE BAG WITH SCARF WRAP",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/b2d25cef-87b0-402f-843e-5cac7dc65bcf-whatsapp-image-2026-11-18-at-4.34.45-am.jpg"
+    }
+  ],
+  "jewelry-fashion-accessories": [
+    {
+      "id": "f3618775-2bf0-48cf-b694-3f4b6b40660a",
+      "name": "LUXURY LION HEAD NECKLACE AND EARRINGS SET",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/69f6bc3e-0a7a-47ab-9e7b-1392b712c3db-whatsapp-image-2026-11-05-at-10.34.22-am--1-.jpg"
+    },
+    {
+      "id": "54f7e498-271f-4f89-ae4c-faaf6ce5534e",
+      "name": "IT-79 Smartwatch",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/8a4b3538-245e-4010-afcc-6ba8211c10df-40c1d5ed-efe9-4fbc-8231-6a0c856d1860.jpg"
+    },
+    {
+      "id": "cbc1b7e0-1c27-4b60-ae51-2c2cc6d9787e",
+      "name": "Modern Photochromic Anti-Blue Light Oval Rose Gold Eyeglasses",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/450da10d-96c4-4403-bd25-b3aeaffeabc6-cb9ff312-300b-40b4-8431-59de53b4d535.jpg"
+    }
+  ],
+  "mobile-phones-accessories": [
+    {
+      "id": "519698d6-01b2-4e46-a74a-2055b0452dab",
+      "name": "TECNO TBP-P204 20000MAH POWERBANK",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/8af7b2a2-09e3-41ab-ace6-fe9939c514c6-img-1953.jpg"
+    },
+    {
+      "id": "7d2c272b-9682-414b-ac17-c5f30f74f8c2",
+      "name": "DIGIFON BOOMAIR LITE TWS",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/e6141af1-6e73-4f67-acd9-4b6d70e630d6-img-1954.jpg"
+    },
+    {
+      "id": "ec8ed9f8-32eb-4e11-b3d9-114400ae8294",
+      "name": "INFINIX SMART WATCH XW1",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/4b1dc1cd-8b47-4a53-83ec-eb67d578512c-img-1936.jpg"
+    }
+  ],
+  "computers-accessories": [
+    {
+      "id": "7b7f3c05-7e53-4bb9-9c1b-622c7d97b665",
+      "name": "LENOVO IDEAPAD 1",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/5705b8ea-0e12-4ce7-9267-1386f41730f4-img-2001.png"
+    },
+    {
+      "id": "231fff95-22e6-4b3c-94c2-8203d833c01d",
+      "name": "LCD WRITING TABLET 12",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/572e3230-ee35-4035-9b1b-86a6d75010c3-img-2807.jpg"
+    },
+    {
+      "id": "f4ac9564-a4ea-40b5-9485-32bf29dd42ed",
+      "name": "HP LAPTOP 14 Ultra 5",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/6abec601-a86a-4a60-9c29-c0f0ff17a8aa-img-1996.jpg"
+    }
+  ],
+  "electronics": [
+    {
+      "id": "098abc9c-d7cd-4699-aea5-dc09eaf5633b",
+      "name": "LG 43 INCH UHD 4K SMART TV",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/05ba83ed-787b-48f1-845d-5349714eb8a3-img-1970.png"
+    },
+    {
+      "id": "46cd4c55-a7b1-4ad7-b6bf-57e6c959fc62",
+      "name": "LG AUD 72B-LK Home Theater",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/a816b8ce-e7d3-4c79-8ac5-047f58a5958d-img-1983.jpg"
+    },
+    {
+      "id": "2a602f0a-0985-4e01-823e-13bdffb4f8c3",
+      "name": "Sony SRS-ULT10",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/e0d8fcc8-3fd5-4729-80dd-890625c09b14-img-1917.png"
+    }
+  ],
+  "photography-video": [
+    {
+      "id": "3dee52c0-e581-4c5b-b0d4-52b9deacb485",
+      "name": "A9 Camera",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/ed348b39-b48f-4cf4-9a78-042c4ee271fc-0628ea27-5333-454b-9947-74214ac98f05.jpg"
+    }
+  ],
+  "musical-instruments": [
+    {
+      "id": "7fc4762f-c53c-468a-a08d-6d5f6d2c3d31",
+      "name": "F11-2 MICROPHONE",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/88f82fec-a1d9-4580-8ade-366d5b5be2db-cc921ba1-496b-4f8b-b685-c91ff7d91f84.jpg"
+    }
+  ],
+  "audio-equipment": [
+    {
+      "id": "870d5ee0-dfa1-47e2-b9bc-670b96ef1bd5",
+      "name": "KARAOKE SOUND SYSTEM",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/1e9d1957-0982-4271-8a1c-1bb5342d7139-img-3380.png"
+    }
+  ],
+  "home-appliances": [
+    {
+      "id": "9a4b0559-9622-4fcb-a18b-34f019436eca",
+      "name": "HISENSE WASHING MACHINE TOP LOADER 5KG SEMI AUTO",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/cd6f4eec-fe26-4a87-ad53-cdc0090e27fe-img-1979.jpg"
+    },
+    {
+      "id": "acfaa8d1-0e17-47e2-bcb9-709a6b5c3451",
+      "name": "HISENSE MICROWAVE",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/b264c0f4-c917-4cd0-9f0c-ea8e9f42edbb-img-1984.png"
+    },
+    {
+      "id": "4e9637b6-3cad-467c-8ceb-40452a018f7e",
+      "name": "HISENSE STEAM IRON",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/68fb6d19-5e8d-4158-80d4-cfdc9270e2f8-img-1989.jpg"
+    }
+  ],
+  "home-kitchen": [
+    {
+      "id": "68fe55ce-698b-48b2-b81e-fc55619975cc",
+      "name": "High Quality Electric Grinder 500g",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/6705bf1c-a074-4801-a934-86ca78a5d7ca-img-3502.png"
+    },
+    {
+      "id": "53d75e47-95f8-4bab-8b0e-ac6263b91e71",
+      "name": "Stir Fry Pan",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/e467c772-23c7-4cd9-8f0a-b226bffa4333-5c3a7e56-88a5-4fd7-a11a-a9cfdb0dffde.jpg"
+    },
+    {
+      "id": "233b8f9b-cad6-4260-8dc4-c765ea0dc174",
+      "name": "3 in 1 Kitchen Essentials Tool Set",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/21516d9c-3779-409c-9e0c-060ded5159c6-img-3500.png"
+    }
+  ],
+  "home-decor": [
+    {
+      "id": "cfe07eb1-2d52-4849-8a83-ae409627b690",
+      "name": "Generic 23-Inch Moonlight Floor Lamp",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/4a42120e-2d8a-4c5f-9688-689a6d86e163-0871cf3c-8b80-43fc-b8ad-51aab0e68b08.jpg"
+    },
+    {
+      "id": "3436d369-abe6-4b25-b17e-697b78874750",
+      "name": "Sunset Led Atmosphere Lamp",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/48679671-812f-4107-bd8b-c2bc39c82268-00383dd4-ec1b-4db8-b374-f71256aa9068.jpg"
+    },
+    {
+      "id": "996c8743-d0c9-4cf9-ac9a-0f8e5cdd1cb5",
+      "name": "SOLAR PORTABLE LAMP WITH TOOLS",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/7125efd1-a8fd-406b-b6f8-e2e5618cd5cb-6137eece-5344-46e6-8a11-2dd320fdf520.jpg"
+    }
+  ],
+  "furniture": [
+    {
+      "id": "28c7481d-1731-4d85-a645-e58e82b1ecad",
+      "name": "Waterproof Bed Cover 7 by 7",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/142ab7bb-c301-47d1-8041-214ab7f76c62-7f702b85-b7c2-4c5c-9e5b-9619df90442f.jpg"
+    },
+    {
+      "id": "8bff5ec1-2079-4391-b41a-0e9e84baa566",
+      "name": "One Step Labtop Table",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/fe6f0467-3c10-4e82-882e-c2d858731b97-img-2548.png"
+    },
+    {
+      "id": "5f5bc2ce-c27c-4514-aa6c-2d0105537e6a",
+      "name": "Multifunctional Foldable Laptop/Reading Table",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/f086e44f-d490-44cd-9113-caa038097ae7-d22c084a-cd10-4443-9771-a2cb8d4e62f7.jpg"
+    }
+  ],
+  "groceries-food": [
+    {
+      "id": "7e294a40-ad75-467a-8654-f6f3a1d31cee",
+      "name": "NESTLE GOLDEN MORN 300G",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/2cb84f32-f9ee-4351-b615-f9f7e02063d6-img-3132.jpg"
+    },
+    {
+      "id": "126fc8cb-23ef-4a3b-861b-6e77034390f3",
+      "name": "APTAMIL 1-3 800G",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/379b35f8-ba02-49db-a232-6dd346d86577-img-2234.jpg"
+    },
+    {
+      "id": "8f41caa7-4205-4044-a5a9-bac8f4d718c2",
+      "name": "LAMOSA BABY CEREAL 250G",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/0a48a1e7-a1b8-4b00-bf8a-95847ae7be5a-img-2235.jpg"
+    }
+  ],
+  "beauty-cosmetics": [
+    {
+      "id": "a54ef9bf-5db4-44a9-a354-b30422e17f15",
+      "name": "Simple Kind to Skin Micellar Cleansing Water",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/cc76b658-7530-4924-b8fd-c1fb39112c79-img-2954.webp"
+    },
+    {
+      "id": "c720402d-ba41-49a6-b1f2-bd5ca541721d",
+      "name": "REXONA SPRAY 200ML",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/bec51fea-55b9-4536-bed1-a52a8be76a08-img-4077.png"
+    },
+    {
+      "id": "4c7b967f-e417-42f3-ad8d-07596b2b914f",
+      "name": "Face Facts Revive & Brighten Energising Caffeine Serum",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/7e140276-88e7-409a-ac9f-0f42336a92f7-img-2960.webp"
+    }
+  ],
+  "hair-care-extensions": [
+    {
+      "id": "bdaf002c-74e7-4fab-a65a-e668b6f10391",
+      "name": "Eco Style Olive Oil Styling Gel 8oz",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/b7b80d42-c44a-4844-9095-1f3e8a2a35d2-img-3012.webp"
+    },
+    {
+      "id": "9a4ce01d-e558-4964-ab3b-030ce3a706ac",
+      "name": "HEART-SHAPED VENTED DETANGLING HAIR BRUSH",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/c58288fe-ff71-4f66-8769-cb0d8912807d-ereee.jpg"
+    },
+    {
+      "id": "013e438a-fbc8-4099-a2d5-93a0c6f990f9",
+      "name": "Original High Heat Hot Comb",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/bb6b0b0f-8632-49bd-bfff-3f52420c4d2c-img-3526.jpg"
+    }
+  ],
+  "personal-care": [
+    {
+      "id": "18d1b432-5a8a-4348-ace3-a50e4075c598",
+      "name": "PERSIL 42 WASH 2.1KG",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/ef5096ec-b9ab-4bb9-a8fc-d4bc9e09f859-img-4091.jpg"
+    },
+    {
+      "id": "d113ef5c-62f5-4735-aacd-4e274a601fd3",
+      "name": "SADOER 2-IN-1 WHITENING TOOTHPASTE TABLETS (CHERRY, ORANGE & PEACH)",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/ce59342d-28ea-4efa-9bc8-a04234d787a9-hrr.jpg"
+    },
+    {
+      "id": "88c7deca-070c-498b-a36b-257453db0b1b",
+      "name": "COLGATE MIXED MOUTH WASH 500ML",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/9fb8a922-fa46-41cf-813f-56b92b56fc64-img-4085.jpg"
+    }
+  ],
+  "sports-fitness": [
+    {
+      "id": "718c4217-63cb-40bd-af00-392820588fbe",
+      "name": "Abdominal wheel",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/034c362e-24d1-48a9-9c35-8bf9d570cf9c-25f59a68-1186-450e-9843-c53eb84aaf13.jpg"
+    },
+    {
+      "id": "e16456d4-7c2d-4a70-8ab6-78b1996682d7",
+      "name": "FOX 40 WHISTLE",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/3ed7c90c-cc0b-488b-a457-b2a878821b43-img-2806.jpg"
+    }
+  ],
+  "toys-games": [
+    {
+      "id": "24e87165-81d6-4713-9873-6e2f8b48f466",
+      "name": "SUPER CAR REMOTE CONTROL 6+",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/41415ce4-4614-4c36-bfe1-57dbdc00f120-img-2803.jpg"
+    },
+    {
+      "id": "0c61a1ad-e814-402b-b642-8fea7005987b",
+      "name": "WATER GUN (M)",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/b8f505ec-ad2d-4702-bbdd-e655aadb7713-img-2811.jpg"
+    },
+    {
+      "id": "02a10dce-b14e-46b5-8dab-8afb974d3f71",
+      "name": "WHOT",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/d578a706-a3cf-4415-91d3-b783e980c383-img-2808.jpg"
+    }
+  ],
+  "baby-products": [
+    {
+      "id": "56a2763e-5ce6-4979-92c9-b7ffeed241ea",
+      "name": "NESTLE CERELAC RICE (AFTER 6MONTH) 250G",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/3ce951da-5486-4d4d-95bc-7638c741ed1c-img-2219.jpg"
+    },
+    {
+      "id": "458d4d34-2460-47b3-be13-269ae921269e",
+      "name": "MOLFIX FRESH & CLEAN",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/ab756ed9-2d47-43f9-92aa-c4fcb8001a3d-img-3948.jpg"
+    },
+    {
+      "id": "5a0c14e3-e449-48c1-8703-9745f44dd43c",
+      "name": "ANGEL BABY DIAPER ECO SIZE",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/78e469b9-cc5f-492f-89a0-c1c510b4b644-img-3589.jpg"
+    }
+  ],
+  "books-stationery": [
+    {
+      "id": "c910d12e-08af-4fc8-a68e-f38ddb3f87b8",
+      "name": "HOLY BIBLE NIV",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/d3f12ae1-bb38-4c81-89bb-06bc6eb1c309-img-2800.png"
+    },
+    {
+      "id": "7e842104-189d-4765-82e2-9848ad639df8",
+      "name": "BLUE PEN",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/ad9cee5d-baf3-4427-88d7-00c9436658c7-img-2797.webp"
+    },
+    {
+      "id": "11862941-9a02-4199-9f04-b07cf3c80b3d",
+      "name": "HOLY BIBLE PERSONAL REFERENCE",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/f3e8d36c-8b6f-45d4-a91f-5eff2c8fca3d-img-2796.png"
+    }
+  ],
+  "tools-home-improvement": [
+    {
+      "id": "64274ab7-096d-4a0f-8bd6-44998d387657",
+      "name": "KAMISAFE KM-7737 RECHARGEABLE BULB",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/d92df96a-1319-4833-827c-a28af1867b4a-img-2209.jpg"
+    },
+    {
+      "id": "2f80a24a-e912-4611-a567-9487081a14e8",
+      "name": "LED RECHARGEABLE BULB 38W",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/f71d4286-1790-4d60-8bc2-baffc00a3c6e-img-2205.jpg"
+    },
+    {
+      "id": "85578c31-9b1a-4493-83fa-807d277e570b",
+      "name": "AKT LED BULB 10W (800LM)",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/8397e28e-5360-408c-bec9-ceae0f81850b-img-2201.jpg"
+    }
+  ],
+  "solar-electrical": [
+    {
+      "id": "75f65fde-bfb7-4c00-a299-497a96a9b7fb",
+      "name": "3IN1 MULTIFUNCTIONAL PORTABLE LAMP",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/9eca958d-0046-494b-a67e-c9a2de9eed43-4a302e31-96bb-4133-ab5b-1bf47c11362f.jpg"
+    },
+    {
+      "id": "3af0cc82-6df9-4906-a5f6-262957114658",
+      "name": "FINGER TIGER BATTERY",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/5a6e86cf-c077-4c6e-8179-9c7ee24a2af0-img-2809.jpg"
+    },
+    {
+      "id": "f0706471-f875-4e77-b8ba-54ab5f658610",
+      "name": "AKT LIGHTING EXTENSION",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/408c116e-6d58-4d78-94ef-54cf2dbdf965-img-2204.jpg"
+    }
+  ],
+  "gaming": [
+    {
+      "name": "Microsoft-Xbox-One-S-Console-wController-L.jpg",
+      "creator": "Evan-Amos",
+      "source": "https://commons.wikimedia.org/wiki/File:Microsoft-Xbox-One-S-Console-wController-L.jpg",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/8/82/Microsoft-Xbox-One-S-Console-wController-L.jpg"
+    },
+    {
+      "id": "c4974af5-8928-4d6d-9d0e-73ef47a76be7",
+      "name": "Infinix GT 50 Pro",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/094174b8-7ca3-4c8e-bec4-09bf0db09d5a-infinix-gt-5--pro-2.jpg"
+    }
+  ],
+  "health-wellness": [
+    {
+      "name": "An Omron wrist blood pressure monitor.jpg",
+      "creator": "Marvelousola01",
+      "source": "https://commons.wikimedia.org/wiki/File:An_Omron_wrist_blood_pressure_monitor.jpg",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/9/98/An_Omron_wrist_blood_pressure_monitor.jpg"
+    },
+    {
+      "name": "Omron digital thermometer.jpg",
+      "creator": "Santeri Viinamäki",
+      "source": "https://commons.wikimedia.org/wiki/File:Omron_digital_thermometer.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Omron_digital_thermometer.jpg"
+    }
+  ],
+  "pet-supplies": [
+    {
+      "name": "Large Dog food bowl.jpg",
+      "creator": "Ohiopetwatch",
+      "source": "https://commons.wikimedia.org/wiki/File:Large_Dog_food_bowl.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Large_Dog_food_bowl.jpg"
+    },
+    {
+      "name": "KONG -- a chewing toy for the dogs (50754059501).jpg",
+      "creator": "Olgierd",
+      "source": "https://commons.wikimedia.org/wiki/File:KONG_--_a_chewing_toy_for_the_dogs_(50754059501).jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/3/33/KONG_--_a_chewing_toy_for_the_dogs_(50754059501).jpg"
+    }
+  ],
+  "automotive": [
+    {
+      "id": "0684a445-7dec-41e6-8b8f-75d6bb918842",
+      "name": "SOLAR CAR FRAGRANCE",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/7292683e-bdf0-4eb1-8587-1350a7baff72-img-3925.png"
+    },
+    {
+      "id": "f230528e-c854-4191-806c-672dc0555fbb",
+      "name": "APPLE ROTARY CAR FRAGRANCE",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/64220b24-6e84-4b79-8b44-7b36f53b8488-img-4097.jpg"
+    },
+    {
+      "id": "730265c6-f38c-478c-93fe-0308d87e7e79",
+      "name": "Tissue Holder",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/245a0863-e8d6-4301-8b7b-84cbc63c244b-c5bd7609-34a6-4dc2-ae4c-39da32249c45.jpg"
+    }
+  ],
+  "garden-outdoor": [
+    {
+      "name": "WC Green.jpg",
+      "creator": "KPKoolproducts",
+      "source": "https://commons.wikimedia.org/wiki/File:WC_Green.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/5/5d/WC_Green.jpg"
+    },
+    {
+      "id": "2ea5c91d-8cfd-4b33-9202-b9d1d1c115a2",
+      "name": "6 INCH RECHARGEABLE SOLAR FAN",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/0e27051a-1428-47a0-afea-6db4e7cba1a8-518cf9cc-019a-475c-9e8b-2b76f7527611.jpg"
+    },
+    {
+      "id": "75f65fde-bfb7-4c00-a299-497a96a9b7fb",
+      "name": "3IN1 MULTIFUNCTIONAL PORTABLE LAMP",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/9eca958d-0046-494b-a67e-c9a2de9eed43-4a302e31-96bb-4133-ab5b-1bf47c11362f.jpg"
+    }
+  ],
+  "office-school-supplies": [
+    {
+      "id": "e28d5b5d-0c64-42d0-be67-63b968247ec4",
+      "name": "LCD WRITING TABLET 8.5",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/c6c5f08b-3410-4971-b28e-1ab3514fae34-img-2810.jpg"
+    },
+    {
+      "id": "7e842104-189d-4765-82e2-9848ad639df8",
+      "name": "BLUE PEN",
+      "image": "https://res.cloudinary.com/dthlgjzak/image/upload/v1/faflories/products/ad9cee5d-baf3-4427-88d7-00c9436658c7-img-2797.webp"
+    },
+    {
+      "name": "Casio fx-991ES Calculator.jpg",
+      "creator": "Stefan-Xp",
+      "source": "https://commons.wikimedia.org/wiki/File:Casio_fx-991ES_Calculator.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Casio_fx-991ES_Calculator.jpg"
+    }
+  ]
+}

@@ -202,7 +202,7 @@ export default function ReviewModerationPanel() {
                     </span>
                     <StarRating rating={review.rating} />
                     {review.isVerifiedPurchase && (
-                      <span className="text-[9px] uppercase font-black bg-teal-50 border border-teal-200 text-slate-700 px-1.5 py-0.2 rounded-md">
+                      <span className="ek-plain-label text-[9px] uppercase font-black text-slate-700">
                         Verified Purchase
                       </span>
                     )}

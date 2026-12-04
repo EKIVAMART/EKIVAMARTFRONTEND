@@ -1,4 +1,5 @@
 'use client';
+import FieldDropdown from '@/components/ui/FieldDropdown';
 import RecordStatus from "@/components/admin/RecordStatus";
 import RecordActions from "@/components/admin/RecordActions";
 
@@ -272,6 +273,7 @@ export default function BlogManagementView({ globalSearchQuery }: BlogManagement
               : 'Search by title, excerpt, author…'}
             value={searchQuery}
             onFocus={() => setIsSearchFocused(true)}
+            onKeyDown={(event) => { if (event.key === 'Escape') setIsSearchFocused(false); }}
             onChange={(e) => {
               setSearchQuery(e.target.value);
               setCurrentPage(1);
@@ -293,7 +295,7 @@ export default function BlogManagementView({ globalSearchQuery }: BlogManagement
 
           {/* Live Search Titles Dropdown */}
           {isSearchFocused && searchQuery.trim().length > 0 && (
-            <div className="absolute top-[calc(100%+6px)] left-0 right-0 z-50 bg-white border border-neutral-200 rounded-md shadow-sm overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+            <FieldDropdown maxHeight={320} className="z-50 rounded-md border border-neutral-200 bg-white shadow-sm">
               <div className="px-4 py-2.5 bg-neutral-50/90 border-b border-neutral-100 flex items-center justify-between">
                 <span className="text-[10px] font-black uppercase text-neutral-400 tracking-wider">
                   Matching Blog Titles ({posts.filter(p => decodeHtmlEntities(p.title).toLowerCase().includes(searchQuery.toLowerCase().trim())).length})
@@ -306,7 +308,7 @@ export default function BlogManagementView({ globalSearchQuery }: BlogManagement
                   No blog titles match &ldquo;{searchQuery}&rdquo;
                 </div>
               ) : (
-                <ul className="max-h-64 overflow-y-auto divide-y divide-neutral-100">
+                <ul className="divide-y divide-neutral-100">
                   {posts
                     .filter(p => decodeHtmlEntities(p.title).toLowerCase().includes(searchQuery.toLowerCase().trim()))
                     .slice(0, 5)
@@ -345,7 +347,7 @@ export default function BlogManagementView({ globalSearchQuery }: BlogManagement
                     ))}
                 </ul>
               )}
-            </div>
+            </FieldDropdown>
           )}
         </div>
 
@@ -359,7 +361,7 @@ export default function BlogManagementView({ globalSearchQuery }: BlogManagement
                 setCurrentPage(1);
               }}
               aria-pressed={activeStatusTab === 'all'}
-              className={`min-h-9 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeStatusTab === 'all'
                   ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
@@ -373,7 +375,7 @@ export default function BlogManagementView({ globalSearchQuery }: BlogManagement
                 setCurrentPage(1);
               }}
               aria-pressed={activeStatusTab === 'published'}
-              className={`min-h-9 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeStatusTab === 'published'
                   ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
@@ -387,7 +389,7 @@ export default function BlogManagementView({ globalSearchQuery }: BlogManagement
                 setCurrentPage(1);
               }}
               aria-pressed={activeStatusTab === 'draft'}
-              className={`min-h-9 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeStatusTab === 'draft'
                   ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
@@ -401,7 +403,7 @@ export default function BlogManagementView({ globalSearchQuery }: BlogManagement
                 setCurrentPage(1);
               }}
               aria-pressed={activeStatusTab === 'unpublished'}
-              className={`min-h-9 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-9 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeStatusTab === 'unpublished'
                   ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'

@@ -67,7 +67,7 @@ export default function ProductReviewsPanel({ productId }: { productId: string }
     {reviews.map((review) => <article key={review.id} className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div><p className="font-semibold text-slate-900">{review.customerName || 'Customer'}</p><div className="mt-1 flex gap-0.5" aria-label={`${review.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, index) => <Star key={index} size={14} className={index < review.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'} aria-hidden="true" />)}</div></div>
-        {review.isVerifiedPurchase && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">Verified purchase</span>}
+        {review.isVerifiedPurchase && <span className="ek-plain-label text-xs font-medium text-emerald-800">Verified purchase</span>}
       </div>
       {review.title && <h4 className="mt-3 font-semibold text-slate-800">{review.title}</h4>}
       {review.comment && <p className="mt-1 text-sm leading-relaxed text-slate-600">{review.comment}</p>}

@@ -2,7 +2,27 @@
 
 import Link from 'next/link';
 import { ChevronDown, Compass } from '@/components/ui/platform-icons';
+import { GraduationCapIcon, NewspaperClippingIcon, SealCheckIcon, StorefrontIcon } from '@phosphor-icons/react';
 import { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+
+const destinations = [
+  { href: '/ambassador', label: 'Student Ambassador programme', Icon: GraduationCapIcon },
+  { href: '/stores', label: 'Featured stores', Icon: StorefrontIcon },
+  { href: '/why-ekivamart', label: 'Why shop with EkivaMart?', Icon: SealCheckIcon },
+  { href: '/blog', label: 'Blog', Icon: NewspaperClippingIcon },
+];
+
+export function ExploreLinks({ onSelect }: { onSelect: () => void }) {
+  const pathname = usePathname();
+  return destinations.map(({ href, label, Icon }) => (
+    <Link key={href} href={href} className="ek-explore-link" onClick={onSelect}
+      aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined}>
+      <Icon className="ek-explore-icon" size={22} weight="duotone" aria-hidden="true" />
+      <span>{label}</span>
+    </Link>
+  ));
+}
 
 export default function ExploreMenu() {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -25,9 +45,7 @@ export default function ExploreMenu() {
       <ChevronDown className="ek-explore-chevron" size={13} aria-hidden="true" />
     </summary>
     <div className="ek-explore-links">
-      <Link href="/stores" onClick={() => { if (menu.current) menu.current.open = false; }}>Featured stores</Link>
-      <Link href="/why-ekivamart" onClick={() => { if (menu.current) menu.current.open = false; }}>Why shop with EkivaMart?</Link>
-      <Link href="/blog" onClick={() => { if (menu.current) menu.current.open = false; }}>Blog</Link>
+      <ExploreLinks onSelect={() => { if (menu.current) menu.current.open = false; }} />
     </div>
   </details>;
 }

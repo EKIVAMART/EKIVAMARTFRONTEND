@@ -107,14 +107,14 @@ export default function ViewProductModal({ product, isOpen, onClose }: ViewProdu
     const isPublished = status === 'active' || status === 'published';
     if (isPublished) {
       return (
-        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-slate-600 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-md uppercase tracking-wider shadow-sm">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+        <span className="ek-plain-label inline-flex items-center gap-1 text-[10px] font-extrabold text-slate-600 uppercase tracking-wider">
+
           Published
         </span>
       );
     }
     return (
-      <span className="text-[10px] font-bold text-slate-600 bg-amber-50 px-2 py-0.5 rounded uppercase border border-amber-200/80">
+      <span className="ek-plain-label text-[10px] font-bold text-slate-600 uppercase">
         {status.replaceAll('_', ' ')}
       </span>
     );
@@ -140,7 +140,7 @@ export default function ViewProductModal({ product, isOpen, onClose }: ViewProdu
               <div className="flex items-center gap-3 mt-1.5">
                 {getStatusBadge(product.status)}
                 {(product.category || product.subCategory) && (
-                  <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">
+                  <span className="flex items-center gap-1.5 ek-plain-label text-xs font-medium text-emerald-800">
                     <Tag size={12} />
                     {product.category} {product.subCategory ? `› ${product.subCategory}` : ''}
                   </span>
@@ -284,7 +284,7 @@ export default function ViewProductModal({ product, isOpen, onClose }: ViewProdu
                       <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Available Colours</p>
                       <div className="flex flex-wrap gap-2">
                         {product.colours.map((c: string, i: number) => (
-                          <span key={i} className="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200">
+                          <span key={i} className="ek-plain-label text-slate-700 text-xs font-bold">
                             {c}
                           </span>
                         ))}
@@ -296,7 +296,7 @@ export default function ViewProductModal({ product, isOpen, onClose }: ViewProdu
                       <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Available Sizes</p>
                       <div className="flex flex-wrap gap-2">
                         {product.sizes.map((s: string, i: number) => (
-                          <span key={i} className="px-3 py-1 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200">
+                          <span key={i} className="ek-plain-label text-slate-700 text-xs font-bold">
                             {s}
                           </span>
                         ))}
@@ -308,7 +308,7 @@ export default function ViewProductModal({ product, isOpen, onClose }: ViewProdu
                       <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tags</p>
                       <div className="flex flex-wrap gap-2">
                         {product.tags.map((t: string, i: number) => (
-                          <span key={i} className="px-3 py-1 bg-brand-50 text-brand-700 text-xs font-bold rounded-lg border border-brand-100">
+                          <span key={i} className="ek-plain-label text-brand-700 text-xs font-bold">
                             {t}
                           </span>
                         ))}

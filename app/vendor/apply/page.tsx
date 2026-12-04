@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import FieldDropdown from '@/components/ui/FieldDropdown';
+import { NIGERIAN_BANKS } from '@/lib/nigerian-banks';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -105,32 +107,6 @@ const NIGERIAN_STATES = [
 
 const MAX_BANK_ACCOUNTS = 2;
 const MAX_CATEGORIES = 20;
-
-// Use unique identifiers for banks - combine name and code
-const NIGERIAN_BANKS = [
-  { name: 'Guaranty Trust Bank', code: '058', id: 'gtb-058' },
-  { name: 'Access Bank', code: '044', id: 'access-044' },
-  { name: 'Zenith Bank', code: '057', id: 'zenith-057' },
-  { name: 'United Bank for Africa', code: '033', id: 'uba-033' },
-  { name: 'First Bank of Nigeria', code: '011', id: 'firstbank-011' },
-  { name: 'Union Bank of Nigeria', code: '032', id: 'union-032' },
-  { name: 'Sterling Bank', code: '050', id: 'sterling-050' },
-  { name: 'Wema Bank', code: '035', id: 'wema-035' },
-  { name: 'Fidelity Bank', code: '070', id: 'fidelity-070' },
-  { name: 'Polaris Bank', code: '076', id: 'polaris-076' },
-  { name: 'Keystone Bank', code: '082', id: 'keystone-082' },
-  { name: 'Stanbic IBTC Bank', code: '219', id: 'stanbic-219' },
-  { name: 'Ecobank Nigeria', code: '050', id: 'ecobank-050' },
-  { name: 'Unity Bank', code: '215', id: 'unity-215' },
-  { name: 'First City Monument Bank', code: '214', id: 'fcmb-214' },
-  { name: 'Heritage Bank', code: '030', id: 'heritage-030' },
-  { name: 'Providus Bank', code: '101', id: 'providus-101' },
-  { name: 'Taj Bank', code: '302', id: 'taj-302' },
-  { name: 'Jaiz Bank', code: '301', id: 'jaiz-301' },
-  { name: 'Globus Bank', code: '103', id: 'globus-103' },
-  { name: 'Titan Trust Bank', code: '102', id: 'titan-102' },
-  { name: 'PremiumTrust Bank', code: '105', id: 'premiumtrust-105' },
-];
 
 const VENDOR_TYPES = [
   {
@@ -1367,7 +1343,12 @@ export default function VendorApplyPage() {
     const selectedOption = options.find((opt: any) => opt.value === value);
 
     return (
-      <div ref={selectRef} className={`relative ${className}`}>
+      <div ref={selectRef} className={`relative ${className}`} onKeyDown={(event) => {
+        if (event.key === 'Escape' && isOpen) {
+          setIsOpen(false);
+          selectRef.current?.querySelector('button')?.focus();
+        }
+      }}>
         <button
           type="button"
           onClick={() => {
@@ -1377,8 +1358,9 @@ export default function VendorApplyPage() {
             }
           }}
           onBlur={() => setIsFocused(false)}
+          aria-expanded={isOpen && !disabled}
           disabled={disabled}
-          className={`w-full border-2 rounded-xl px-4 py-3 text-sm transition-all outline-none text-slate-800 font-medium flex items-center justify-between ${
+          className={`w-full border-2 rounded-xl px-4 py-3 text-sm transition-all outline-none text-slate-800 font-medium flex items-center justify-between gap-3 ${
             disabled
               ? 'bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed'
               : isFocused || isOpen
@@ -1387,24 +1369,18 @@ export default function VendorApplyPage() {
           }`}
         >
           <span
-            className={
-              selectedOption && !disabled
-                ? 'text-slate-800'
-                : disabled
-                  ? 'text-slate-500'
-                  : 'text-slate-400'
-            }
+            className={`min-w-0 flex-1 truncate text-left ${selectedOption && !disabled ? 'text-slate-800' : disabled ? 'text-slate-500' : 'text-slate-400'}`}
           >
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           <ChevronDown
             size={16}
-            className={`text-slate-400 transition-transform ${isOpen && !disabled ? 'rotate-180' : ''}`}
+            className={`shrink-0 text-slate-400 transition-transform ${isOpen && !disabled ? 'rotate-180' : ''}`}
           />
         </button>
 
         {isOpen && !disabled && (
-          <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto">
+          <FieldDropdown className="z-30 rounded-xl border border-slate-200 bg-white shadow-lg">
             {options.map((option: any) => (
               <button
                 key={option.value || option.id || option.label}
@@ -1423,7 +1399,7 @@ export default function VendorApplyPage() {
                 {option.label}
               </button>
             ))}
-          </div>
+          </FieldDropdown>
         )}
       </div>
     );
@@ -1600,7 +1576,7 @@ export default function VendorApplyPage() {
         {/* Sidebar */}
         <div className="hidden lg:block w-64 shrink-0 sticky top-8">
           <div className="bg-gradient-to-br from-brand-900 to-[#1c711c] text-white rounded-2xl p-5 shadow-lg mb-4 relative overflow-hidden">
-            <div className="absolute right-0 top-0 w-24 h-24 bg-white/5 rounded-full blur-xl pointer-events-none" />
+
             <div className="flex items-center gap-3 mb-3">
               <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                 <Store className="w-5 h-5 text-[#00bca6]" />
@@ -1816,7 +1792,7 @@ export default function VendorApplyPage() {
                           </p>
                         </div>
                         {isStep1Completed && (
-                          <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs font-bold border border-green-200">
+                          <div className="flex items-center gap-2 text-green-700 ek-plain-label text-xs font-bold">
                             <Check size={14} />
                             Locked & Confirmed
                           </div>
@@ -2385,7 +2361,7 @@ export default function VendorApplyPage() {
                           </p>
                         </div>
                         {!shouldShowBusinessStep && (
-                          <div className="flex items-center gap-2 bg-slate-100 text-slate-500 px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200">
+                          <div className="flex items-center gap-2 text-slate-500 ek-plain-label text-xs font-bold">
                             <Ban size={14} />
                             Not Applicable
                           </div>
@@ -2880,7 +2856,7 @@ export default function VendorApplyPage() {
                                   {docMeta.label}
                                   {uploadedFile && (
                                     <span
-                                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getDocumentStatusColor(uploadedFile.status)}`}
+                                      className={`text-[10px] font-bold px-2 py-0.5 ek-plain-label border ${getDocumentStatusColor(uploadedFile.status)}`}
                                     >
                                       {getDocumentStatusLabel(
                                         uploadedFile.status
@@ -3107,13 +3083,14 @@ export default function VendorApplyPage() {
                               setIsBankDropdownOpen(true);
                             }}
                             onFocus={() => setIsBankDropdownOpen(true)}
+                            onKeyDown={(event) => { if (event.key === 'Escape') setIsBankDropdownOpen(false); }}
                             className="w-full bg-white border-2 border-slate-200 hover:border-slate-300 focus:border-[#228b22] focus:ring-2 focus:ring-brand-500/10 rounded-xl px-4 py-3 text-sm outline-none text-slate-800 font-medium"
                             disabled={
                               bankAccountsList.length >= MAX_BANK_ACCOUNTS
                             }
                           />
                           {isBankDropdownOpen && (
-                            <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto">
+                            <FieldDropdown className="z-30 rounded-xl border border-slate-200 bg-white shadow-lg">
                               {NIGERIAN_BANKS.filter((b) =>
                                 b.name
                                   .toLowerCase()
@@ -3133,7 +3110,7 @@ export default function VendorApplyPage() {
                                   {bank.name}
                                 </button>
                               ))}
-                            </div>
+                            </FieldDropdown>
                           )}
                         </div>
 
@@ -3347,7 +3324,7 @@ export default function VendorApplyPage() {
                               .map((c) => (
                                 <span
                                   key={c.id}
-                                  className="text-[10px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded-full font-medium"
+                                  className="text-[10px] text-brand-700 ek-plain-label font-medium"
                                 >
                                   {c.name}
                                 </span>
@@ -3508,7 +3485,7 @@ export default function VendorApplyPage() {
                                   {doc ? (
                                     <>
                                       <span
-                                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${getDocumentStatusColor(doc.status)}`}
+                                        className={`text-[10px] font-bold px-2 py-0.5 ek-plain-label border ${getDocumentStatusColor(doc.status)}`}
                                       >
                                         {getDocumentStatusLabel(doc.status)}
                                       </span>
@@ -3566,7 +3543,7 @@ export default function VendorApplyPage() {
                                   </p>
                                 </div>
                                 {acc.isPrimary && (
-                                  <span className="px-2 py-0.5 bg-green-50 text-green-600 rounded text-[9px] font-bold flex-shrink-0">
+                                  <span className="ek-plain-label text-green-600 text-[9px] font-bold flex-shrink-0">
                                     Primary
                                   </span>
                                 )}
@@ -3819,7 +3796,7 @@ export default function VendorApplyPage() {
               {/* Document Info */}
               <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3 bg-slate-50/50 flex-shrink-0">
                 <span
-                  className={`text-xs font-bold px-3 py-1 rounded-full border ${getDocumentStatusColor(selectedDocument.status)}`}
+                  className={`text-xs font-bold px-3 py-1 ek-plain-label border ${getDocumentStatusColor(selectedDocument.status)}`}
                 >
                   {getDocumentStatusLabel(selectedDocument.status)}
                 </span>

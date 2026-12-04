@@ -12,6 +12,8 @@ import {
   Loader2,
 } from '@/components/ui/platform-icons';
 import { authApi } from '@/lib/api';
+import { useAppDispatch } from '@/lib/hooks';
+import { logout } from '@/lib/features/auth/authSlice';
 
 interface Session {
   id: string;
@@ -22,36 +24,41 @@ interface Session {
   location: string;
   lastActive: string;
   isCurrent: boolean;
+  userAgent?: string;
+  createdAt?: string;
 }
 
-export const SessionsTab: React.FC = () => {
+export const SessionsTab = ({ onClose }: { onClose: () => void }) => {
+  const dispatch = useAppDispatch();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
-    fetchSessions();
-  }, []);
-
-  const fetchSessions = async () => {
-    setLoading(true);
-    setError('');
-
-    try {
-      const response = await authApi.getSessions();
-      setSessions(response?.data || []);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load sessions');
-    } finally {
-      setLoading(false);
+    let current = true;
+    async function fetchSessions() {
+      try {
+        const response = await authApi.getSessions();
+        const records = response?.data?.sessions ?? response?.data;
+        const id = localStorage.getItem('authSessionId');
+        if (current) setSessions(Array.isArray(records) ? records.map((item: Session) => ({
+          ...item, isCurrent: item.isCurrent || item.id === id,
+        })) : []);
+      } catch (err: any) {
+        if (current) setError(err.message || 'Failed to load sessions');
+      } finally {
+        if (current) setLoading(false);
+      }
     }
-  };
+    void fetchSessions();
+    return () => { current = false; };
+  }, []);
 
   const handleLogoutAll = async () => {
     if (
       !confirm(
-        'Are you sure you want to log out of all other sessions? You will remain logged in on this device.'
+        'Sign out on every device, including this one?'
       )
     ) {
       return;
@@ -61,13 +68,28 @@ export const SessionsTab: React.FC = () => {
 
     try {
       await authApi.logoutAllSessions();
-      await fetchSessions();
+      dispatch(logout());
+      onClose();
     } catch (err: any) {
       setError(err.message || 'Failed to logout all sessions');
     } finally {
       setLoggingOut(false);
     }
   };
+
+  async function revoke(id: string) {
+    if (!window.confirm('Sign out this device?')) return;
+    setLoggingOut(true);
+    setError('');
+    try {
+      await authApi.logout(id);
+      setSessions(previous => previous.filter(session => session.id !== id));
+    } catch (err: any) {
+      setError(err.message || 'Could not sign out this device.');
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   const getDeviceIcon = (deviceType: string | undefined) => {
     if (!deviceType) return Monitor;
@@ -97,7 +119,7 @@ export const SessionsTab: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-[#316542]" />
       </div>
     );
   }
@@ -111,7 +133,7 @@ export const SessionsTab: React.FC = () => {
             Active sessions
           </h3>
           <p className="text-sm text-gray-600 mt-1">
-            Manage and monitor your active sessions across all devices
+            Devices signed in to your account
           </p>
         </div>
         {sessions.length > 1 && (
@@ -120,7 +142,7 @@ export const SessionsTab: React.FC = () => {
             disabled={loggingOut}
             className="px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
           >
-            {loggingOut ? 'Logging out...' : 'Log out all other sessions'}
+            {loggingOut ? 'Logging out...' : 'Sign out everywhere'}
           </button>
         )}
       </div>
@@ -152,31 +174,31 @@ export const SessionsTab: React.FC = () => {
                   key={session.id}
                   className={`p-4 border rounded-xl transition-all ${
                     session.isCurrent
-                      ? 'border-blue-200 bg-blue-50'
+                      ? 'border-[#b9ccba] bg-[#f6f8f3]'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
-                  <div className="flex items-start gap-4">
+                  <div className="flex flex-wrap items-start gap-3">
                     <div
                       className={`p-3 rounded-lg ${
-                        session?.isCurrent ? 'bg-blue-100' : 'bg-gray-100'
+                        session?.isCurrent ? 'bg-transparent' : 'bg-gray-100'
                       }`}
                     >
                       <DeviceIcon
                         className={`w-6 h-6 ${
-                          session?.isCurrent ? 'text-blue-600' : 'text-gray-600'
+                          session?.isCurrent ? 'text-[#316542]' : 'text-gray-600'
                         }`}
                       />
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
                         <h4 className="font-medium text-gray-900">
-                          {session?.deviceName || 'Unknown'} ·{' '}
-                          {session?.browser || 'Unknown'}
+                          {[session.deviceName, session.browser].filter(Boolean).join(' · ') ||
+                            session.userAgent?.match(/Firefox|Edg|Chrome|Safari|Android|iPhone/i)?.[0] || 'Signed-in device'}
                         </h4>
                         {session?.isCurrent && (
-                          <span className="px-2 py-0.5 bg-blue-600 text-white text-xs font-medium rounded-full">
+                          <span className="text-[#316542] text-xs font-semibold ek-plain-label">
                             Current
                           </span>
                         )}
@@ -185,23 +207,21 @@ export const SessionsTab: React.FC = () => {
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <MapPin className="w-4 h-4" />
-                          <span>{session?.location || 'Unknown'}</span>
-                          <span className="text-gray-400">·</span>
-                          <span>{session?.ipAddress || 'Unknown'}</span>
+                          <span className="break-all">{[session.location, session.ipAddress].filter(Boolean).join(' · ') || 'Location unavailable'}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <Clock className="w-4 h-4" />
                           <span>
                             {session?.lastActive
                               ? formatLastActive(session.lastActive)
-                              : 'Never'}
+                              : session.createdAt ? 'Signed in ' + new Date(session.createdAt).toLocaleDateString() : 'Activity time unavailable'}
                           </span>
                         </div>
                       </div>
                     </div>
 
                     {!session?.isCurrent && (
-                      <button className="px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-all">
+                      <button type="button" disabled={loggingOut} onClick={() => revoke(session.id)} className="min-h-11 px-3 text-sm font-medium text-red-700 hover:bg-red-50 rounded-lg">
                         Revoke
                       </button>
                     )}
@@ -212,20 +232,6 @@ export const SessionsTab: React.FC = () => {
         )}
       </div>
 
-      {/* Info Box */}
-      <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl">
-        <div className="flex gap-3">
-          <AlertCircle className="w-5 h-5 text-gray-600 shrink-0 mt-0.5" />
-          <div className="text-sm text-gray-600">
-            <p className="font-medium text-gray-900 mb-1">Security notice</p>
-            <p>
-              If you notice any suspicious activity or unrecognized sessions,
-              revoke them immediately and change your password. Sessions
-              automatically expire after 30 days of inactivity.
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

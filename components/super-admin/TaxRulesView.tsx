@@ -224,7 +224,7 @@ export default function TaxRulesView() {
                 {taxRules.map((rule) => (
                   <tr key={rule.id} className="hover:bg-slate-50/50 transition">
                     <td className="py-4 px-6 font-bold text-slate-800 flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-md bg-brand-100 text-[#228b22] text-xs font-black flex items-center justify-center">
+                      <span className="ek-plain-label w-6 h-6 text-[#228b22] text-xs font-black flex items-center justify-center">
                         {rule.country.substring(0, 2)}
                       </span>
                       {rule.country}

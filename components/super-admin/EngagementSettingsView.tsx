@@ -121,11 +121,11 @@ function SweepRow({ label, data }: { label: string; data: SweepResult | undefine
       <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-bold text-slate-700">{label}</span>
         {isSkipped ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-gray-100 text-gray-500 text-xs font-bold">
+          <span className="ek-plain-label inline-flex items-center gap-1 text-gray-500 text-xs font-bold">
             <XCircle size={12} /> Skipped (Disabled)
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-100 text-slate-700 text-xs font-bold">
+          <span className="ek-plain-label inline-flex items-center gap-1 text-slate-700 text-xs font-bold">
             <CheckCircle2 size={12} /> Ran
           </span>
         )}
@@ -597,7 +597,7 @@ function SettingCard({ setting, userNamesMap, onSaved }: SettingCardProps) {
                       <div className="bg-slate-50 border-b border-slate-200 p-4 space-y-1.5">
                         <div className="flex items-center justify-between text-xs text-slate-500">
                           <span className="font-extrabold text-slate-700">From: EkivaMart Notifications &lt;no-reply@ekivamart.com&gt;</span>
-                          <span className="text-[10px] bg-emerald-50 text-slate-700 border border-emerald-200 px-2 py-0.5 rounded-md font-bold">Simulated Email</span>
+                          <span className="ek-plain-label text-[10px] text-slate-700 font-bold">Simulated Email</span>
                         </div>
                         <div className="text-xs text-slate-600">
                           <span className="font-bold text-slate-400">Subject:</span>{' '}

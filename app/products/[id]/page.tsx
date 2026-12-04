@@ -129,7 +129,7 @@ export default function ProductDetailsPage({ params }: ProductDetailsPageProps) 
     let isMounted = true;
     const fetchProduct = async () => {
       try {
-        const res = await productApi.getProductById(id);
+        const res = await productApi.getProductById(id, true);
         let prod: Product | null = null;
         if (res?.data) {
           prod = res.data;
@@ -197,6 +197,7 @@ export default function ProductDetailsPage({ params }: ProductDetailsPageProps) 
       try {
         const catId = typeof product.category === 'object' ? product.category?.id : product.categoryId;
         const res = await productApi.getAllProducts({
+          skipAuth: true,
           categoryId: catId,
           status: 'active',
           limit: 10,
@@ -368,11 +369,6 @@ export default function ProductDetailsPage({ params }: ProductDetailsPageProps) 
                 alt={product.name}
                 className="max-h-[90%] max-w-[90%] object-contain"
               />
-              {discount > 0 && (
-                <div className="pd-discount-badge">
-                  {discount}% <br /> Off
-                </div>
-              )}
             </div>
 
             {images.length > 1 && (
@@ -444,6 +440,7 @@ export default function ProductDetailsPage({ params }: ProductDetailsPageProps) 
             {/* Price section */}
             <div className="pd-price-section">
               <div className="pd-price-wrapper">
+                {discount > 0 && <span className="text-sm font-semibold text-green-800">{discount}% off</span>}
                 <span className="pd-current-price">
                   ₦ {priceVal.toLocaleString()}
                 </span>

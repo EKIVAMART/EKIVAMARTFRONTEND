@@ -137,7 +137,7 @@ export default function ViewUserModal({
                     value={user.phoneNumber || <span className="text-gray-300 font-medium">Not provided</span>}
                   />
                   <DetailRow icon={Award} label="Role" value={
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-brand-100 text-brand-700 border border-brand-200">
+                    <span className="ek-plain-label inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-brand-700">
                       <Shield size={10} />
                       {user.role}
                     </span>

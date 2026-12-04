@@ -13,22 +13,16 @@ export default function HeroSection() {
       <div className="absolute inset-0 bg-[#1a0016]" />
       <div className="absolute inset-0 bg-gradient-to-b from-[#1a0016] via-[#203c29]/95 to-transparent" />
 
-      {/* Chromatic glow orbs */}
-      <div className="absolute top-[-8%] left-[30%] w-[55vw] h-[55vw] max-w-[700px] max-h-[700px] rounded-full bg-[#203c29] opacity-30 blur-[140px] pointer-events-none" />
-      <div className="absolute top-[8%] right-[-8%] w-[40vw] h-[40vw] max-w-[540px] max-h-[540px] rounded-full bg-[#1c711c] opacity-20 blur-[110px] pointer-events-none" />
-      <div className="absolute bottom-[10%] left-[-5%] w-[30vw] h-[30vw] max-w-[400px] max-h-[400px] rounded-full bg-[#203c29] opacity-25 blur-[90px] pointer-events-none" />
-      <div className="absolute top-[18%] left-[48%] w-[22vw] h-[22vw] max-w-[280px] max-h-[280px] rounded-full bg-[#bfd4bc] opacity-[0.12] blur-[60px] pointer-events-none" />
-
       {/* Geometric art */}
       <HeroGeometry />
 
       {/* ── Status badges — desktop only ── */}
       <div className="absolute top-24 right-6 lg:right-12 hidden lg:flex flex-col gap-2.5 z-10">
-        <div className="flex items-center gap-2.5 bg-white/[0.07] backdrop-blur-md border border-white/[0.12] text-white/75 text-[10px] font-bold uppercase tracking-[2.5px] px-4 py-2.5 rounded-full shadow-lg">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+        <div className="flex items-center gap-2.5 text-white/75 text-[10px] font-bold uppercase tracking-[2.5px] ek-plain-label">
+
           WhatsApp Available
         </div>
-        <div className="flex items-center gap-2.5 bg-white/[0.07] backdrop-blur-md border border-white/[0.12] text-white/75 text-[10px] font-bold uppercase tracking-[2.5px] px-4 py-2.5 rounded-full shadow-lg">
+        <div className="flex items-center gap-2.5 text-white/75 text-[10px] font-bold uppercase tracking-[2.5px] ek-plain-label">
           <Clock size={10} className="opacity-70" />
           24 hr Email Response
         </div>
@@ -43,7 +37,7 @@ export default function HeroSection() {
               {/* Left tick */}
               <span className="block w-8 h-[1.5px] bg-gradient-to-r from-transparent to-[#bfd4bc]/70" />
 
-              <span className="text-[10px] font-black uppercase tracking-[4.5px] text-[#bfd4bc]/80 px-6 py-2.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-sm">
+              <span className="text-[10px] font-black uppercase tracking-[4.5px] text-[#bfd4bc]/80 ek-plain-label">
                 EkivaMart · Get in Touch
               </span>
 
@@ -102,7 +96,7 @@ export default function HeroSection() {
                 <Link
                   key={label}
                   href={href}
-                  className="inline-flex items-center gap-2 bg-white/[0.08] backdrop-blur-sm border border-white/[0.15] text-white/80 text-[11.5px] font-bold px-4 py-2.5 rounded-full hover:bg-white/[0.15] hover:border-white/30 hover:text-white transition-all duration-200 tracking-wide"
+                  className="inline-flex items-center gap-2 bg-white/[0.08] backdrop-blur-sm border border-white/[0.15] text-white/80 text-[11.5px] font-bold px-4 py-2.5 rounded-md hover:bg-white/[0.15] hover:border-white/30 hover:text-white transition-all duration-200 tracking-wide"
                 >
                   <Icon size={12} /> {label}
                 </Link>
@@ -114,7 +108,7 @@ export default function HeroSection() {
         {/* ── Response time strip ── */}
         <FadeInSection type="fadeUp" delay={0.74}>
           <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
-            {RESPONSE_TIMES.map(({ channel, time, icon: Icon, dot }) => (
+            {RESPONSE_TIMES.map(({ channel, time, icon: Icon }) => (
               <div
                 key={channel}
                 className="flex items-center gap-3 bg-white/[0.06] backdrop-blur-md border border-white/[0.1] rounded-2xl px-4 py-4 hover:bg-white/[0.1] transition-colors"
@@ -125,7 +119,6 @@ export default function HeroSection() {
                 <div>
                   <p className="text-white/90 text-[13px] font-bold leading-tight tracking-wide">{channel}</p>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />
                     <p className="text-white/45 text-[11px]">{time}</p>
                   </div>
                 </div>

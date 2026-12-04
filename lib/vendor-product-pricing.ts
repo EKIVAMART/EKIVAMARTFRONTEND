@@ -1,3 +1,5 @@
+import type { CreateProductDto, UpdateProductDto } from './api';
+
 interface VendorPricingInput {
   id?: string;
   compareAtPrice: number;
@@ -15,4 +17,17 @@ export function getVendorPricingFields({ id, compareAtPrice, discount }: VendorP
     compareAtPrice,
     ...(id || percentage > 0 ? { discount: percentage } : {}),
   };
+}
+
+export function adminProductUpdate(
+  payload: CreateProductDto,
+  existing?: { vendorPrice?: number; compareAtPrice?: number; discount?: number } | null,
+): UpdateProductDto {
+  const update: UpdateProductDto = { ...payload };
+  const sameBase = existing && (existing.vendorPrice ?? existing.compareAtPrice) === payload.compareAtPrice;
+  if (sameBase && (existing.discount ?? 0) === (payload.discount ?? 0)) {
+    delete update.compareAtPrice;
+    delete update.discount;
+  }
+  return update;
 }
