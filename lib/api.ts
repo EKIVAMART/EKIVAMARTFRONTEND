@@ -228,11 +228,12 @@ export const authApi = {
     }
   },
 
-  async logout(sessionId?: string) {
+  async logout() {
     try {
-      const response = await axiosInstance.post<ApiResponse<any>>(
+      const refreshToken = await getRefreshTokenForLogout();
+      const response = await axiosInstance.post<ApiResponse<null>>(
         '/auth/logout',
-        { sessionId: sessionId ?? null }
+        refreshToken ? { refreshToken } : {}
       );
       return response.data;
     } catch (error) {
