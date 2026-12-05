@@ -19,11 +19,11 @@ test('preserves the actual account conflict and request ID without request secre
 
 test('explains field-level validation when the server message is generic', () => {
   const result = normalizeApiError(responseError(422, { message: 'An unexpected error occurred', errors: [{ field: 'phoneNumber', message: 'Enter a valid phone number' }] }));
-  assert.equal(result.message, 'phoneNumber: Enter a valid phone number');
+  assert.equal(result.message, 'Phone number: Enter a valid phone number');
 });
 
 test('supports map-shaped validation errors', () => {
-  assert.equal(normalizeApiError(responseError(400, { errors: { email: ['Email is required'] } })).message, 'email: Email is required');
+  assert.equal(normalizeApiError(responseError(400, { errors: { email: ['Email is required'] } })).message, 'Email is required');
 });
 
 test('distinguishes offline, timeouts, and network failures with no response property', () => {
@@ -31,13 +31,13 @@ test('distinguishes offline, timeouts, and network failures with no response pro
   assert.match(normalizeApiError({ code: 'ETIMEDOUT' }).message, /timed out/);
   assert.match(normalizeApiError({ code: 'ECONNABORTED' }).message, /timed out/);
   const network = normalizeApiError({ code: 'ERR_NETWORK', message: 'Network Error' });
-  assert.match(network.message, /No response was received/);
+  assert.match(network.message, /Check your connection/);
   assert.equal(network.statusCode, undefined);
 });
 
 test('does not mislabel client exceptions as HTTP 500', () => {
   const result = normalizeApiError(new Error('Invalid response format'));
-  assert.equal(result.message, 'Invalid response format');
+  assert.equal(result.message, 'Something went wrong. Please try again.');
   assert.equal(result.statusCode, undefined);
   assert.equal(result.code, 'CLIENT_REQUEST_FAILED');
 });
@@ -48,10 +48,15 @@ test('rate limits include a server-provided retry interval', () => {
   assert.match(result.message, /45 seconds/);
 });
 
-test('server failures expose HTTP status and correlation reference, not an invented cause', () => {
-  const result = normalizeApiError(responseError(503, { message: 'Internal server error' }, { 'x-correlation-id': 'trace-7' }));
-  assert.match(result.message, /HTTP 503/);
-  assert.match(result.message, /trace-7/);
+test('server failures keep diagnostics outside the customer message', () => {
+  const result = normalizeApiError(responseError(503, {
+    message: 'relation "referral_tiers" does not exist',
+    errors: [{ field: 'internal', message: 'SQLSTATE 42P01' }],
+  }, { 'x-correlation-id': 'trace-7' }));
+  assert.equal(result.message, 'This service is temporarily unavailable. Please try again later.');
+  assert.equal(result.statusCode, 503);
+  assert.equal(result.requestId, 'trace-7');
+  assert.equal(result.errors, undefined);
 });
 
 test('nested server errors retain their reason and code', () => {
@@ -60,12 +65,32 @@ test('nested server errors retain their reason and code', () => {
   assert.equal(result.code, 'REGISTRATION_PENDING');
 });
 
-test('missing routes identify the endpoint', () => {
-  assert.match(normalizeApiError(responseError(404, {})).message, /\/auth\/register.*HTTP 404/);
+test('missing endpoints show a customer message and retain the path for support', () => {
+  for (const message of [
+    undefined,
+    'Route GET /api/v1/ambassadors/applications/me not found',
+    'Cannot POST /api/v1/auth/register',
+    'Request failed with status code 404',
+  ]) {
+    const result = normalizeApiError(responseError(404, { message }));
+    assert.equal(result.message, 'This service is temporarily unavailable. Please try again later.');
+    assert.equal(result.path, '/auth/register');
+    assert.equal(result.statusCode, 404);
+  }
+  assert.equal(normalizeApiError(responseError(404, { message: 'Order not found' })).message, 'Order not found');
 });
 
-test('unknown failures state exactly which diagnostic information is absent', () => {
-  assert.match(normalizeApiError(null).message, /without an HTTP response or a diagnostic message/);
+test('unknown failures can use the screen’s own fallback', () => {
+  assert.equal(normalizeApiError(null, false, 'Couldn’t create your account.').message, 'Couldn’t create your account.');
+});
+
+test('a missing session asks the user to sign in again', () => {
+  const result = normalizeApiError({
+    response: { status: 401, data: { message: 'No token provided' } },
+    config: { url: '/auth/sessions' },
+  });
+  assert.equal(result.message, 'Your session has expired. Please sign in again.');
+  assert.equal(result.statusCode, 401);
 });
 
 test('keeps reasons and status when an API helper rethrows a normalized failure', () => {
@@ -74,8 +99,20 @@ test('keeps reasons and status when an API helper rethrows a normalized failure'
   assert.equal(second.message, first.message);
   assert.equal(second.statusCode, 409);
   assert.equal(second.code, 'EMAIL_EXISTS');
+  assert.equal(second.path, '/auth/register');
+  assert.equal(second.method, 'POST');
 });
 
 test('field errors take priority over an unhelpful validation summary', () => {
-  assert.equal(normalizeApiError(responseError(422, { message: 'Validation failed', errors: { email: ['Enter a valid email'] } })).message, 'email: Enter a valid email');
+  assert.equal(normalizeApiError(responseError(422, { message: 'Validation failed', errors: { email: ['Enter a valid email'] } })).message, 'Email: Enter a valid email');
+});
+
+test('missing fields keep a useful label without showing the validation library wording', () => {
+  const result = normalizeApiError(responseError(400, {
+    errors: [{
+      field: 'body.shippingAddress.phoneNumber',
+      message: 'Invalid input: expected string, received undefined',
+    }],
+  }));
+  assert.equal(result.message, 'Phone number is required');
 });

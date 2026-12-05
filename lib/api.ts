@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { ReferralLine, ReferralSummary } from './ambassador-types';
-import axiosInstance, { refreshSession } from './axios';
+import axiosInstance, { getRefreshTokenForLogout } from './axios';
 import { getStorefrontJson } from './api-base-url';
 
 import { normalizeApiError } from './api-error';
@@ -296,34 +296,8 @@ export const authApi = {
     }
   },
 
-  async logoutCurrentSession() {
-    try {
-      let sessionId = typeof window === 'undefined' ? null : localStorage.getItem('authSessionId');
-      if (!sessionId) {
-        const currentSessionId = await this.getCurrentSessionId();
-        sessionId = (typeof window === 'undefined' ? null : localStorage.getItem('authSessionId')) ??
-          currentSessionId ?? null;
-        if (!sessionId) {
-          sessionId = (await refreshSession()).sessionId ?? null;
-        }
-      }
-
-      if (!sessionId) {
-        throw {
-          message: 'Could not determine the current session id for logout.',
-          statusCode: 400,
-        } as ApiError;
-      }
-
-      const response = await axiosInstance.post<ApiResponse<any>>(
-        '/auth/logout',
-        { sessionId },
-        { requireAuth: true }
-      );
-      return response.data;
-    } catch (error) {
-      handleApiError(error);
-    }
+  logoutCurrentSession() {
+    return authApi.logout();
   },
 
   async logoutAllSessions() {

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import axios from 'axios';
+import axios, { type AxiosError } from 'axios';
 import { API_BASE_URL } from '@/lib/api-base-url';
+import { normalizeApiError, type ApiError } from '@/lib/api-error';
 import { logout, setTokens } from '@/lib/features/auth/authSlice';
 
 declare module 'axios' {
@@ -39,6 +40,28 @@ interface SessionTokens {
 
 let pendingRefresh: Promise<SessionTokens> | undefined;
 
+const isOffline = () => typeof navigator !== 'undefined' && !navigator.onLine;
+
+function customerErrorBody(data: Record<string, unknown>, detail: ApiError) {
+  const nested = data.error;
+  const error = typeof nested === 'string'
+    ? detail.message
+    : nested && typeof nested === 'object' ? { ...nested, message: detail.message } : nested;
+  return { ...data, error, message: detail.message, errors: detail.errors };
+}
+
+function customerRequestError(error: unknown) {
+  const detail = normalizeApiError(error, isOffline());
+  if (!error || typeof error !== 'object') return detail;
+  const requestError = error as AxiosError<Record<string, unknown>>;
+  const data = requestError.response?.data;
+  if (requestError.response && data && typeof data === 'object' && !Array.isArray(data)) {
+    requestError.response.data = customerErrorBody(data, detail);
+  }
+  requestError.message = detail.message;
+  return requestError;
+}
+
 export async function refreshSession(): Promise<SessionTokens> {
   if (pendingRefresh) return pendingRefresh;
 
@@ -67,13 +90,18 @@ export async function refreshSession(): Promise<SessionTokens> {
       if (getToken('refreshToken') === refreshToken) {
         storeInstance?.dispatch(logout());
       }
-      throw error;
+      throw customerRequestError(error);
     })
     .finally(() => {
       pendingRefresh = undefined;
     });
 
   return pendingRefresh;
+}
+
+export async function getRefreshTokenForLogout(): Promise<string | null> {
+  await pendingRefresh?.catch(() => undefined);
+  return getToken('refreshToken');
 }
 
 axiosInstance.interceptors.request.use(async (config: any) => {
@@ -85,13 +113,8 @@ axiosInstance.interceptors.request.use(async (config: any) => {
 
   let token = getToken('accessToken');
   if (!token && config.requireAuth) {
-    const { accessToken, sessionId } = await refreshSession();
-    token = accessToken;
+    token = (await refreshSession()).accessToken;
     config._retry = true;
-    if (config.url === '/auth/logout') {
-      if (!sessionId) throw new Error('Could not determine the current session ID for logout.');
-      config.data = { sessionId };
-    }
   }
 
   if (token && config.headers) {
@@ -107,31 +130,30 @@ axiosInstance.interceptors.request.use(async (config: any) => {
 });
 
 axiosInstance.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.data?.success !== false) return response;
+    const detail = normalizeApiError({ response, config: response.config }, isOffline());
+    return { ...response, data: customerErrorBody(response.data, detail) };
+  },
   async (error: any) => {
     const request = error.config;
     if (
       error.response?.status !== 401 ||
       !request ||
       request._retry ||
-      ['/auth/login', '/auth/register', '/auth/refresh'].includes(request.url)
+      ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].includes(request.url)
     ) {
-      throw error;
+      throw customerRequestError(error);
     }
 
     request._retry = true;
     if (!getToken('refreshToken')) {
       storeInstance?.dispatch(logout());
-      throw error;
+      throw customerRequestError(error);
     }
 
-    const { accessToken, sessionId } = await refreshSession();
+    const { accessToken } = await refreshSession();
     request.headers.Authorization = `Bearer ${accessToken}`;
-
-    if (request.url === '/auth/logout') {
-      if (!sessionId) throw error;
-      request.data = { sessionId };
-    }
 
     return axiosInstance(request);
   }

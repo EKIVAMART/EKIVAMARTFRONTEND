@@ -1,37 +1,14 @@
 'use client';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { normalizeApiError } from '@/lib/api-error';
 import { label } from '@/lib/referrals';
 import type { AmbassadorPage } from '@/lib/ambassador-types';
 
 export function errorText(
   error: unknown,
-  fallback = 'Please check your connection and try again.'
+  fallback = 'We couldn’t complete this request. Please try again.'
 ) {
-  if (!error || typeof error !== 'object') return fallback;
-  const detail = error as {
-    code?: string;
-    statusCode?: number;
-    message?: string;
-    requestId?: string;
-  };
-  if (
-    detail.code === 'OFFLINE' ||
-    detail.code === 'ERR_NETWORK' ||
-    detail.code === 'NO_RESPONSE'
-  )
-    return 'We couldn’t reach EkivaMart. Check your connection and try again.';
-  if (
-    detail.statusCode === 404 &&
-    (!detail.message ||
-      /cannot (get|post)|route not found|endpoint/i.test(detail.message))
-  )
-    return 'This service is currently unavailable. Please try again later.';
-  if (detail.statusCode && detail.statusCode >= 500)
-    return (
-      'EkivaMart couldn’t complete this request. Please try again.' +
-      (detail.requestId ? ' Support reference ' + detail.requestId + '.' : '')
-    );
-  return detail.message || fallback;
+  return normalizeApiError(error, typeof navigator !== 'undefined' && !navigator.onLine, fallback).message;
 }
 
 export function useResource<T>(load: () => Promise<T>, enabled = true) {

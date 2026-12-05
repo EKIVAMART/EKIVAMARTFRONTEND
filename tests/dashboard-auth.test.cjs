@@ -45,6 +45,7 @@ function setup(initialTokens, respond) {
       process: { env: { NEXT_PUBLIC_API_URL: 'https://api.example.test' } },
       window: {},
       localStorage,
+      URL,
       URLSearchParams,
       require(name) {
         if (name === 'axios') {
@@ -70,7 +71,9 @@ function setup(initialTokens, respond) {
 
   return {
     requests,
+    http: load('lib/axios').default,
     authApi: load('lib/api').authApi,
+    ambassadorApi: load('lib/api-ambassador').ambassadorApi,
     adminVendorApi: load('lib/api-vendor').adminVendorApi,
   };
 }
@@ -106,48 +109,94 @@ test('the vendor list stays local when the session has no tokens', async () => {
   assert.deepEqual(requests, []);
 });
 
-test('logout retries an expired bearer with the rotated session ID', async () => {
+test('logout supplies the caller’s refresh token for an expired bearer', async () => {
   const { authApi, requests } = setup(
     { accessToken: 'expired-access', refreshToken: 'existing-refresh', authSessionId: 'old-session' },
-    ({ url, authorization }) => {
-      if (url.endsWith('/auth/refresh')) return { data: { data: refreshed } };
-      return authorization === 'Bearer expired-access' ? { status: 401 } : {};
-    }
+    () => ({})
   );
   await authApi.logoutCurrentSession();
-  assert.equal(requests.length, 3);
-  assert.deepEqual(requests[2], {
+  assert.deepEqual(requests, [{
+    method: 'post',
+    url: '/auth/logout',
+    authorization: 'Bearer expired-access',
+    body: { refreshToken: 'existing-refresh' },
+  }]);
+});
+
+test('logout with only a bearer lets the server identify the current session', async () => {
+  const { authApi, requests } = setup({ accessToken: 'existing-access' }, () => ({}));
+  await authApi.logoutCurrentSession();
+  assert.deepEqual(requests, [{
+    method: 'post',
+    url: '/auth/logout',
+    authorization: 'Bearer existing-access',
+    body: {},
+  }]);
+});
+
+test('logout with only a refresh token can sign out without rotating it', async () => {
+  const { authApi, requests } = setup({ refreshToken: 'existing-refresh' }, () => ({}));
+  await authApi.logoutCurrentSession();
+  assert.deepEqual(requests, [{
+    method: 'post',
+    url: '/auth/logout',
+    authorization: undefined,
+    body: { refreshToken: 'existing-refresh' },
+  }]);
+});
+
+test('logout uses the new tokens when a refresh is already underway', async () => {
+  let notifyRefresh;
+  let finishRefresh;
+  const started = new Promise((resolve) => { notifyRefresh = resolve; });
+  const finish = new Promise((resolve) => { finishRefresh = resolve; });
+  const { adminVendorApi, authApi, requests } = setup(
+    { refreshToken: 'existing-refresh' },
+    async ({ url }) => {
+      if (!url.endsWith('/auth/refresh')) return {};
+      notifyRefresh();
+      await finish;
+      return { data: { data: refreshed } };
+    }
+  );
+  const vendorRequest = adminVendorApi.listVendors();
+  await started;
+  const logoutRequest = authApi.logoutCurrentSession();
+  finishRefresh();
+  await Promise.all([vendorRequest, logoutRequest]);
+  assert.deepEqual(requests.find(({ url }) => url === '/auth/logout'), {
     method: 'post',
     url: '/auth/logout',
     authorization: 'Bearer new-access',
-    body: { sessionId: 'new-session' },
+    body: { refreshToken: 'new-refresh' },
   });
 });
 
-test('logout resolves a legacy session without selecting another device', async () => {
-  const { authApi, requests } = setup(
-    { accessToken: 'existing-access', refreshToken: 'existing-refresh' },
-    ({ url }) => {
-      if (url.endsWith('/auth/refresh')) return { data: { data: refreshed } };
-      if (url === '/auth/sessions') return { data: { data: [{ id: 'other-device' }] } };
-      return {};
-    }
-  );
-  await authApi.logoutCurrentSession();
-  assert.deepEqual(requests[2].body, { sessionId: 'new-session' });
+test('a missing ambassador endpoint is distinct from an account without an application', async () => {
+  const tokens = { accessToken: 'existing-access', refreshToken: 'existing-refresh' };
+  const missing = setup(tokens, () => ({
+    status: 404,
+    data: { message: 'Route GET /api/v1/ambassadors/applications/me not found' },
+  }));
+  await assert.rejects(missing.ambassadorApi.application(), {
+    statusCode: 404,
+    path: '/ambassadors/applications/me',
+    message: 'Ambassador applications are temporarily unavailable.',
+  });
+
+  const empty = setup(tokens, () => ({ data: { success: true, data: null } }));
+  assert.equal(await empty.ambassadorApi.application(), null);
 });
 
-test('logout can recover a session without first sending a request without a bearer', async () => {
-  const { authApi, requests } = setup({ refreshToken: 'existing-refresh' }, ({ url }) =>
-    url.endsWith('/auth/refresh') ? { data: { data: refreshed } } : {}
-  );
-  await authApi.logoutCurrentSession();
-  assert.equal(requests.length, 3);
-  assert.equal(requests[1].authorization, 'Bearer new-access');
-  assert.deepEqual(requests[2], {
-    method: 'post',
-    url: '/auth/logout',
-    authorization: 'Bearer new-access',
-    body: { sessionId: 'new-session' },
+test('direct API consumers receive a friendly message while retaining the HTTP status', async () => {
+  const { http } = setup({}, () => ({
+    status: 503,
+    data: { message: 'relation "referral_tiers" does not exist' },
+  }));
+  await assert.rejects(http.get('/referrals/program'), (error) => {
+    const message = 'This service is temporarily unavailable. Please try again later.';
+    return error.message === message
+      && error.response.status === 503
+      && error.response.data.message === message;
   });
 });
