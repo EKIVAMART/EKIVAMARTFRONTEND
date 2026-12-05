@@ -1,5 +1,6 @@
 'use client';
 
+import { GreetingStrip } from '@/components/seasonal/SeasonalDetails';
 import { useState, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { authApi } from '@/lib/api';
@@ -99,6 +100,7 @@ export default function Navbar() {
   return (
     <>
       <header className="!sticky top-0 z-50 w-full bg-white shadow-sm">
+        <GreetingStrip />
         <DesktopNavbar
           categories={categories}
           onOpenLogin={() => setIsLoginModalOpen(true)}

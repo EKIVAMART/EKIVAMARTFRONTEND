@@ -1,4 +1,6 @@
 'use client';
+import { festiveSeason } from '@/lib/seasonal-theme';
+import { SeasonCartArt } from '@/components/seasonal/SeasonalDetails';
 import { startCheckoutPayment } from '@/lib/checkout-payment';
 import { paymentStartError, paymentStartMessages, resultPath } from '@/lib/payment-state';
 import { UnitPrice, DiscountRows } from '@/components/ambassador/ReferralPrices';
@@ -296,7 +298,7 @@ export default function CartPage() {
   if (!isAuthenticated) {
     return (
       <section className="mx-auto flex max-w-xl flex-col items-center px-6 py-14 text-center">
-        <ShoppingBag size={30} className="mb-4 text-stone-600" aria-hidden="true" />
+        {festiveSeason ? <SeasonCartArt /> : <ShoppingBag size={30} className="mb-4 text-stone-600" aria-hidden="true" />}
         <h1 className="mb-2 text-3xl font-semibold">Your cart</h1>
         <p className="mb-6 text-stone-600">Sign in to see your items and continue to checkout.</p>
         <button type="button" className="ek-action" onClick={() => window.dispatchEvent(new Event('ekivamart:sign-in'))}>Sign in</button>
@@ -1023,6 +1025,7 @@ export default function CartPage() {
         <section className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight">Your Shopping Cart</h1>
+            {festiveSeason && <p className="season-cart-note">Warm wishes as you shop this season.</p>}
             <p className="text-gray-500 font-medium mt-1">
               Manage your selected items, save for later, and checkout securely.
             </p>
@@ -1107,9 +1110,9 @@ export default function CartPage() {
             <div className="flex-[2] w-full">
               {activeItemsIsEmpty ? (
                 <div className="bg-white rounded-3xl p-12 text-center shadow-xs border border-gray-100">
-                  <ShoppingBag size={48} className="mx-auto text-gray-300 mb-4" />
+                  {festiveSeason ? <SeasonCartArt /> : <ShoppingBag size={48} className="mx-auto text-gray-300 mb-4" />}
                   <h3 className="text-xl font-bold text-slate-800">Your active cart is empty</h3>
-                  <p className="text-gray-400 text-sm mt-1 mb-6">Explore our special catalog and add products.</p>
+                  <p className="text-gray-400 text-sm mt-1 mb-6">{festiveSeason ? 'Find a little something for someone you love.' : 'Explore our special catalog and add products.'}</p>
                   <Link
                     href="/"
                     className="inline-flex bg-gradient-to-r from-[#228b22] to-[#1c711c] text-white px-6 py-2.5 rounded-xl font-bold shadow-md hover:opacity-90 transition"

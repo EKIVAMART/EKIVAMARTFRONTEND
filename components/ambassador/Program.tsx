@@ -5,8 +5,6 @@ import { money } from '@/lib/referrals';
 import { useResource } from './shared';
 
 export function Program() {
-  const [open, setOpen] = useState(false);
-  const program = useResource(ambassadorApi.program, open);
   return (
     <div className="am-stack">
       <p>
@@ -14,20 +12,41 @@ export function Program() {
         with your code, eligible items receive a discount at checkout. Your
         reward becomes payable after delivery and the return window.
       </p>
-      <details onToggle={event => setOpen(event.currentTarget.open)}>
-        <summary>Current discount rates</summary>
-        {program.loading && <p className="am-muted" role="status">Loading rates…</p>}
-        {program.error && <div className="am-rate-feedback">
-          <span role="status">Live discount rates are currently unavailable.</span>
-          <button type="button" className="am-link" onClick={program.reload}>Try again</button>
-        </div>}
-        {program.value && <>
+      <DiscountRates />
+    </div>
+  );
+}
+
+export function DiscountRates() {
+  const [open, setOpen] = useState(false);
+  const program = useResource(ambassadorApi.program, open);
+  return (
+    <details onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Current discount rates</summary>
+      {program.loading && (
+        <p className="am-muted" role="status">
+          Loading rates…
+        </p>
+      )}
+      {program.error && (
+        <div className="am-rate-feedback">
+          <span role="status">
+            Live discount rates are currently unavailable.
+          </span>
+          <button type="button" className="am-link" onClick={program.reload}>
+            Try again
+          </button>
+        </div>
+      )}
+      {program.value && (
+        <>
           <p>
             {program.value.oneTimePerCustomer
               ? 'The discount applies to each eligible unit on the shopper’s first qualifying order.'
               : 'The discount follows the current programme terms.'}
           </p>
-          {program.value.tiers.length ? <dl>
+          {program.value.tiers.length ? (
+            <dl>
               {program.value.tiers.map((tier, i, tiers) => (
                 <div className="am-row" key={tier.upToPrice ?? 'last'}>
                   <dt>
@@ -44,9 +63,12 @@ export function Program() {
                   <dd>{money(tier.customerDiscount)} off per unit</dd>
                 </div>
               ))}
-          </dl> : <p className="am-muted">There are no current discount rates.</p>}
-        </>}
-      </details>
-    </div>
+            </dl>
+          ) : (
+            <p className="am-muted">There are no current discount rates.</p>
+          )}
+        </>
+      )}
+    </details>
   );
 }

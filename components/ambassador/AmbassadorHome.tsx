@@ -6,6 +6,7 @@ import { useHydrated } from '@/lib/hooks/use-hydrated';
 import { useAppSelector } from '@/lib/hooks';
 import { ambassadorApi } from '@/lib/api-ambassador';
 import { Program } from './Program';
+import { ProgramGuide } from './ProgramGuide';
 import { Application } from './Application';
 import { Dashboard } from './Dashboard';
 import { Feedback, Panel, Status, useResource } from './shared';
@@ -107,21 +108,8 @@ export default function AmbassadorHome() {
                 Introduce your campus and community to EkivaMart. Earn rewards
                 when the shoppers you refer make their first eligible purchase.
               </p>
-              <div className="am-stack">
-                <div className="am-actions">
-                  <button
-                    className="am-primary"
-                    onClick={() =>
-                      window.dispatchEvent(new Event('ekivamart:sign-in'))
-                    }
-                  >
-                    Sign in to apply
-                  </button>
-                  <Link className="am-secondary" href="/signup">
-                    Create an account
-                  </Link>
-                </div>
-              </div>
+              <ApplicationActions />
+              <a className="am-join-guide-link" href="#how-it-works">See how referrals work</a>
             </div>
             <div className="am-join-image">
               <Image src="/images/collections/campus-ambassadors.webp" fill priority
@@ -130,23 +118,37 @@ export default function AmbassadorHome() {
             </div>
           </header>
         )}
-        <div id="how-it-works">
-          {signedIn ? (
-            <details
-              className="am-guide"
-              open={guideOpen}
-              onToggle={(e) => setGuideOpen(e.currentTarget.open)}
-            >
-              <summary>How referrals work</summary>
-              <Program />
-            </details>
-          ) : (
-            <Panel title="How referrals work">
-              <Program />
-            </Panel>
-          )}
-        </div>
+        {signedIn ? (
+          <details
+            id="how-it-works"
+            className="am-guide"
+            open={guideOpen}
+            onToggle={(event) => setGuideOpen(event.currentTarget.open)}
+          >
+            <summary>How referrals work</summary>
+            <Program />
+          </details>
+        ) : (
+          <>
+            <ProgramGuide />
+            <section className="am-join-next" aria-labelledby="am-apply-title">
+              <h2 id="am-apply-title">Ready to apply?</h2>
+              <ApplicationActions />
+            </section>
+          </>
+        )}
       </div>
+    </div>
+  );
+}
+
+function ApplicationActions() {
+  return (
+    <div className="am-actions">
+      <button type="button" className="am-primary" onClick={() => window.dispatchEvent(new Event('ekivamart:sign-in'))}>
+        Sign in to apply
+      </button>
+      <Link className="am-secondary" href="/signup">Create an account</Link>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Zap } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { activeOffers, fetchHomePage } from '@/lib/home-catalog';
 import type { CatalogItem } from '@/lib/catalog-product';
 import { useHomeCampaign, useOfferClock } from '@/lib/use-home-campaign';
@@ -69,11 +69,8 @@ export default function FlashSaleSection() {
     <section className={'storefront-sale' + (count ? ' has-offers' : '')} id="special-offers" aria-labelledby="sale-heading">
       <div className="sale-heading">
         <div className="sale-identity">
-          <Zap aria-hidden="true" size={30} strokeWidth={1.8} />
-          <div>
-            <h2 id="sale-heading">{title}</h2>
-            {!count && <p role="status">{loading ? 'Checking offers…' : state === 'error' ? 'Offers couldn’t be loaded.' : 'There are no live offers right now.'}</p>}
-          </div>
+          <h2 id="sale-heading">{title}</h2>
+          {!count && <p role="status">{loading ? 'Checking offers…' : state === 'error' ? 'Offers couldn’t be loaded.' : 'There are no live offers right now.'}</p>}
         </div>
         <div className="sale-controls">
           {seconds > 0 && <Countdown seconds={seconds} campaign={hasCampaign} />}

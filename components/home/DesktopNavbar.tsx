@@ -3,6 +3,7 @@
 import ShoppingNavLink from './ShoppingNavLink';
 import { UserRound, Menu, Search } from '@/components/ui/platform-icons';
 import Image from 'next/image';
+import { festiveSeason } from '@/lib/seasonal-theme';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
@@ -51,9 +52,9 @@ export default function DesktopNavbar({ categories, onOpenLogin, onOpenProfile }
       <div className="border-b border-neutral-100 w-full bg-white">
         <div className="w-full px-4 md:px-12 flex justify-between items-center gap-6 py-3.5 mx-auto">
           {/* Logo */}
-          <Link href="/" className="flex shrink-0 items-center">
+          <Link href="/" className="season-logo flex shrink-0 items-center">
             <Image
-              src="/brand/ekivamart-logo.svg"
+              src={festiveSeason ? "/seasonal/storefront-logo.svg" : "/brand/ekivamart-logo.svg"}
               alt="EkivaMart"
               width={120}
               height={40}

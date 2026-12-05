@@ -50,11 +50,12 @@ const banners = [
   },
 ];
 
-export default function HeroRotation({ children }: { children: ReactNode }) {
+export default function HeroRotation({ children, seasonalSlide }: { children: ReactNode; seasonalSlide?: ReactNode }) {
   const [index, setIndex] = useState(0);
   const [interacting, setInteracting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
-  const count = banners.length + 1;
+  const introIndex = seasonalSlide ? 1 : 0;
+  const count = banners.length + introIndex + 1;
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () => setReducedMotion(preference.matches);
@@ -72,9 +73,9 @@ export default function HeroRotation({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Warm only the next slide, using the same responsive optimized URL as Image.
     const nextIndex = (index + 1) % count;
-    if (nextIndex === 0) return;
+    if (nextIndex <= introIndex) return;
     const { props } = getImageProps({
-      src: `/images/banners/${banners[nextIndex - 1].image}-wide.png`,
+      src: `/images/banners/${banners[nextIndex - introIndex - 1].image}-wide.png`,
       alt: '',
       fill: true,
       sizes: '(max-width:767px) 100vw, (max-width:1360px) 95vw, 1296px',
@@ -83,8 +84,8 @@ export default function HeroRotation({ children }: { children: ReactNode }) {
     next.sizes = props.sizes ?? '';
     next.srcset = props.srcSet ?? '';
     next.src = props.src;
-  }, [index, count]);
-  const banner = banners[index - 1];
+  }, [index, count, introIndex]);
+  const banner = banners[index - introIndex - 1];
   return (
     <section
       className="ek-hero-rotation"
@@ -115,7 +116,7 @@ export default function HeroRotation({ children }: { children: ReactNode }) {
               ease: [0.22, 1, 0.36, 1],
             }}
           >
-            {index === 0 ? (
+            {seasonalSlide && index === 0 ? seasonalSlide : index === introIndex ? (
               children
             ) : (
               <Link
@@ -141,7 +142,7 @@ export default function HeroRotation({ children }: { children: ReactNode }) {
             <button
               key={i}
               type="button"
-              aria-label={`Show banner ${i + 1}: ${i === 0 ? 'Everyday icons' : banners[i - 1].label}`}
+              aria-label={`Show banner ${i + 1}: ${i < introIndex ? 'Compliments of the Season' : i === introIndex ? 'Everyday products' : banners[i - introIndex - 1].label}`}
               aria-pressed={index === i}
               onClick={() => setIndex(i)}
             >

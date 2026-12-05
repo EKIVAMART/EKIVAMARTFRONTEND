@@ -22,7 +22,7 @@ import {
   fetchCartSummary,
 } from '@/lib/features/cart/cartSlice';
 import { startCheckoutPayment } from '@/lib/checkout-payment';
-import { canPayOrder, lookupAttempt, paymentStartError, paymentStartMessages, settledPayment } from '@/lib/payment-state';
+import { canPayOrder, hostedUrl, lookupAttempt, paymentStartError, paymentStartMessages, settledPayment } from '@/lib/payment-state';
 import { deliveryCopy } from '@/lib/utils/delivery';
 import { amountValue, money } from '@/lib/referrals';
 import {
@@ -72,11 +72,13 @@ function PaymentResult({
   id,
   reference,
   owner,
+  resumeUrl,
   startMessage,
 }: {
   id: string;
   reference: string;
   owner: string;
+  resumeUrl?: string;
   startMessage: string;
 }) {
   const dispatch = useAppDispatch();
@@ -87,79 +89,113 @@ function PaymentResult({
   const [busy, setBusy] = useState(false);
   const [starting, setStarting] = useState(false);
   const lock = useRef(false);
+  const checkNow = useRef<() => void>(() => {});
 
   useEffect(() => {
     let active = true;
-    const delays = [0, 10000, 30000, 60000];
+    let inFlight = false;
+    let settled = false;
+    let lastVerification = -Infinity;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const started = Date.now();
-    let timer: ReturnType<typeof setTimeout>;
-    async function verify(index: number) {
+
+    function orderMatches(order?: OrderData): order is OrderData {
+      return order?.id === id && (!order.customerId || order.customerId === owner);
+    }
+
+    async function check(manual = false) {
+      if (!active || inFlight || settled || lock.current) return;
+      inFlight = true;
+      clearTimeout(timer);
       setBusy(true);
+
+      let fresh: OrderData | undefined;
+      let verified = false;
+      let unstarted = false;
+      let feedback = '';
+      const verify = Date.now() - lastVerification >= (manual ? 10000 : 30000);
       try {
-        const response = await ordersApi.verifyPayment(id);
-        if (!active) return;
-        const fresh = response?.data;
-        if (
-          !response?.success ||
-          fresh?.id !== id ||
-          (fresh.customerId && fresh.customerId !== owner)
-        ) {
-          throw new Error(
-            'Could not confirm this order. Open My Orders to check its status.'
-          );
+        if (verify) {
+          lastVerification = Date.now();
+          try {
+            const response = await ordersApi.verifyPayment(id);
+            if (response?.success && orderMatches(response.data)) {
+              fresh = response.data;
+              verified = true;
+            }
+          } catch (error) {
+            if (!active) return;
+            const status = (error as { statusCode?: number } | null)?.statusCode;
+            const message = errorText(error);
+            if (status === 409) {
+              window.location.replace('/orders/' + encodeURIComponent(id));
+              return;
+            }
+            unstarted = status === 400 && /no payment has been started/i.test(message);
+            if (status === 403 || (status === 400 && !unstarted)) {
+              setOutcome('unavailable');
+              setFeedback(status === 403
+                ? 'Unable to verify this order.'
+                : 'Payment details could not be verified. Contact support before trying again.');
+              return;
+            }
+            feedback = status === 429 ? 'Too many attempts. Wait a few minutes.' : message;
+          }
         }
-        setOrder(fresh);
-        const result = settledPayment(fresh);
-        setOutcome(result ?? 'pending');
-        if (result === 'success') {
+
+        if (!fresh && active) {
+          try {
+            const response = await ordersApi.getById(id);
+            if (response?.success && orderMatches(response.data)) fresh = response.data;
+          } catch (error) {
+            feedback ||= errorText(error);
+          }
+        }
+        if (!active) return;
+
+        if (fresh) setOrder(fresh);
+        const result = fresh && settledPayment(fresh);
+        const confirmed = result && (result !== 'failed' || verified);
+        const next: Outcome = confirmed
+          ? result
+          : fresh && unstarted && canPayOrder(fresh)
+            ? 'unstarted'
+            : fresh && (!verify || verified)
+              ? 'pending'
+              : 'unavailable';
+        settled = Boolean(confirmed);
+        setOutcome(next);
+        setFeedback(next === 'unavailable' ? feedback : '');
+        if (next === 'success') {
           dispatch(fetchCart());
           dispatch(fetchCartCount());
           dispatch(fetchCartSummary());
         }
-        if (
-          !result &&
-          ['pending', 'processing'].includes(fresh.paymentStatus) &&
-          index + 1 < delays.length
-        ) {
-          timer = setTimeout(
-            () => void verify(index + 1),
-            Math.max(0, started + delays[index + 1] - Date.now())
-          );
-        }
-      } catch (error) {
-        if (!active) return;
-        const status = (error as { statusCode?: number }).statusCode;
-        const message = errorText(error);
-        if (status === 409) {
-          window.location.replace('/orders/' + encodeURIComponent(id));
-          return;
-        }
-        if (status === 400 && /no payment has been started/i.test(message)) {
-          setOutcome('unstarted');
-        } else {
-          setOutcome('unavailable');
-          setFeedback(
-            status === 429
-              ? 'Too many attempts. Wait a few minutes.'
-              : status === 400
-                ? 'Payment details could not be verified. Contact support before trying again.'
-                : status === 403
-                  ? 'Unable to verify this order.'
-                  : message
-          );
+        if (!settled && next !== 'unstarted' && Date.now() - started < 90000) {
+          timer = setTimeout(() => void check(), 5000);
         }
       } finally {
+        inFlight = false;
         if (active) setBusy(false);
       }
     }
+
+    checkNow.current = () => void check(true);
+    const resume = () => {
+      if (document.visibilityState === 'visible') void check();
+    };
     if (startMessage) {
       setOutcome('unavailable');
     } else {
-      timer = setTimeout(() => void verify(0), 0);
+      timer = setTimeout(() => void check(), 0);
     }
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('online', resume);
     return () => {
       active = false;
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('online', resume);
     };
   }, [id, owner, dispatch, startMessage]);
   async function retry() {
@@ -295,6 +331,14 @@ function PaymentResult({
               {outcome === 'failed' ? 'Retry payment' : 'Pay with KoraPay'}
             </button>
           )}
+          {outcome === 'pending' && resumeUrl && (
+            <a className="am-secondary" href={resumeUrl}>Return to KoraPay</a>
+          )}
+          {(outcome === 'pending' || outcome === 'unavailable') && (
+            <button className="am-primary" disabled={busy || starting} onClick={() => checkNow.current()}>
+              Check payment status
+            </button>
+          )}
           <Link
             className="am-secondary"
             href={'/orders/' + encodeURIComponent(id)}
@@ -365,6 +409,7 @@ export function PaymentCallbackClient() {
             id={id}
             owner={owner}
             reference={attempt?.reference ?? ''}
+            resumeUrl={attempt?.customerId === owner ? hostedUrl(attempt?.checkoutUrl) ?? undefined : undefined}
             startMessage={startMessage}
           />
         ) : (

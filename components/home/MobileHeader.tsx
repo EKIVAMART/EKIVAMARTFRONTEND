@@ -1,10 +1,12 @@
 'use client';
 
+import { ExploreLinks } from './ExploreMenu';
 import ShoppingNavLink from './ShoppingNavLink';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useAppSelector, useCartCount } from '@/lib/hooks';
 import { Menu, Search, UserRound, X } from '@/components/ui/platform-icons';
 import Image from 'next/image';
+import { festiveSeason } from '@/lib/seasonal-theme';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useRef, useState } from 'react';
@@ -58,8 +60,8 @@ export default function MobileHeader({ onOpenLogin, onOpenProfile }: MobileHeade
   return (
     <div className="ek-mobile-header relative w-full bg-white md:hidden">
       <div className="ek-mobile-header-row relative flex min-h-14 items-center justify-between gap-1 border-b border-neutral-100 px-2.5">
-        <Link href="/" onClick={() => { setMenuOpen(false); setSearchOpen(false); }} aria-label="EkivaMart home" className="flex min-h-11 min-w-0 shrink items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
-          <Image src="/brand/ekivamart-logo.svg" alt="EkivaMart" width={122} height={39} priority className="ek-mobile-logo h-auto w-full max-w-[122px] object-contain" />
+        <Link href="/" onClick={() => { setMenuOpen(false); setSearchOpen(false); }} aria-label="EkivaMart home" className="season-logo flex min-h-11 min-w-0 shrink items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700">
+          <Image src={festiveSeason ? "/seasonal/storefront-logo.svg" : "/brand/ekivamart-logo.svg"} alt="EkivaMart" width={122} height={39} priority className="ek-mobile-logo h-auto w-full max-w-[122px] object-contain" />
         </Link>
         <div className="ek-mobile-actions flex shrink-0 items-center">
           <button type="button" aria-label={searchOpen ? 'Close search' : 'Search products'} aria-expanded={searchOpen} aria-controls="mobile-product-search" onClick={() => { setSearchOpen((open) => !open); setMenuOpen(false); }} className="ek-mobile-icon-button flex h-11 w-11 items-center justify-center rounded-md text-stone-700 hover:text-green-800 focus-visible:outline-2 focus-visible:outline-green-700">
@@ -77,10 +79,7 @@ export default function MobileHeader({ onOpenLogin, onOpenProfile }: MobileHeade
                   <UserRound size={20} strokeWidth={1.8} aria-hidden="true" /> {isAuthenticated ? 'My account' : 'Sign in / Account'}
                 </button>
                 <Link href="/categories/shop" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm text-stone-800 hover:bg-green-50">Shop all products</Link>
-                <Link href="/ambassador" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm text-stone-800 hover:bg-green-50">Student Ambassador programme</Link>
-                <Link href="/blog" onClick={() => setMenuOpen(false)} aria-current={pathname === '/blog' || pathname.startsWith('/blog/') ? 'page' : undefined} className="flex min-h-11 items-center rounded-lg px-3 text-sm text-stone-800 hover:bg-green-50">Our journal</Link>
-                <Link href="/stores" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm text-stone-800 hover:bg-green-50">Featured stores</Link>
-                <Link href="/why-ekivamart" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm text-stone-800 hover:bg-green-50">Why shop with EkivaMart?</Link>
+                <ExploreLinks onSelect={() => setMenuOpen(false)} />
                 {isAuthenticated && <div className="flex min-h-11 items-center gap-3 border-t border-neutral-100 px-3 text-sm text-stone-800"><span>Notifications</span><NotificationBell /></div>}
               </nav>
             )}
