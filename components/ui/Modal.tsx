@@ -14,6 +14,7 @@ interface ModalProps {
   size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   footer?: React.ReactNode;
   showCloseButton?: boolean;
+  className?: string;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -25,6 +26,7 @@ export const Modal: React.FC<ModalProps> = ({
   size = 'md',
   footer,
   showCloseButton = true,
+  className = '',
 }) => {
   // Handle hydration - only render on client-side
   const isMounted = useState(() => {
@@ -53,7 +55,7 @@ export const Modal: React.FC<ModalProps> = ({
       if (event.key !== 'Tab' || !dialog.current) return;
       const controls = Array.from(dialog.current.querySelectorAll<HTMLElement>(
         'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'
-      )).filter(element => element.getClientRects().length);
+      )).filter(element => element.tabIndex >= 0 && element.getClientRects().length);
       const first = controls[0];
       const last = controls[controls.length - 1];
       if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) {
@@ -138,7 +140,7 @@ export const Modal: React.FC<ModalProps> = ({
                 duration: 0.3,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className={`relative bg-white shadow-2xl flex flex-col ${sizes[size]} max-h-[85vh] sm:max-h-[88vh] md:max-h-[92vh] rounded-lg sm:rounded-xl md:rounded-2xl`}
+              className={`relative bg-white shadow-2xl flex flex-col ${sizes[size]} max-h-[85vh] sm:max-h-[88vh] md:max-h-[92vh] rounded-lg sm:rounded-xl md:rounded-2xl ${className}`}
               style={{
                 zIndex: 50000,
                 pointerEvents: 'auto',
@@ -148,7 +150,7 @@ export const Modal: React.FC<ModalProps> = ({
             >
               {/* Header */}
               {(title || showCloseButton) && (
-                <div className="flex items-start justify-between gap-2 px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-5 border-b border-gray-100 shrink-0">
+                <div data-modal-header className="flex items-start justify-between gap-2 px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-5 border-b border-gray-100 shrink-0">
                   <div className="flex-1 min-w-0 pr-2">
                     {title && (
                       <h2 id={titleId} className="text-base sm:text-lg md:text-xl font-bold text-gray-900 break-all">
@@ -175,7 +177,7 @@ export const Modal: React.FC<ModalProps> = ({
               )}
 
               {/* Scrollable Content Area */}
-              <div className="flex-1 overflow-y-auto px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-5 min-w-0">
+              <div data-modal-body className="flex-1 overflow-y-auto px-3 sm:px-4 md:px-6 py-3 sm:py-4 md:py-5 min-w-0">
                 {children}
               </div>
 

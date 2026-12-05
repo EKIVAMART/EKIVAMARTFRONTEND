@@ -197,7 +197,7 @@ export default function AdminInvitationPage() {
           <Link href="/" className="inline-flex mb-6">
             <div className="flex items-center gap-1.5">
               <Image src="/brand/ekivamart-logo.svg" alt="EkivaMart" width={120} height={32} className="object-contain h-8 w-auto" />
-              <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded">Admin</span>
+              <span className="ek-plain-label text-[10px] text-gray-500 font-bold uppercase tracking-wider">Admin</span>
             </div>
           </Link>
           <h1 className="text-3xl font-black text-slate-800 tracking-tighter mb-2">

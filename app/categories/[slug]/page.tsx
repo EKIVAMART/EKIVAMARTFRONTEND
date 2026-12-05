@@ -134,7 +134,7 @@ export default function CategoryPage() {
     let isMounted = true;
     const loadCategories = async () => {
       try {
-        const res = await categoryApi.getCategories({ limit: 100 });
+        const res = await categoryApi.getCategories({ limit: 100 }, true);
         let data: any[] = [];
         if (res?.data && Array.isArray(res.data)) {
           data = res.data;
@@ -194,7 +194,7 @@ export default function CategoryPage() {
     const loadSubcategories = async () => {
       try {
         const activeId = activeCategory.id || activeCategory._id;
-        const res = await categoryApi.getSubcategories(activeId);
+        const res = await categoryApi.getSubcategories(activeId, true);
         let subCats: any[] = [];
         if (res?.data && Array.isArray(res.data)) {
           subCats = res.data;
@@ -294,7 +294,8 @@ export default function CategoryPage() {
 
         let res: any;
         if (qParam) {
-          res = await productApi.search({
+          res = await productApi.getAllProducts({
+            skipAuth: true,
             searchQuery: qParam,
             categoryId: activeSubcategoryId !== 'ALL_PRODUCTS' ? activeSubcategoryId : undefined,
             minPrice: minPrice > 0 ? minPrice : undefined,
@@ -308,6 +309,7 @@ export default function CategoryPage() {
         } else {
           const fetchParams: any = {
             status: 'active',
+            skipAuth: true,
             page: currentPage,
             limit: 20,
           };

@@ -334,7 +334,7 @@ const Subnavbar = (): JSX.Element => {
               ) : (
                 <button
                   onClick={() => setIsProfileModalOpen(true)}
-                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full bg-gradient-to-r from-[#9d4ae3] to-[#8236be] text-white flex items-center justify-center text-xs font-semibold"
+                  className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-md bg-gradient-to-r from-[#9d4ae3] to-[#8236be] text-white flex items-center justify-center text-xs font-semibold"
                 >
                   {user?.firstName?.[0]}
                   {user?.lastName?.[0]}
@@ -343,14 +343,14 @@ const Subnavbar = (): JSX.Element => {
 
               <Link href="/wishlist" className="p-1.5 hover:bg-gray-100 rounded-lg transition relative group">
                 <FiHeart size={20} className="text-gray-700 group-hover:text-[#9d4ae3]" />
-                <span className="absolute -top-1 -right-1 bg-gradient-to-r from-[#9d4ae3] to-[#8236be] text-white text-xs w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center rounded-full font-bold">
+                <span className="absolute -top-1 -right-1 text-brand-800 text-xs w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center ek-plain-label font-bold">
                   {wishlistCount}
                 </span>
               </Link>
 
               <Link href="/cart" className="p-1.5 hover:bg-gray-100 rounded-lg transition relative group">
                 <FiShoppingCart size={20} className="text-gray-700 group-hover:text-[#9d4ae3]" />
-                <span className="absolute -top-1 -right-1 bg-gradient-to-r from-[#9d4ae3] to-[#8236be] text-white text-xs w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center rounded-full font-bold">
+                <span className="absolute -top-1 -right-1 text-brand-800 text-xs w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center ek-plain-label font-bold">
                   {cartCount}
                 </span>
               </Link>
@@ -446,7 +446,7 @@ const Subnavbar = (): JSX.Element => {
                   className="w-7 h-7 text-slate-700 group-hover:text-[#9d4ae3] transition-colors"
                   strokeWidth={1.5}
                 />
-                <span className="absolute -top-2 -right-2 bg-gradient-to-r from-[#9d4ae3] to-[#8236be] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 text-brand-800 text-[11px] font-bold w-5 h-5 ek-plain-label flex items-center justify-center">
                   {wishlistCount}
                 </span>
               </div>
@@ -465,7 +465,7 @@ const Subnavbar = (): JSX.Element => {
                   className="w-7 h-7 text-slate-700 group-hover:text-[#9d4ae3] transition-colors"
                   strokeWidth={1.5}
                 />
-                <span className="absolute -top-2 -right-2 bg-gradient-to-r from-[#9d4ae3] to-[#8236be] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 text-brand-800 text-[11px] font-bold w-5 h-5 ek-plain-label flex items-center justify-center">
                   {cartCount}
                 </span>
               </div>

@@ -211,7 +211,7 @@ export default function PopularCarousel() {
               key={i}
               onClick={() => goTo(i)}
               aria-label={`Go to article ${i + 1}`}
-              className={`rounded-full transition-all duration-300 ${
+              className={`rounded-none transition-all duration-300 ${
                 i === current
                   ? 'w-6 h-2.5 bg-gradient-to-r from-[#228b22] to-[#1c711c]'
                   : 'w-2.5 h-2.5 bg-[#e8b8e4] hover:bg-[#1c711c]/50'

@@ -141,7 +141,7 @@ export default function BlogPostDetailPage({ params }: BlogPostPageProps) {
           </p>
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-[var(--ek-green)] to-[var(--ek-dark)] hover:from-[var(--ek-dark)] hover:to-[var(--ek-dark)] text-white font-bold text-sm px-6 py-3.5 rounded-full transition-all shadow-md"
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-[var(--ek-green)] to-[var(--ek-dark)] hover:from-[var(--ek-dark)] hover:to-[var(--ek-dark)] text-white font-bold text-sm px-6 py-3.5 rounded-md transition-all shadow-md"
           >
             <ArrowLeft size={16} /> Back to Blog
           </Link>
@@ -187,11 +187,6 @@ export default function BlogPostDetailPage({ params }: BlogPostPageProps) {
           </>
         )}
 
-        {/* Ambient glow orbs */}
-        <div className="absolute top-[-10%] left-[-8%] w-[45vw] h-[45vw] rounded-full bg-[var(--ek-green)] opacity-[0.20] blur-[120px] pointer-events-none" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[40vw] h-[40vw] rounded-full bg-[var(--ek-dark)] opacity-[0.25] blur-[100px] pointer-events-none" />
-        <div className="absolute top-[10%] right-[10%] w-[25vw] h-[25vw] rounded-full bg-[var(--ek-green)] opacity-[0.10] blur-[80px] pointer-events-none" />
-
         {/* Grid pattern */}
         <div
           className="absolute inset-0 opacity-[0.02] pointer-events-none"
@@ -206,11 +201,11 @@ export default function BlogPostDetailPage({ params }: BlogPostPageProps) {
           <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-white/75 hover:text-white text-xs font-bold transition-colors bg-white/10 hover:bg-white/20 border border-white/15 px-4 py-2 rounded-full backdrop-blur-md"
+              className="inline-flex items-center gap-2 text-white/75 hover:text-white text-xs font-bold transition-colors bg-white/10 hover:bg-white/20 border border-white/15 px-4 py-2 rounded-md backdrop-blur-md"
             >
               <ArrowLeft size={14} /> Back to Journal
             </Link>
-            <div className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-[10px] font-black uppercase tracking-[3px] px-3.5 py-1.5 rounded-full">
+            <div className="inline-flex items-center gap-1.5 text-white/90 text-[10px] font-black uppercase tracking-[3px] ek-plain-label">
               <Tag size={10} className="text-[var(--ek-soft)]" />
               {post.category}
             </div>
@@ -247,7 +242,7 @@ export default function BlogPostDetailPage({ params }: BlogPostPageProps) {
                   <Calendar size={13} />
                   {post.date}
                 </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
+
                 <span className="flex items-center gap-1.5">
                   <Clock size={13} />
                   {post.readTime}
@@ -309,10 +304,10 @@ export default function BlogPostDetailPage({ params }: BlogPostPageProps) {
                             className="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-105 transition-transform duration-500"
                           />
                         )}
-                        <span className="relative z-10 bg-black/40 backdrop-blur-md text-white text-[9px] font-black uppercase tracking-[2px] px-2.5 py-1 rounded-full border border-white/20">
+                        <span className="relative z-10 text-white text-[9px] font-black uppercase tracking-[2px] ek-plain-label">
                           {relPost.tag}
                         </span>
-                        <span className="relative z-10 text-white/90 text-[10px] font-semibold bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded-full">
+                        <span className="relative z-10 text-white/90 text-[10px] font-semibold ek-plain-label">
                           {relPost.readTime}
                         </span>
                       </div>
@@ -342,8 +337,8 @@ export default function BlogPostDetailPage({ params }: BlogPostPageProps) {
                 background: 'linear-gradient(135deg, var(--ek-deep), var(--ek-dark))',
               }}
             />
-            <div className="absolute -top-20 -right-12 w-72 h-72 rounded-full bg-[var(--ek-lime)] opacity-[0.12] blur-[80px] pointer-events-none" />
-            <div className="absolute -bottom-12 -left-12 w-56 h-56 rounded-full bg-[var(--ek-dark)] opacity-[0.06] blur-[60px] pointer-events-none" />
+
+
 
             <div className="relative flex flex-col sm:flex-row items-center gap-6 px-8 py-8">
               <div className="flex-1 text-center sm:text-left">
@@ -354,7 +349,7 @@ export default function BlogPostDetailPage({ params }: BlogPostPageProps) {
               </div>
               <Link
                 href="/support"
-                className="flex-shrink-0 inline-flex items-center gap-2 bg-white text-[var(--ek-dark)] font-extrabold text-xs px-5 py-3 rounded-full hover:bg-[var(--ek-soft)] hover:scale-105 transition-all shadow-md"
+                className="flex-shrink-0 inline-flex items-center gap-2 bg-white text-[var(--ek-dark)] font-extrabold text-xs px-5 py-3 rounded-md hover:bg-[var(--ek-soft)] hover:scale-105 transition-all shadow-md"
               >
                 Support Center <ArrowRight size={13} />
               </Link>

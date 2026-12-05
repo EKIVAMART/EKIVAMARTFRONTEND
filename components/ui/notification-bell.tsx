@@ -23,19 +23,15 @@ const SURFACE = "bg-transparent";
 const GLYPH = "text-stone-700 hover:text-brand-600";
 
 const COLORS = {
-  red: "bg-[#FF3B30] dark:bg-[#FF453A]",
-  orange: "bg-[#FF9500] dark:bg-[#FF9F0A]",
-  green: "bg-[#22643e]",
-  blue: "bg-[#007AFF] dark:bg-[#0A84FF]",
-  violet: "bg-[#AF52DE] dark:bg-[#BF5AF2]",
+  red: "text-red-700 dark:text-red-300",
+  orange: "text-amber-800 dark:text-amber-300",
+  green: "text-[#22643e] dark:text-green-300",
+  blue: "text-blue-700 dark:text-blue-300",
+  violet: "text-violet-700 dark:text-violet-300",
 } as const;
 
 const ICON = 0.56;
-const BADGE = 0.38;
-const DOT = 0.22;
 const FONT = 0.21;
-const PAD = 0.09;
-const ORBIT = 0.9;
 
 const SWING_SPRING = {
   type: "spring",
@@ -62,14 +58,6 @@ const clamp = (value: number, limit: number) =>
   Math.max(-limit, Math.min(limit, value));
 
 const digitOf = (value: number) => ((value % 10) + 10) % 10;
-
-function badgeMetrics(size: number, dot: boolean) {
-  const side = size * (dot ? DOT : BADGE);
-  return {
-    side,
-    inset: size / 2 - (ORBIT * size * Math.SQRT1_2) / 2 - side / 2,
-  };
-}
 
 function useBellRing(total: number, reduced: boolean) {
   const swing = useMotionValue(0);
@@ -162,7 +150,6 @@ function CountBadge({
   dot: boolean;
   reduced: boolean;
 }) {
-  const { side, inset } = badgeMetrics(size, dot);
   const clamped = total > max;
   const places = clamped ? 0 : String(total).length;
 
@@ -174,25 +161,22 @@ function CountBadge({
           layout={!reduced}
           aria-hidden
           className={cn(
-            "pointer-events-none absolute z-10 grid place-items-center rounded-full",
+            "pointer-events-none absolute z-10 grid place-items-center",
             COLORS[color],
           )}
           style={{
-            top: inset,
-            right: inset,
-            height: side,
-            minWidth: side,
-            paddingInline: dot ? 0 : size * PAD,
-            fontSize: size * FONT,
+            top: 0,
+            right: 0,
+            fontSize: Math.max(10, size * FONT),
           }}
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0, opacity: 0 }}
           transition={reduced ? FADE : ENTER_SPRING}
         >
-          {!dot && (
+          {dot ? String(total > max ? `${max}+` : total) : (
             <span
-              className="flex font-semibold leading-none tracking-tight text-white"
+              className="flex font-semibold leading-none tracking-tight"
               style={{ fontVariantNumeric: "tabular-nums" }}
             >
               {clamped

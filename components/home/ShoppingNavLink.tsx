@@ -20,7 +20,7 @@ export default function ShoppingNavLink({ href, active, count }: ShoppingNavLink
     >
       <Icon aria-hidden="true" strokeWidth={1.75} className="h-[22px] w-[22px] lg:h-6 lg:w-6" />
       {count > 0 && (
-        <span aria-hidden="true" className="absolute -right-1 -top-1 min-w-4 rounded-full bg-brand-600 px-1 text-center text-[10px] font-semibold leading-4 tabular-nums text-white ring-2 ring-white">
+        <span aria-hidden="true" className="absolute -right-1 -top-1 min-w-4 ek-plain-label text-center text-[10px] font-semibold leading-4 tabular-nums text-brand-800">
           {count > 99 ? '99+' : count}
         </span>
       )}

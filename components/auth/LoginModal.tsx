@@ -87,6 +87,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           user: response?.data.user,
           accessToken: response?.data.accessToken,
           refreshToken: response?.data.refreshToken,
+          sessionId: response?.data.sessionId,
         })
       );
 

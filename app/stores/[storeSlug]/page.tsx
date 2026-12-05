@@ -7,7 +7,7 @@ import {
   Star, MapPin, Phone, Mail, Globe,
   ChevronRight, Package, MessageSquare, Truck, Search, SlidersHorizontal,
   ArrowLeft, ExternalLink, AlertTriangle, Store, ShoppingBag, BadgeCheck,
-  Calendar, ChevronDown, RefreshCw,
+  Calendar, RefreshCw,
 } from '@/components/ui/platform-icons';
 import { storePublicApi } from '@/lib/api';
 import toast from 'react-hot-toast';
@@ -394,7 +394,7 @@ export default function PublicStorePage({ params }: PublicStorePageProps) {
           <div className="flex-1 min-w-0 pb-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-white text-xl md:text-3xl font-black drop-shadow-md truncate">{store.storeName}</h1>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${trustBadge.color}`}>
+              <span className={`text-[10px] font-black uppercase px-2 py-0.5 ek-plain-label border ${trustBadge.color}`}>
                 {trustBadge.label}
               </span>
             </div>
@@ -486,14 +486,13 @@ export default function PublicStorePage({ params }: PublicStorePageProps) {
                 <select
                   value={productSort}
                   onChange={e => { setProductSort(e.target.value as any); setProductsPage(1); }}
-                  className="pl-9 pr-8 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-purple-400 bg-white appearance-none cursor-pointer"
+                  className="pl-9 pr-8 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-purple-400 bg-white cursor-pointer"
                 >
                   <option value="newest">Newest</option>
                   <option value="price_asc">Price: Low → High</option>
                   <option value="price_desc">Price: High → Low</option>
                   <option value="popular">Popular</option>
                 </select>
-                <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
               </div>
             </div>
 
@@ -637,7 +636,7 @@ export default function PublicStorePage({ params }: PublicStorePageProps) {
                             <Star size={11} className="text-amber-400 fill-amber-400 flex-shrink-0" />
                             <div className="flex-1 bg-gray-100 rounded-full h-1.5 overflow-hidden">
                               <div
-                                className="h-full bg-amber-400 rounded-full transition-all"
+                                className="h-full bg-amber-400 rounded-md transition-all"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>

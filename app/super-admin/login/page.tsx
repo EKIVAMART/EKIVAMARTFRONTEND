@@ -77,6 +77,7 @@ export default function SuperAdminLoginPage() {
         },
         accessToken,
         refreshToken,
+        sessionId: payload?.sessionId,
       }));
 
       router.push('/super-admin/dashboard');
@@ -107,7 +108,7 @@ export default function SuperAdminLoginPage() {
         </div>
 
         <div className="mb-8 text-center">
-          <span className="inline-flex rounded-full bg-[#edf7ee] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#236337]">Staff access</span>
+          <span className="inline-flex ek-plain-label text-[11px] font-bold uppercase tracking-[0.16em] text-[#236337]">Staff access</span>
           <h1 className="mt-4 text-[27px] font-bold tracking-tight text-[#183b27]">Super-admin sign in</h1>
           <p className="mt-2 text-sm text-slate-500">Welcome back. Sign in to manage EkivaMart.</p>
         </div>

@@ -70,7 +70,7 @@ const NairaIcon = ({ size = 20, className = '' }: { size?: number; className?: s
           <div className="flex items-center gap-1.5 shrink-0">
             <Link href="/" className="flex items-center gap-2">
               <Image src="/brand/ekivamart-logo.svg" alt="EkivaMart" width={110} height={30} className="object-contain" />
-              <span className="text-[10px] text-brand-600 font-bold uppercase tracking-wider bg-brand-50 px-2 py-0.5 rounded border border-brand-100">
+              <span className="ek-plain-label text-[10px] text-brand-600 font-bold uppercase tracking-wider">
                 Vendor
               </span>
             </Link>

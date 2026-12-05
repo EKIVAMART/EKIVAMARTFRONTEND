@@ -4,10 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X, MapPin, CreditCard, Package, Calendar, User, Printer, Tag, Store,
-  MessageSquare, Plus, CheckCircle2, RotateCcw, AlertTriangle, ShieldCheck, FileText, Truck, ChevronDown
+  MessageSquare, Plus, CheckCircle2, RotateCcw, AlertTriangle, ShieldCheck, FileText, Truck
 } from '@/components/ui/platform-icons';
 import { ordersApi } from '@/lib/api';
-import { useAppSelector } from '@/lib/hooks';
 import toast from 'react-hot-toast';
 
 interface OrderDetailsModalProps {
@@ -15,6 +14,7 @@ interface OrderDetailsModalProps {
   onClose: () => void;
   order: any;
   onOrderUpdated?: () => void;
+  canReviewRefunds?: boolean;
 }
 
 const statusBadgeStyles: Record<string, string> = {
@@ -67,17 +67,15 @@ const transitionRules: Record<string, string[]> = {
   processing: ['shipped', 'cancelled'],
   SHIPPED: ['DELIVERED', 'CANCELLED'],
   shipped: ['delivered', 'cancelled'],
-  DELIVERED: ['REFUNDED'],
-  delivered: ['refunded'],
+  DELIVERED: [],
+  delivered: [],
   CANCELLED: [],
   cancelled: [],
   REFUNDED: [],
   refunded: [],
 };
 
-export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, onOrderUpdated }: OrderDetailsModalProps) {
-  const { user } = useAppSelector(state => state.auth);
-  const userRole = user?.role || 'VENDOR';
+export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, onOrderUpdated, canReviewRefunds = false }: OrderDetailsModalProps) {
 
   const [order, setOrder] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
@@ -92,7 +90,8 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
   const [submittingStatus, setSubmittingStatus] = useState(false);
 
   // Refund Review State
-  const [refundAction, setRefundAction] = useState<'approve' | 'reject' | 'process'>('approve');
+  const [reviewAction, setRefundAction] = useState<'approve' | 'reject'>('approve');
+  const refundAction = order?.refundStatus === 'approved' ? 'process' : reviewAction;
   const [rejectionNote, setRejectionNote] = useState('');
   const [submittingRefundReview, setSubmittingRefundReview] = useState(false);
 
@@ -240,7 +239,6 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
   const allowedNextStatuses = currentStatus
     ? (transitionRules[currentStatus] || transitionRules[currentStatus.toUpperCase()] || transitionRules[currentStatus.toLowerCase()] || [])
     : [];
-  const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(userRole);
 
   return (
     <AnimatePresence>
@@ -262,7 +260,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
                 <div className="flex flex-wrap items-center gap-3">
                   <h2 id="order-details-title" className="text-xl font-semibold tracking-tight sm:text-2xl">Order {order?.orderNumber || basicOrder?.orderNumber || basicOrder?.id}</h2>
                   {order && (
-                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                    <span className="ek-plain-label text-xs font-semibold text-emerald-800">
                       {statusLabels[order.status] || order.status}
                     </span>
                   )}
@@ -318,7 +316,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
                               <h4 className="font-bold text-slate-800 text-sm truncate">{item.productName}</h4>
                               <p className="break-words text-xs text-gray-500 font-medium mt-0.5">SKU: {item.productSku || 'N/A'}</p>
                               <div className="flex flex-wrap justify-between items-center gap-2 mt-2">
-                                <span className="text-[11px] bg-gray-100 text-gray-600 font-bold px-2 py-0.5 rounded">Qty: {item.quantity}</span>
+                                <span className="ek-plain-label text-[11px] text-gray-600 font-bold">Qty: {item.quantity}</span>
                                 <span className="text-sm font-bold text-slate-700">{item.unitPrice?.formatted}</span>
                               </div>
                             </div>
@@ -363,7 +361,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
                     </div>
 
                     {/* Refund Review Action Section (ADMIN/SUPER_ADMIN only) */}
-                    {order.refundStatus === 'requested' && isAdmin && (
+                    {(order.refundStatus === 'requested' || order.refundStatus === 'approved') && canReviewRefunds && (
                       <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-5">
                         <h3 className="text-sm font-bold text-brand-950 uppercase tracking-wider mb-3 flex items-center gap-2">
                           <RotateCcw size={18} className="text-brand-700" /> Review Refund Request
@@ -375,7 +373,8 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
 
                         <form onSubmit={handleRefundReview} className="space-y-4">
                           <div className="flex gap-4">
-                            {(['approve', 'reject', 'process'] as const).map((act) => (
+                            {order.refundStatus === 'approved' && <p>Send the money back from the Korapay dashboard or your bank first, then press Process.</p>}
+                            {order.refundStatus === 'requested' && (['approve', 'reject'] as const).map((act) => (
                               <label key={act} className="flex items-center gap-1.5 text-xs font-bold text-brand-950 cursor-pointer capitalize">
                                 <input
                                   type="radio"
@@ -409,7 +408,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
                             disabled={submittingRefundReview}
                             className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-md text-xs font-bold shadow-sm transition"
                           >
-                            {submittingRefundReview ? 'Reviewing...' : 'Submit Refund Decision'}
+                            {submittingRefundReview ? 'Reviewing...' : refundAction === 'process' ? 'Process refund' : 'Submit Refund Decision'}
                           </button>
                         </form>
                       </div>
@@ -426,7 +425,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
                           <Truck size={20} />
                         </div>
                         <div className="flex-1 text-xs">
-                          <span className="text-[10px] font-black uppercase text-[#228b22] bg-brand-100 px-2 py-0.5 rounded-md">
+                          <span className="ek-plain-label text-[10px] font-black uppercase text-[#228b22]">
                             Expected Delivery
                           </span>
                           <p className="font-extrabold text-brand-950 text-sm mt-1">
@@ -435,7 +434,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
                           <p className="text-brand-800 font-medium mt-0.5">
                             Within {order.expectedDelivery.maxWorkingDays} working days of processing.
                             {order.expectedDelivery.isInterState && (
-                              <span className="ml-1.5 px-1.5 py-0.2 bg-brand-200 text-brand-900 rounded font-bold text-[10px]">
+                              <span className="ek-plain-label ml-1.5 text-brand-900 font-bold text-[10px]">
                                 Inter-state
                               </span>
                             )}
@@ -524,7 +523,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
                       <select
                         value={selectedStatus}
                         onChange={e => setSelectedStatus(e.target.value)}
-                        className="w-full appearance-none rounded-lg border border-slate-300 bg-white py-3 pl-4 pr-11 text-sm font-medium text-slate-800 focus:border-emerald-700 focus:outline-none"
+                        className="w-full rounded-lg border border-slate-300 bg-white py-3 pl-4 pr-11 text-sm font-medium text-slate-800 focus:border-emerald-700 focus:outline-none"
                         style={{ colorScheme: 'light' }}
                       >
                         <option value="">Choose next status</option>
@@ -532,7 +531,6 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
                           <option key={status} value={status}>{statusLabels[status] || status}</option>
                         ))}
                       </select>
-                      <ChevronDown size={17} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500" />
                     </label>
                     <button
                       onClick={handleStatusUpdate}

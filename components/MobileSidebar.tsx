@@ -266,17 +266,18 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
             >
               <button
                 onClick={() => setShowLocationDropdown(!showLocationDropdown)}
-                className="w-full flex items-center justify-between bg-white border border-gray-300 rounded-lg px-3 py-2.5 text-sm hover:border-[#eff4e9]0 transition"
+                aria-expanded={showLocationDropdown}
+                className="w-full flex items-center justify-between gap-3 bg-white border border-gray-300 rounded-lg px-4 py-2.5 text-sm hover:border-[#eff4e9]0 transition"
               >
-                <div className="flex items-center gap-2">
-                  <MapPin size={18} className="text-[#228b22]" />
-                  <span className="font-semibold text-gray-700">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <MapPin size={18} className="shrink-0 text-[#228b22]" />
+                  <span className="truncate font-semibold text-gray-700">
                     {selectedLocation}
                   </span>
                 </div>
                 <ChevronDown
                   size={18}
-                  className={`text-gray-400 transition-transform duration-200 ${showLocationDropdown ? 'rotate-180' : ''
+                  className={`shrink-0 text-gray-400 transition-transform duration-200 ${showLocationDropdown ? 'rotate-180' : ''
                     }`}
                 />
               </button>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import { ChevronDown, Star } from '@/components/ui/platform-icons';
+import { Star } from '@/components/ui/platform-icons';
 import styles from './product-filters.module.css';
 
 interface ProductFiltersProps {
@@ -46,7 +46,6 @@ export const ProductFilters = ({ onPriceChange, onRatingChange, onSortChange, on
         }}>
           <option value="relevance">Relevance</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name-asc">Name: A to Z</option><option value="name-desc">Name: Z to A</option><option value="stock-desc">Stock: high to low</option><option value="stock-asc">Stock: low to high</option>
         </select>
-        <ChevronDown size={17} aria-hidden="true" />
       </div>
     </div>
     <label className={styles.stock}><input type="checkbox" checked={inStockOnly} onChange={event => onInStockOnlyChange?.(event.target.checked)} />In stock only</label>

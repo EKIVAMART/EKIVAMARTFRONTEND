@@ -549,7 +549,7 @@ export default function DashboardView({ onNavigate }: DashboardViewProps) {
                             {po.bankName ? `${po.bankName} • ${po.accountNumber}` : '—'}
                           </td>
                           <td className="p-2.5 text-center">
-                            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md border ${
+                            <span className={`ek-plain-label text-[10px] font-black uppercase px-2 py-0.5 rounded-md border ${
                               po.status === 'completed' ? 'bg-emerald-50 text-slate-700 border-emerald-200' :
                               po.status === 'pending' ? 'bg-amber-50 text-slate-700 border-amber-200' :
                               'bg-rose-50 text-slate-700 border-rose-200'
@@ -589,7 +589,7 @@ export default function DashboardView({ onNavigate }: DashboardViewProps) {
                           </td>
                           <td className="p-2.5 text-right font-black text-slate-800">{fmtNGN(ord.totalAmount)}</td>
                           <td className="p-2.5 text-center">
-                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-50 text-slate-700 border border-blue-200">
+                            <span className="ek-plain-label text-[10px] font-black uppercase text-slate-700">
                               {ord.status}
                             </span>
                           </td>

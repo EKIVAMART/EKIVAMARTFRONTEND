@@ -1,0 +1,183 @@
+[data-season="festive"] {
+  --season-forest: #143e30;
+  --season-gold: #dfc68e;
+  --season-paper: #fffbf2;
+  --season-berry: #8a3541;
+}
+
+.season-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 15px 8px 2px;
+  color: var(--season-paper);
+  background: var(--season-forest) url('/seasonal/christmas-lights.svg') repeat-x center top / 240px 24px;
+  font: italic 1rem/1.4 Georgia, serif;
+  letter-spacing: .015em;
+}
+[data-season="festive"] :is(.ek-market-nav, .ek-mobile-secondary) a:is(.ek-market-nav-offers, .ek-mobile-offers) {
+  background: #eff9f3;
+  border-color: #cde6da;
+  color: var(--season-forest);
+  gap: 6px;
+}
+[data-season="festive"] :is(.ek-market-nav, .ek-mobile-secondary) a:is(.ek-market-nav-offers, .ek-mobile-offers):hover { background: #e0f2e8; }
+
+[data-season="festive"] .storefront-sale {
+  background: #f6f3e9; border-color: #d7c8a4; border-inline-start: 5px solid var(--season-berry);
+}
+[data-season="festive"] .ek-newsletter {
+  border-color: #bfac80;
+  background: #f6f4e9 url('/seasonal/sprig.svg') left -12px bottom -8px / 90px auto no-repeat;
+}
+[data-season="festive"] .ek-footer {
+  position: relative;
+  padding-top: clamp(64px, 7vw, 94px);
+  border-top: 3px double #b49b69;
+  background: #f5f0e6;
+}
+[data-season="festive"] .ek-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(56px, 6.2vw, 84px);
+  background: url('/seasonal/bell-swag.webp') center top / contain no-repeat;
+  pointer-events: none;
+}
+.season-cart-art { display: block; width: 144px; height: auto; margin: 0 auto 1rem; }
+.season-cart-note { margin-top: .35rem; color: var(--season-forest); }
+@media (max-width: 767px) {
+  .season-strip { min-height: 38px; padding-top: 12px; background-size: 192px 19px; }
+}
+.season-cart-art + h3 + p { color: #525f55; }
+
+.season-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(260px, 33vw, 445px);
+  overflow: hidden;
+  border-radius: clamp(15px, 2vw, 24px);
+  background: #640811;
+  color: #fff9ed;
+}
+.season-hero-art { z-index: -1; object-fit: cover; }
+.season-hero-copy { width: 51%; padding: clamp(32px, 4vw, 65px) 16px; text-align: center; }
+.season-hero-copy h1 {
+  margin: 0; font: italic 500 clamp(2.5rem, 4.6vw, 4.5rem)/.99 Georgia, serif;
+  letter-spacing: -.045em;
+}
+.season-hero-copy em { color: #f7d998; }
+.season-hero-copy p { margin: 15px auto 18px; font-size: clamp(.94rem, 1.3vw, 1.12rem); }
+.season-hero-copy a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 22px;
+  border-radius: 6px; background: var(--season-paper); color: var(--season-forest); font-weight: 650;
+}
+.season-hero-copy a:hover { background: #f8e5ba; }
+.season-hero-copy a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+[data-season="festive"] .department-art > span {
+  outline: 1px solid #cfbb91; outline-offset: 3px;
+}
+[data-season="festive"] .pd-actions-section {
+  position: relative; padding-top: 14px; border-top: 1px solid #decfb3;
+}
+[data-season="festive"] .pd-actions-section::before {
+  content: ''; position: absolute; top: -9px; right: 6px; width: 30px; height: 16px;
+  background: white url('/seasonal/sprig.svg') center / contain no-repeat; pointer-events: none;
+}
+.ek-hero-rotation .season-hero { height:100%; min-height:0; border-radius:0; }
+@media (max-width: 767px) {
+  .ek-hero-rotation .season-hero-copy { width:58%; padding:5px 8px; }
+  .ek-hero-rotation .season-hero-copy h1 { font-size:clamp(1.35rem,5.7vw,2.7rem); }
+  .ek-hero-rotation .season-hero-copy p { display:none; }
+  .ek-hero-rotation .season-hero-copy a { min-height:32px; margin-top:7px; padding:5px 10px; font-size:.78rem; }
+}
+
+[data-season="festive"] .ek-pocket {
+  position: relative;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+  border-radius: 18px;
+  color: #fffaf0;
+  background: #103f2c;
+}
+[data-season="festive"] .ek-pocket::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: clamp(8px, 2vw, 25px);
+  width: clamp(62px, 13vw, 156px);
+  aspect-ratio: 1;
+  background: url('/seasonal/bell-wreath.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+[data-season="festive"] .ek-pocket-copy { padding: clamp(23px, 3.8vw, 48px); }
+[data-season="festive"] .ek-pocket-copy h2 { margin: 0 0 12px; font-size: clamp(1.55rem, 3.35vw, 3rem); letter-spacing: -.04em; line-height: 1.08; }
+[data-season="festive"] .ek-pocket-copy p { color: #ebf0e7; line-height: 1.45; }
+[data-season="festive"] .ek-availability { color: #f5deaa; font-weight: 600; }
+.season-app-art {
+  display: grid;
+  align-items: center;
+  padding: 1.25rem 1rem;
+}
+.season-phones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  width: min(80%, 252px);
+  margin-inline: auto;
+}
+.season-home-screen, .season-shop-screen {
+  width: 100%;
+  height: auto;
+  border: 3px solid #252825;
+  border-radius: 12% / 6%;
+  background: white;
+  box-shadow: 0 0 0 1px #b6ab8c;
+}
+.season-home-screen { transform: rotate(-4deg); }
+.season-shop-screen { margin-top: 16px; transform: rotate(5deg); }
+.season-offers-gift { width:24px; height:25px; object-fit:contain; mix-blend-mode:multiply; }
+[data-season="festive"] .ek-newsletter {
+  margin-top: 14px; border: 1px solid #e7ddc6; border-radius: 18px;
+  background: #fff6e6 url('/seasonal/newsletter-gift.webp') left -7px bottom -8px / clamp(80px, 12vw, 155px) auto no-repeat;
+  padding: clamp(24px, 3.3vw, 43px) clamp(20px, 3.3vw, 44px) clamp(24px, 3.3vw, 43px) clamp(90px, 14vw, 180px);
+}
+[data-season="festive"] .newsletter-intro h2 { margin:0 0 4px; }
+[data-season="festive"] .ek-newsletter input { background:white; }
+@media (max-width:600px) {
+  [data-season="festive"] .ek-pocket { grid-template-columns: minmax(0, 1fr); }
+  [data-season="festive"] .ek-pocket::after { top: 9px; right: 10px; width: 52px; }
+  [data-season="festive"] .ek-pocket-copy { padding: 22px 18px 0; }
+  [data-season="festive"] .ek-pocket-copy h2 { padding-right: 45px; }
+  [data-season="festive"] .ek-pocket-copy p { font-size: 0.91rem; }
+  [data-season="festive"] .ek-availability { margin-top: 10px; }
+  .season-app-art { padding: 1.2rem 1.1rem 1.35rem; }
+  .season-phones { width: min(76%, 212px); }
+  [data-season="festive"] .ek-newsletter { padding:18px; gap:14px; background-size:70px auto; background-position:left 7px top 7px; }
+  [data-season="festive"] .newsletter-intro { padding-left:65px; }
+}
+
+[data-season="festive"] .season-logo img {
+  width: 110px;
+  height: auto;
+}
+@media (max-width: 767px) {
+  [data-season="festive"] .ek-mobile-header .season-logo img {
+    width: 100px;
+    max-width: 100%;
+    max-height: none;
+  }
+}
+
+[data-season="festive"] :is(#special-offers, .storefront-collection) {
+  scroll-margin-top: 210px;
+}
+@media (max-width: 767px) {
+  [data-season="festive"] :is(#special-offers, .storefront-collection) {
+    scroll-margin-top: calc(108px + env(safe-area-inset-top, 0px));
+  }
+}

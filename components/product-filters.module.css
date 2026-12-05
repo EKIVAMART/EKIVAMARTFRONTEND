@@ -2,8 +2,7 @@
 .group { padding: 0; min-width: 0; border: 0; }
 .group > label, .group legend { display: block; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
 .select { position: relative; }
-.select select { width: 100%; appearance: none; color-scheme: light; background: white; color: #202820; min-height: 44px; padding: 10px 38px 10px 12px; border: 1px solid #cbd5ca; border-radius: 6px; font-size: 13px; }
-.select svg { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #657065; }
+.select select { width: 100%; color-scheme: light; background: white; color: #202820; min-height: 44px; padding: 10px 38px 10px 12px; border: 1px solid #cbd5ca; border-radius: 6px; font-size: 13px; }
 .stock { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 13px; border-bottom: 1px solid #e2e7e1; padding-bottom: 16px; }
 .stock input { width: 18px; height: 18px; accent-color: #22643e; }
 .prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

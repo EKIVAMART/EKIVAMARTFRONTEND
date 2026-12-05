@@ -1,201 +1,431 @@
 'use client';
-
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { CheckCircle2, XCircle, Loader2, ShoppingBag, ArrowRight, Truck } from '@/components/ui/platform-icons';
-import { useAppDispatch } from '@/lib/hooks';
-import { fetchCart, fetchCartCount, fetchCartSummary } from '@/lib/features/cart/cartSlice';
-import { ordersApi, ExpectedDelivery } from '@/lib/api';
+import {
+  BadgeCheck,
+  Ban,
+  FileQuestionMark,
+  Hourglass,
+  LoaderCircle,
+  OctagonAlert,
+  ReceiptText,
+  Undo2,
+  WalletCards,
+} from 'lucide-react';
+import '@/components/checkout.css';
+import { ordersApi, type OrderData } from '@/lib/api';
+import { useAppDispatch, useAppSelector } from '@/lib/hooks';
+import {
+  fetchCart,
+  fetchCartCount,
+  fetchCartSummary,
+} from '@/lib/features/cart/cartSlice';
+import { startCheckoutPayment } from '@/lib/checkout-payment';
+import { canPayOrder, hostedUrl, lookupAttempt, paymentStartError, paymentStartMessages, settledPayment } from '@/lib/payment-state';
 import { deliveryCopy } from '@/lib/utils/delivery';
+import { amountValue, money } from '@/lib/referrals';
+import {
+  DiscountRows,
+  UnitPrice,
+} from '@/components/ambassador/ReferralPrices';
+import { errorText } from '@/components/ambassador/shared';
+import { useHydrated } from '@/lib/hooks/use-hydrated';
+import '@/components/ambassador/ambassador.css';
 
-export function PaymentCallbackClient() {
+type Outcome =
+  | NonNullable<ReturnType<typeof settledPayment>>
+  | 'checking'
+  | 'pending'
+  | 'unavailable'
+  | 'unstarted';
+const copy: Record<Outcome, [string, string]> = {
+  checking: [
+    'Checking your payment',
+    'We’re checking the order with EkivaMart.',
+  ],
+  pending: [
+    'Payment pending',
+    'Your payment is being confirmed. We will update your order as soon as the bank confirms it.',
+  ],
+  unavailable: [
+    'Payment status unavailable',
+    'We couldn’t confirm the outcome. Check again or open this order from your order history.',
+  ],
+  unstarted: [
+    'Ready for payment',
+    'Your order is reserved. You can continue to KoraPay to pay for this order.',
+  ],
+  success: [
+    'Payment confirmed',
+    'EkivaMart has confirmed payment for this order.',
+  ],
+  failed: [
+    'Payment unsuccessful',
+    'KoraPay reported that this payment failed.',
+  ],
+  cancelled: ['Order cancelled', 'This order has been cancelled.'],
+  refunded: ['Payment refunded', 'This order is recorded as refunded.'],
+};
+
+function PaymentResult({
+  id,
+  reference,
+  owner,
+  resumeUrl,
+  startMessage,
+}: {
+  id: string;
+  reference: string;
+  owner: string;
+  resumeUrl?: string;
+  startMessage: string;
+}) {
   const dispatch = useAppDispatch();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const handledRef = useRef(false);
-
-  const [status, setStatus] = useState<'loading' | 'success' | 'failed'>('loading');
-  const [reference, setReference] = useState<string>('');
-  const [orderId, setOrderId] = useState<string>('');
-  const [expectedDelivery, setExpectedDelivery] = useState<ExpectedDelivery | null>(null);
-  const [message, setMessage] = useState<string>('Verifying transaction details...');
+  const [outcome, setOutcome] = useState<Outcome>('checking');
+  const [order, setOrder] = useState<OrderData>();
+  const [feedback, setFeedback] = useState('');
+  const [initFeedback, setInitFeedback] = useState(startMessage);
+  const [busy, setBusy] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const lock = useRef(false);
+  const checkNow = useRef<() => void>(() => {});
 
   useEffect(() => {
-    if (handledRef.current) return;
-    handledRef.current = true;
+    let active = true;
+    let inFlight = false;
+    let settled = false;
+    let lastVerification = -Infinity;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const started = Date.now();
 
-    const ref =
-      searchParams.get('reference') ||
-      searchParams.get('trxref') ||
-      searchParams.get('tx_ref') ||
-      searchParams.get('transaction_id') ||
-      '';
+    function orderMatches(order?: OrderData): order is OrderData {
+      return order?.id === id && (!order.customerId || order.customerId === owner);
+    }
 
-    const rawStatus = (
-      searchParams.get('status') ||
-      searchParams.get('payment_status') ||
-      ''
-    ).toLowerCase();
+    async function check(manual = false) {
+      if (!active || inFlight || settled || lock.current) return;
+      inFlight = true;
+      clearTimeout(timer);
+      setBusy(true);
 
-    const ordId =
-      searchParams.get('orderId') ||
-      searchParams.get('order_id') ||
-      searchParams.get('id') ||
-      '';
-
-    setReference(ref);
-    if (ordId) setOrderId(ordId);
-
-    // Refresh cart in background to ensure active items were cleared
-    dispatch(fetchCart());
-    dispatch(fetchCartCount());
-    dispatch(fetchCartSummary());
-
-    if (rawStatus === 'failed' || rawStatus === 'cancelled' || rawStatus === 'error') {
-      setStatus('failed');
-      setMessage('Your payment was not completed or was cancelled.');
-    } else {
-      // Completed / Success / Default
-      setStatus('success');
-      setMessage('Your payment has been successfully received and confirmed.');
-
-      // If orderId is provided, verify payment or re-fetch order to get recalculated expectedDelivery
-      if (ordId) {
-        void (async () => {
+      let fresh: OrderData | undefined;
+      let verified = false;
+      let unstarted = false;
+      let feedback = '';
+      const verify = Date.now() - lastVerification >= (manual ? 10000 : 30000);
+      try {
+        if (verify) {
+          lastVerification = Date.now();
           try {
-            const verifyRes = await ordersApi.verifyPayment(ordId).catch(() => null);
-            if (verifyRes?.success && verifyRes.data?.expectedDelivery) {
-              setExpectedDelivery(verifyRes.data.expectedDelivery);
+            const response = await ordersApi.verifyPayment(id);
+            if (response?.success && orderMatches(response.data)) {
+              fresh = response.data;
+              verified = true;
+            }
+          } catch (error) {
+            if (!active) return;
+            const status = (error as { statusCode?: number } | null)?.statusCode;
+            const message = errorText(error);
+            if (status === 409) {
+              window.location.replace('/orders/' + encodeURIComponent(id));
               return;
             }
-            // Fallback: fetch order details fresh
-            const orderRes = await ordersApi.getById(ordId).catch(() => null);
-            if (orderRes?.success && orderRes.data?.expectedDelivery) {
-              setExpectedDelivery(orderRes.data.expectedDelivery);
+            unstarted = status === 400 && /no payment has been started/i.test(message);
+            if (status === 403 || (status === 400 && !unstarted)) {
+              setOutcome('unavailable');
+              setFeedback(status === 403
+                ? 'Unable to verify this order.'
+                : 'Payment details could not be verified. Contact support before trying again.');
+              return;
             }
-          } catch (e) {
-            console.error('Failed to retrieve post-payment delivery estimate', e);
+            feedback = status === 429 ? 'Too many attempts. Wait a few minutes.' : message;
           }
-        })();
+        }
+
+        if (!fresh && active) {
+          try {
+            const response = await ordersApi.getById(id);
+            if (response?.success && orderMatches(response.data)) fresh = response.data;
+          } catch (error) {
+            feedback ||= errorText(error);
+          }
+        }
+        if (!active) return;
+
+        if (fresh) setOrder(fresh);
+        const result = fresh && settledPayment(fresh);
+        const confirmed = result && (result !== 'failed' || verified);
+        const next: Outcome = confirmed
+          ? result
+          : fresh && unstarted && canPayOrder(fresh)
+            ? 'unstarted'
+            : fresh && (!verify || verified)
+              ? 'pending'
+              : 'unavailable';
+        settled = Boolean(confirmed);
+        setOutcome(next);
+        setFeedback(next === 'unavailable' ? feedback : '');
+        if (next === 'success') {
+          dispatch(fetchCart());
+          dispatch(fetchCartCount());
+          dispatch(fetchCartSummary());
+        }
+        if (!settled && next !== 'unstarted' && Date.now() - started < 90000) {
+          timer = setTimeout(() => void check(), 5000);
+        }
+      } finally {
+        inFlight = false;
+        if (active) setBusy(false);
       }
     }
-  }, [searchParams, dispatch]);
 
-  if (status === 'loading') {
-    return (
-      <section className="min-h-[70vh] flex items-center justify-center px-4">
-        <div className="flex flex-col items-center gap-4 text-center">
-          <Loader2 className="h-10 w-10 animate-spin text-[#228b22]" />
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">Verifying Payment</h1>
-            <p className="mt-2 text-sm text-gray-500">Please wait while we confirm your payment...</p>
-          </div>
-        </div>
-      </section>
-    );
+    checkNow.current = () => void check(true);
+    const resume = () => {
+      if (document.visibilityState === 'visible') void check();
+    };
+    if (startMessage) {
+      setOutcome('unavailable');
+    } else {
+      timer = setTimeout(() => void check(), 0);
+    }
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('online', resume);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('online', resume);
+    };
+  }, [id, owner, dispatch, startMessage]);
+  async function retry() {
+    if (lock.current) return;
+    lock.current = true;
+    setStarting(true);
+    setInitFeedback('');
+    setFeedback('');
+    try {
+      await startCheckoutPayment(id, owner);
+    } catch (e) {
+      setInitFeedback(paymentStartMessages[paymentStartError(e)]);
+      if ((e as { statusCode?: number }).statusCode === 409)
+        window.location.replace('/orders/' + encodeURIComponent(id));
+      setOutcome('unavailable');
+      lock.current = false;
+      setStarting(false);
+    }
   }
-
-  if (status === 'failed') {
-    return (
-      <section className="min-h-[70vh] flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white rounded-3xl p-8 shadow-sm border border-red-100 text-center">
-          <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4 text-red-500">
-            <XCircle size={36} />
-          </div>
-          <h1 className="text-2xl font-black text-slate-800 tracking-tight mb-2">Payment Unsuccessful</h1>
-          <p className="text-sm text-gray-500 mb-6">{message}</p>
-
-          {reference && (
-            <div className="bg-gray-50 rounded-2xl p-4 mb-6 text-left border border-gray-100">
-              <span className="text-xs text-gray-400 font-medium block">Reference Code</span>
-              <span className="text-xs font-mono font-bold text-slate-700 break-all">{reference}</span>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-3">
-            <Link
-              href="/cart"
-              className="w-full bg-[#228b22] hover:bg-[#1c711c] text-white py-3.5 rounded-xl font-bold transition flex items-center justify-center gap-2 shadow-sm"
-            >
-              Return to Cart & Retry
-            </Link>
-            <Link
-              href="/"
-              className="w-full bg-gray-50 hover:bg-gray-100 text-gray-700 py-3 rounded-xl font-semibold text-sm transition"
-            >
-              Back to Home
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
+  const total = order && amountValue(order.totalAmount);
+  const subtotal = amountValue(order?.subtotal);
+  const deliveryFee = amountValue(order?.shippingCost);
+  const tax = amountValue(order?.taxAmount);
+  const transaction = order?.paymentIntentId || reference;
+  const Icon = {
+    checking: LoaderCircle,
+    pending: Hourglass,
+    unavailable: FileQuestionMark,
+    unstarted: WalletCards,
+    success: BadgeCheck,
+    failed: OctagonAlert,
+    cancelled: Ban,
+    refunded: Undo2,
+  }[outcome];
   return (
-    <section className="min-h-[70vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-white rounded-3xl p-8 shadow-sm border border-emerald-100 text-center">
-        <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4 text-emerald-500 animate-in zoom-in-95 duration-200">
-          <CheckCircle2 size={36} />
-        </div>
-        <h1 className="text-2xl font-black text-slate-800 tracking-tight mb-2">Payment Confirmed!</h1>
-        <p className="text-sm text-gray-500 mb-6">{message}</p>
-
-        {/* Recalculated Promised Delivery Date */}
-        {expectedDelivery && (
-          <div className="bg-gradient-to-r from-purple-50 via-purple-50/80 to-indigo-50 border border-purple-200 rounded-2xl p-4 mb-6 text-left flex items-start gap-3.5 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#228b22] to-[#1c711c] text-white flex items-center justify-center shrink-0 shadow-sm animate-pulse">
-              <Truck size={20} />
+    <article
+      className="ek-receipt"
+      data-outcome={outcome}
+      aria-live="polite"
+      aria-busy={busy}
+    >
+      <div className="ek-receipt-mast">
+        <span>
+          <ReceiptText size={18} /> EkivaMart
+        </span>
+        <span>Payment details</span>
+      </div>
+      <div className="ek-receipt-body">
+        <header className="ek-outcome">
+          <Icon
+            className="ek-outcome-icon"
+            size={48}
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
+          <h1>{copy[outcome][0]}</h1>
+          <p>{copy[outcome][1]}</p>
+        </header>
+        {initFeedback &&
+          !['success', 'cancelled', 'refunded'].includes(outcome) && (
+            <p role="alert" className="am-notice">
+              {initFeedback}
+            </p>
+          )}
+        {feedback && <p className="am-notice">{feedback}</p>}
+        {order && (
+          <dl className="ek-receipt-numbers">
+            <div>
+              <dt>Order number</dt>
+              <dd>{order.orderNumber || id}</dd>
             </div>
-            <div className="flex-1 text-xs">
-              <span className="text-[10px] font-black uppercase text-[#228b22] bg-purple-100 px-2 py-0.5 rounded-full">
-                Delivery Promised
-              </span>
-              <p className="font-extrabold text-purple-950 text-base mt-1">
-                {deliveryCopy(expectedDelivery, 'paid')}
-              </p>
-              <p className="text-purple-800 font-medium mt-0.5">
-                Within {expectedDelivery.maxWorkingDays} working days of processing.
-                {expectedDelivery.isInterState && (
-                  <span className="ml-1.5 px-1.5 py-0.2 bg-purple-200 text-purple-900 rounded font-bold text-[10px]">
-                    Inter-state
-                  </span>
-                )}
-              </p>
+            {transaction && outcome === 'success' && (
+              <div>
+                <dt>Payment reference</dt>
+                <dd>{transaction}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+        {outcome === 'success' && order && (
+          <>
+            {order.items?.length > 0 && (
+              <ul className="ek-receipt-items">
+                {order.items.map((item) => (
+                  <li key={item.id || item.productId} className="am-row">
+                    <span>
+                      {item.productName}{' '}
+                      <small>Qty {item.quantity} · unit price</small>
+                    </span>
+                    <UnitPrice line={item} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="ek-costs">
+              {subtotal !== undefined && (
+                <div>
+                  <span>Subtotal</span>
+                  <b>{money(subtotal)}</b>
+                </div>
+              )}
+              {deliveryFee !== undefined && (
+                <div>
+                  <span>Delivery fee</span>
+                  <b>{money(deliveryFee)}</b>
+                </div>
+              )}
+              {tax !== undefined && tax > 0 && (
+                <div>
+                  <span>Tax</span>
+                  <b>{money(tax)}</b>
+                </div>
+              )}
+              <DiscountRows
+                total={order.discountAmount}
+                referral={order.referral}
+              />
             </div>
+            {order.expectedDelivery && (
+              <p>{deliveryCopy(order.expectedDelivery, 'paid')}</p>
+            )}
+          </>
+        )}
+        {total !== undefined && (
+          <div className="ek-total">
+            <span>Order total</span>
+            <strong>{money(total)}</strong>
           </div>
         )}
-
-        {reference && (
-          <div className="bg-emerald-50/50 rounded-2xl p-4 mb-6 text-left border border-emerald-100/60">
-            <span className="text-xs text-emerald-600 font-medium block">Payment Reference</span>
-            <span className="text-xs font-mono font-bold text-slate-700 break-all">{reference}</span>
-          </div>
-        )}
-
-        <div className="flex flex-col gap-3">
-          {orderId ? (
-            <Link
-              href={`/orders/${orderId}`}
-              className="w-full bg-gradient-to-r from-[#228b22] to-[#1c711c] hover:from-[#1c711c] hover:to-[#185b1a] text-white py-3.5 rounded-xl font-bold transition flex items-center justify-center gap-2 shadow-sm"
-            >
-              <Truck size={18} /> View Order & Track Delivery
-            </Link>
-          ) : (
-            <Link
-              href="/orders"
-              className="w-full bg-gradient-to-r from-[#228b22] to-[#1c711c] hover:from-[#1c711c] hover:to-[#185b1a] text-white py-3.5 rounded-xl font-bold transition flex items-center justify-center gap-2 shadow-sm"
-            >
-              <ShoppingBag size={18} /> View My Orders
-            </Link>
+        <div className="am-actions ek-receipt-actions">
+          {((outcome === 'failed' && order && canPayOrder(order)) || outcome === 'unstarted') && (
+            <button className="am-primary" disabled={starting} onClick={retry}>
+              {outcome === 'failed' ? 'Retry payment' : 'Pay with KoraPay'}
+            </button>
+          )}
+          {outcome === 'pending' && resumeUrl && (
+            <a className="am-secondary" href={resumeUrl}>Return to KoraPay</a>
+          )}
+          {(outcome === 'pending' || outcome === 'unavailable') && (
+            <button className="am-primary" disabled={busy || starting} onClick={() => checkNow.current()}>
+              Check payment status
+            </button>
           )}
           <Link
-            href="/"
-            className="w-full bg-gray-50 hover:bg-gray-100 text-gray-700 py-3 rounded-xl font-semibold text-sm transition flex items-center justify-center gap-1.5"
+            className="am-secondary"
+            href={'/orders/' + encodeURIComponent(id)}
           >
-            Continue Shopping <ArrowRight size={16} />
+            View order
+          </Link>
+          <Link className="am-link" href="/orders">
+            Order history
           </Link>
         </div>
+      </div>
+    </article>
+  );
+}
+
+export function PaymentCallbackClient() {
+  const query = useSearchParams();
+  const router = useRouter();
+  const signedIn = useAppSelector((s) => s.auth.isAuthenticated);
+  const owner = useAppSelector((s) => s.auth.user?.id ?? '');
+  const ready = useHydrated();
+  const orderId =
+    query.get('orderId') || query.get('order_id') || query.get('id') || '';
+  const reference =
+    query.get('reference') ||
+    query.get('trxref') ||
+    query.get('tx_ref') ||
+    query.get('transaction_id') ||
+    '';
+  let attempt;
+  if (ready && signedIn) {
+    try {
+      attempt = lookupAttempt(sessionStorage, orderId, reference, owner);
+    } catch {
+    }
+  }
+  const initError = query.get('init');
+  const startMessage = initError && Object.hasOwn(paymentStartMessages, initError)
+    ? paymentStartMessages[initError as keyof typeof paymentStartMessages] : '';
+  const candidate = attempt?.orderId || (!reference ? orderId : '');
+  const id = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(candidate) ? candidate : '';
+  useEffect(() => {
+    if (ready && signedIn && owner && !id) router.replace('/orders');
+  }, [ready, signedIn, owner, id, router]);
+  return (
+    <section className="am ek-payment-result">
+      <div className="am-wrap">
+        {!ready ? (
+          <p role="status">Loading your order…</p>
+        ) : !signedIn ? (
+          <div className="am-panel am-stack">
+            <h1>Sign in to check payment</h1>
+            <p>Use the account that placed the order.</p>
+            <div>
+              <button
+                className="am-primary"
+                onClick={() =>
+                  window.dispatchEvent(new Event('ekivamart:sign-in'))
+                }
+              >
+                Sign in
+              </button>
+            </div>
+          </div>
+        ) : id && owner ? (
+          <PaymentResult
+            key={owner + id}
+            id={id}
+            owner={owner}
+            reference={attempt?.reference ?? ''}
+            resumeUrl={attempt?.customerId === owner ? hostedUrl(attempt?.checkoutUrl) ?? undefined : undefined}
+            startMessage={startMessage}
+          />
+        ) : (
+          <div className="am-panel am-stack">
+            <h1>Find your payment</h1>
+            <p>
+              Open the order from your order history to check its payment
+              status.
+            </p>
+            <div>
+              <Link className="am-primary" href="/orders">
+                View my orders
+              </Link>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

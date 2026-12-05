@@ -26,7 +26,7 @@ export default function BottomNavMobile({ onOpenCategories }: BottomNavMobilePro
           <span className="relative text-lg leading-none">
             {tab.icon}
             {tab.badge && (
-              <span className="absolute -right-2 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-danger-500 text-[10px] text-white">
+              <span className="absolute -right-2 -top-1.5 flex h-4 w-4 items-center justify-center ek-plain-label text-[10px] text-brand-800">
                 {tab.badge}
               </span>
             )}

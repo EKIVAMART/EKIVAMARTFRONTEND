@@ -1,12 +1,15 @@
 'use client';
 import { CurrencyNgn as PlatformCurrencyNgn } from '@/components/ui/platform-icons';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   DollarSign, TrendingUp, Clock, CheckCircle2, AlertCircle, RefreshCw,
   ArrowUpRight, CreditCard, ChevronLeft, ChevronRight, Filter, ShieldCheck, ArrowDownLeft, X
 } from '@/components/ui/platform-icons';
 import { motion } from 'framer-motion';
+import VendorBankAccounts from './VendorBankAccounts';
+import type { VendorBankAccount } from '@/lib/api-vendor';
+import { withdrawalAmount } from '@/lib/referrals';
 import { vendorEarningsApi } from '@/lib/api';
 import { toast } from 'react-hot-toast';
 
@@ -14,8 +17,9 @@ const NairaIcon = ({ size = 20, className = '' }: { size?: number; className?: s
   <PlatformCurrencyNgn className={className} size={size} aria-hidden="true" />
 );
 
-const fmt = (n?: number) =>
-  new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 0 }).format(n ?? 0);
+const fmt = (n?: number) => typeof n === 'number' && Number.isFinite(n)
+  ? new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', minimumFractionDigits: 0 }).format(n)
+  : '—';
 
 const formatDate = (dateStr?: string) => {
   if (!dateStr) return 'N/A';
@@ -32,15 +36,21 @@ const formatDate = (dateStr?: string) => {
   }
 };
 
-type EarningsStatusFilter = 'all' | 'pending' | 'available' | 'paid' | 'refunded';
-type MainViewTab = 'earnings' | 'withdrawals';
+type EarningsStatusFilter = 'all' | 'pending' | 'available' | 'withdrawn' | 'refunded';
+type Withdrawal = { id: string; amount: number; reference: string; status: string; bankAccount: string; requestedAt: string; failureReason?: string };
+
 
 export default function VendorEarningsView() {
-  const [activeTab, setActiveTab] = useState<MainViewTab>('earnings');
+  const [withdrawalPage, setWithdrawalPage] = useState(1);
+  const [withdrawalStatus, setWithdrawalStatus] = useState('');
+  const [withdrawalPages, setWithdrawalPages] = useState(1);
+  const [earningsError, setEarningsError] = useState(false);
+  const [historyError, setHistoryError] = useState('');
   const [summary, setSummary] = useState<any>(null);
   const [earningsList, setEarningsList] = useState<any[]>([]);
-  const [withdrawalsList, setWithdrawalsList] = useState<any[]>([]);
-  const [bankAccounts, setBankAccounts] = useState<any[]>([]);
+  const [withdrawalsList, setWithdrawalsList] = useState<Withdrawal[]>([]);
+  const [bankAccounts, setBankAccounts] = useState<VendorBankAccount[]>([]);
+  const [manageAccounts, setManageAccounts] = useState(false);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<EarningsStatusFilter>('all');
   const [startDate, setStartDate] = useState<string>('');
@@ -55,10 +65,14 @@ export default function VendorEarningsView() {
   const [submittingWithdrawal, setSubmittingWithdrawal] = useState<boolean>(false);
   const [pendingWithdrawalExists, setPendingWithdrawalExists] = useState<boolean>(false);
 
+  const [walletError, setWalletError] = useState('');
+  const withdrawalLock = useRef(false);
+  const loadVersion = useRef(0);
   const loadEarnings = async () => {
+    const version = ++loadVersion.current;
     setLoading(true);
     try {
-      const [sumRes, listRes, wdrRes, bankRes] = await Promise.allSettled([
+      const [sumRes, listRes, wdrRes, bankRes, pendingRes] = await Promise.allSettled([
         vendorEarningsApi.getEarningsSummary(),
         vendorEarningsApi.getEarnings({
           page,
@@ -67,71 +81,78 @@ export default function VendorEarningsView() {
           startDate: startDate || undefined,
           endDate: endDate || undefined,
         }),
-        vendorEarningsApi.getWithdrawals({ page: 1, limit: 50 }),
+        vendorEarningsApi.getWithdrawals({ page: withdrawalPage, limit: 15, status: withdrawalStatus }),
         vendorEarningsApi.getBankAccounts(),
+        vendorEarningsApi.getWithdrawals({page: 1, limit: 1, status: "pending"}),
       ]);
 
-      if (sumRes.status === 'fulfilled' && sumRes.value?.data) {
-        setSummary(sumRes.value.data);
-      }
-      if (listRes.status === 'fulfilled' && listRes.value?.data) {
+      if (version !== loadVersion.current) return;
+      const balances = sumRes.status === 'fulfilled' && sumRes.value?.success ? sumRes.value.data : null;
+      setSummary(balances);
+      if (listRes.status === 'fulfilled' && listRes.value?.success && listRes.value.data) {
         const d = listRes.value.data;
         const list = Array.isArray(d.earnings) ? d.earnings : Array.isArray(d.items) ? d.items : Array.isArray(d.data) ? d.data : Array.isArray(d) ? d : [];
+        setEarningsError(false);
         setEarningsList(list);
         setTotalPages(d.pagination?.totalPages || d.totalPages || 1);
+      } else {
+        setEarningsList([]);
+        setEarningsError(true);
+        setTotalPages(1);
       }
       if (wdrRes.status === 'fulfilled' && wdrRes.value?.data) {
         const wdData = wdrRes.value.data;
         const list = Array.isArray(wdData.withdrawals) ? wdData.withdrawals : Array.isArray(wdData.items) ? wdData.items : Array.isArray(wdData) ? wdData : [];
         setWithdrawalsList(list);
-        const hasPending = list.some((w: any) => w.status === 'pending');
-        setPendingWithdrawalExists(hasPending);
+        setWithdrawalPages(wdData.pagination?.totalPages || 1);
+        setHistoryError('');
+      } else {
+        setWithdrawalsList([]);
+        setHistoryError('Could not load withdrawal history.');
       }
-      if (bankRes.status === 'fulfilled' && bankRes.value?.data) {
-        const bData = bankRes.value.data;
-        const list = Array.isArray(bData.items) ? bData.items : Array.isArray(bData) ? bData : [];
-        setBankAccounts(list);
-        if (list.length > 0 && !selectedBankId) {
-          const primary = list.find((b: any) => b.isPrimary) || list[0];
-          setSelectedBankId(primary.id);
-        }
-      }
+      const pending = pendingRes.status === 'fulfilled' && pendingRes.value?.success
+        ? pendingRes.value.data?.withdrawals : undefined;
+      const bankData = bankRes.status === 'fulfilled' && bankRes.value?.success ? bankRes.value.data : undefined;
+      const accounts = Array.isArray(bankData) ? bankData : bankData?.items;
+      setPendingWithdrawalExists(Array.isArray(pending) && pending.length > 0);
+      setBankAccounts(Array.isArray(accounts) ? accounts : []);
+      const ready = Number.isFinite(balances?.availableBalance ?? balances?.available) &&
+        Array.isArray(pending) && Array.isArray(accounts);
+      setWalletError(ready ? '' : 'Could not confirm your balance, pending withdrawals or payout accounts. Refresh to try again.');
     } catch (err) {
-      toast.error('Failed to load earnings data');
+      setWalletError('Could not confirm your wallet data. Refresh to try again.');
     } finally {
-      setLoading(false);
+      if (version === loadVersion.current) setLoading(false);
     }
   };
 
   useEffect(() => {
     void loadEarnings();
-  }, [page, filterStatus]);
+    return () => { loadVersion.current++; };
+  }, [page, filterStatus, startDate, endDate, withdrawalPage, withdrawalStatus]);
 
-  const availableBalance = summary?.availableBalance ?? summary?.available ?? 0;
-  const pendingEscrow = summary?.pendingBalance ?? summary?.pendingEscrow ?? 0;
-  const processingBalance = summary?.processingBalance ?? 0;
-  const pendingWithdrawalAmount = summary?.pendingWithdrawalAmount ?? summary?.pendingWithdrawals ?? processingBalance;
-  const totalWithdrawn = summary?.totalWithdrawn ?? summary?.withdrawn ?? 0;
-  const lifetimeEarnings = summary?.lifetimeEarnings ?? summary?.totalEarnings ?? (availableBalance + pendingEscrow + totalWithdrawn);
-
-  const canWithdraw = availableBalance >= 5000 && !pendingWithdrawalExists;
+  const availableBalance = summary?.availableBalance ?? summary?.available;
+  const pendingEscrow = summary?.pendingBalance ?? summary?.pendingEscrow;
+  const pendingWithdrawalAmount = summary?.pendingWithdrawalAmount ?? summary?.pendingWithdrawals ?? summary?.processingBalance;
+  const totalWithdrawn = summary?.totalWithdrawn ?? summary?.withdrawn;
+  const lifetimeEarnings = summary?.lifetimeEarnings ?? summary?.totalEarnings;
+  const canWithdraw = !loading && !walletError && availableBalance >= 5000 && !pendingWithdrawalExists;
+  const selectedAccount = bankAccounts.find(bank => bank.id === selectedBankId);
 
   const handleWithdrawSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const amountNum = parseFloat(withdrawAmount);
-    if (isNaN(amountNum) || amountNum < 5000) {
-      toast.error('Minimum withdrawal amount is ₦5,000');
+    if (withdrawalLock.current || !canWithdraw) return;
+    const amountNum = withdrawalAmount(withdrawAmount, 5000, availableBalance);
+    if (amountNum === null) {
+      toast.error('Enter an amount between ₦5,000 and your available balance, with up to two decimal places.');
       return;
     }
-    if (amountNum > availableBalance) {
-      toast.error(`Insufficient available balance. Available: ₦${availableBalance.toLocaleString()}`);
-      return;
-    }
-    if (!selectedBankId) {
+    if (!selectedAccount) {
       toast.error('Please select a bank account');
       return;
     }
 
+    withdrawalLock.current = true;
     setSubmittingWithdrawal(true);
     const toastId = toast.loading('Submitting withdrawal request...');
     try {
@@ -141,16 +162,18 @@ export default function VendorEarningsView() {
       });
 
       if (res?.success) {
-        toast.success(res?.message || 'Withdrawal request submitted successfully!', { id: toastId });
+        toast.success(['Withdrawal requested', res.data?.withdrawalReference, res.data?.estimatedProcessingTime]
+          .filter(Boolean).join(' · '), { id: toastId });
         setShowWithdrawModal(false);
         setWithdrawAmount('');
-        await loadEarnings();
       } else {
         toast.error(res?.message || 'Failed to request withdrawal', { id: toastId });
       }
     } catch (err: any) {
       toast.error(err?.message || 'Failed to submit withdrawal request', { id: toastId });
     } finally {
+      await loadEarnings();
+      withdrawalLock.current = false;
       setSubmittingWithdrawal(false);
     }
   };
@@ -170,6 +193,7 @@ export default function VendorEarningsView() {
 
         <div className="flex items-center gap-2">
           <button
+            disabled={loading || Boolean(walletError) || submittingWithdrawal}
             onClick={() => {
               if (!canWithdraw) {
                 if (pendingWithdrawalExists) {
@@ -179,6 +203,7 @@ export default function VendorEarningsView() {
                 }
                 return;
               }
+              setSelectedBankId((bankAccounts.find(bank => bank.isPrimary) ?? bankAccounts[0])?.id ?? '');
               setShowWithdrawModal(true);
             }}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm ${
@@ -201,6 +226,7 @@ export default function VendorEarningsView() {
         </div>
       </div>
 
+      {walletError && <p role="alert">{walletError}</p>}
       {/* Summary Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Available Balance */}
@@ -274,6 +300,8 @@ export default function VendorEarningsView() {
         </div>
       </div>
 
+      <button type="button" className="font-semibold" aria-expanded={manageAccounts} onClick={() => setManageAccounts(!manageAccounts)}>Manage payout accounts</button>
+      {manageAccounts && <VendorBankAccounts bankAccountsList={bankAccounts} setBankAccountsList={setBankAccounts} />}
       {/* Transaction Records Table Card */}
       <div className="bg-white border border-slate-200/70 rounded-2xl shadow-xs overflow-hidden">
         <div className="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -284,7 +312,7 @@ export default function VendorEarningsView() {
 
           {/* Status Filter Tabs (Includes Refunded) */}
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold text-slate-600 overflow-x-auto">
-            {(['all', 'pending', 'available', 'paid', 'refunded'] as EarningsStatusFilter[]).map((st) => (
+            {(['all', 'pending', 'available', 'withdrawn', 'refunded'] as EarningsStatusFilter[]).map((st) => (
               <button
                 key={st}
                 onClick={() => {
@@ -303,12 +331,20 @@ export default function VendorEarningsView() {
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-4 border-b px-6 py-3 text-xs">
+          <label>From <input type="date" value={startDate} max={endDate || undefined}
+            onChange={event => { setStartDate(event.target.value); setPage(1); }} /></label>
+          <label>Through <input type="date" value={endDate} min={startDate || undefined}
+            onChange={event => { setEndDate(event.target.value); setPage(1); }} /></label>
+        </div>
         {/* Ledger Table */}
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center gap-3">
             <div className="w-8 h-8 border-3 border-brand-200 border-t-[#228b22] rounded-full animate-spin" />
             <p className="text-xs font-bold text-slate-400">Loading itemized earnings...</p>
           </div>
+        ) : earningsError ? (
+          <p role="alert" className="p-6">Could not load earnings history. <button onClick={loadEarnings}>Retry</button></p>
         ) : earningsList.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -359,7 +395,7 @@ export default function VendorEarningsView() {
                         {fmt(net)}
                       </td>
                       <td className="px-6 py-4 text-center">
-                        <span className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
+                        <span className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 ek-plain-label border ${
                           status === 'paid' || status === 'available' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                           status === 'pending' ? 'bg-amber-50 text-amber-700 border-amber-200' :
                           status === 'refunded' ? 'bg-rose-50 text-rose-700 border-rose-200' :
@@ -404,6 +440,29 @@ export default function VendorEarningsView() {
         )}
       </div>
 
+      <section className="bg-white border rounded-2xl p-6 space-y-3">
+        <h3 className="font-bold">Withdrawal history</h3>
+        <label>Status <select value={withdrawalStatus} onChange={event => { setWithdrawalStatus(event.target.value); setWithdrawalPage(1); }}>
+          <option value="">All</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="failed">Failed</option>
+        </select></label>
+        {historyError && <p role="alert">{historyError} <button onClick={loadEarnings}>Retry</button></p>}
+        {!loading && !historyError && !withdrawalsList.length && <p>No withdrawals for this status.</p>}
+        {withdrawalsList.map(row => {
+          const destination = bankAccounts.find(bank => bank.id === row.bankAccount);
+          return <div key={row.id} className="border-t py-3">
+            <strong>{fmt(row.amount)} · {row.status}</strong>
+            <p>{destination ? destination.bankName + ' ••••' + destination.accountNumber.slice(-4) : 'Bank account unavailable'}</p>
+            <p>{row.reference} · {new Date(row.requestedAt).toLocaleDateString()}</p>
+            {row.failureReason && <p>Reason: {row.failureReason}</p>}
+          </div>;
+        })}
+        {withdrawalPages > 1 && <div className="flex gap-4">
+          <button disabled={loading || withdrawalPage <= 1} onClick={() => setWithdrawalPage(withdrawalPage - 1)}>Previous</button>
+          <span>{withdrawalPage} / {withdrawalPages}</span>
+          <button disabled={loading || withdrawalPage >= withdrawalPages} onClick={() => setWithdrawalPage(withdrawalPage + 1)}>Next</button>
+        </div>}
+      </section>
+
       {/* REQUEST WITHDRAWAL MODAL */}
       {showWithdrawModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
@@ -432,6 +491,7 @@ export default function VendorEarningsView() {
                 <input
                   type="number"
                   min={5000}
+                  step="0.01"
                   max={availableBalance}
                   required
                   value={withdrawAmount}
@@ -439,18 +499,19 @@ export default function VendorEarningsView() {
                   placeholder="e.g. 25000 (Min ₦5,000)"
                   className="w-full px-4 py-2.5 text-xs font-bold border border-slate-200 rounded-xl outline-none focus:border-[#228b22] focus:ring-2 focus:ring-brand-100"
                 />
-                <p className="text-[10px] text-slate-400 font-medium mt-1">Minimum amount is ₦5,000. Maximum is ₦{availableBalance.toLocaleString()}.</p>
+                <p className="text-[10px] text-slate-400 font-medium mt-1">Minimum amount is ₦5,000. Available balance: {fmt(availableBalance)}.</p>
               </div>
 
               <div>
                 <label className="text-xs font-bold text-slate-600 block mb-1">Destination Bank Account *</label>
                 {bankAccounts.length > 0 ? (
                   <select
-                    value={selectedBankId}
+                    value={selectedAccount?.id ?? ''}
                     onChange={(e) => setSelectedBankId(e.target.value)}
                     required
                     className="w-full px-4 py-2.5 text-xs font-semibold border border-slate-200 rounded-xl outline-none focus:border-[#228b22]"
                   >
+                    <option value="" disabled>Select a payout account</option>
                     {bankAccounts.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.bankName} ••••{(b.accountNumber || '').slice(-4)} ({b.accountName}) {b.isPrimary ? '[Primary]' : ''}
@@ -464,10 +525,6 @@ export default function VendorEarningsView() {
                 )}
               </div>
 
-              <div className="p-3 bg-slate-50 rounded-xl text-[11px] text-slate-500 leading-relaxed font-medium">
-                ⏱️ Estimated Processing Time: <strong className="text-slate-700">24-48 business hours</strong> after admin approval.
-              </div>
-
               <div className="pt-2 flex justify-end gap-2 border-t">
                 <button
                   type="button"
@@ -478,7 +535,7 @@ export default function VendorEarningsView() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingWithdrawal || bankAccounts.length === 0}
+                  disabled={submittingWithdrawal || !canWithdraw || !selectedAccount}
                   className="px-5 py-2 bg-[#183d27] text-white text-xs font-bold rounded-xl hover:opacity-90 disabled:opacity-50"
                 >
                   {submittingWithdrawal ? 'Submitting...' : 'Confirm Withdrawal'}

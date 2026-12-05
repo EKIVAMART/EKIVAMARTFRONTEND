@@ -54,9 +54,8 @@ export default function CartNoteModal() {
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 overflow-hidden border border-purple-100 z-10"
         >
-          {/* Decorative background gradient glow */}
-          <div className="absolute -top-10 -right-10 w-32 h-32 bg-purple-200/50 rounded-full blur-2xl" />
-          <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-fuchsia-200/50 rounded-full blur-2xl" />
+
+
 
           {/* Close button */}
           <button

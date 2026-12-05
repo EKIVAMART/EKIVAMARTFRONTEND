@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { authApi } from '@/lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export type SuperAdminTab = 'dashboard' | 'products' | 'vendors' | 'orders' | 'admins' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'engagement' | 'specialists' | 'deliveryRoutes';
+export type SuperAdminTab = 'ambassadors' | 'dashboard' | 'products' | 'vendors' | 'orders' | 'admins' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'engagement' | 'specialists' | 'deliveryRoutes';
 
 interface SidebarProps {
   activeTab: SuperAdminTab | string;
@@ -95,6 +95,12 @@ export default function Sidebar({ activeTab, setActiveTab, isOpen, onClose }: Si
             label="Users"
             active={activeTab === 'users'}
             onClick={() => { setActiveTab('users'); onClose?.(); }}
+          />
+          <SidebarLink
+            icon={<Users size={20} />}
+            label="Ambassadors"
+            active={activeTab === 'ambassadors'}
+            onClick={() => { setActiveTab('ambassadors'); onClose?.(); }}
           />
           <SidebarLink
             icon={<Clock size={20} />}

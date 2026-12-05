@@ -390,8 +390,8 @@ export const ekivaMartSupportData: SupportTopic[] = [
         id: "48",
         slug: "what-payment-options-are-available",
         title: "What payment options are available?",
-        content: `# What payment options are available?\n\nEkivaMart supports:\n- Card payments (Visa, Mastercard, Verve)\n- Bank transfers\n- Wallet balance\n- Cash on Delivery (available in select cities)\n- Korapay secure gateway\n\nAll payments are encrypted and secure.`,
-        lastUpdated: "April 06, 2026"
+        content: `# What payment options are available?\n\nChoose card or bank transfer on the hosted Korapay checkout page. You can check payment status in My Orders.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "49",
@@ -530,8 +530,8 @@ export const ekivaMartSupportData: SupportTopic[] = [
         id: "65",
         slug: "what-payment-methods-does-ekivamart-accept",
         title: "What payment methods does EkivaMart accept?",
-        content: `# What payment methods does EkivaMart accept?\n\nEkivaMart supports secure payments through:\n- Debit/Credit Cards (Visa, Mastercard, Verve)\n- Bank Account transfers via Korapay\n- Mobile Money / USSD\n- Wallet balance\n- Cash on Delivery (in selected cities)\n\nAll transactions are protected with industry-standard encryption.`,
-        lastUpdated: "April 06, 2026"
+        content: `# What payment methods does EkivaMart accept?\n\nPay by card or bank transfer using the options on the Korapay checkout page.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "66",
@@ -551,64 +551,64 @@ export const ekivaMartSupportData: SupportTopic[] = [
         id: "68",
         slug: "how-to-request-a-refund",
         title: "How to request a refund",
-        content: `# How to request a refund\n\n1. Go to **My Orders** and select the order.\n2. Tap **Request Refund** or **Report Issue**.\n3. Choose the reason (wrong item, damaged, not as described, etc.).\n4. Upload clear photos as evidence.\n5. Submit the request.\n\nRefunds are reviewed within 48 hours.`,
-        lastUpdated: "April 06, 2026"
+        content: `# How to request a refund\n\nOpen the order in My Orders, select Request refund, enter your reason and submit. The order shows the status of your request.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "69",
         slug: "when-will-my-refund-be-processed",
         title: "When will my refund be processed?",
-        content: `# When will my refund be processed?\n\n- Card refunds: 3–7 business days\n- Bank transfer refunds: 2–5 business days\n- Wallet refunds: Usually instant or within 24 hours\n\nYou will receive a notification once the refund is initiated.`,
-        lastUpdated: "April 06, 2026"
+        content: `# When will my refund be processed?\n\nApproved means staff accepted your request. Processed means staff sent the money. Your bank may take several days to credit it.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "70",
         slug: "how-long-do-refunds-take-to-appear",
         title: "How long do refunds take to appear in my account?",
-        content: `# How long do refunds take to appear in my account?\n\nRefund timelines depend on your payment method:\n- Wallet: Immediate\n- Card: 3–10 business days (depending on your bank)\n- Bank transfer: 2–7 business days\n\nPlease check with your bank if it takes longer than expected.`,
-        lastUpdated: "April 06, 2026"
+        content: `# How long do refunds take to appear in my account?\n\nOnce your order shows Processed, the money has been sent. It can take several days to reach your bank. Contact support with the order number if you need an update.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "71",
         slug: "how-do-vendor-payouts-work",
         title: "How do vendor payouts work?",
-        content: `# How do vendor payouts work?\n\nAfter a successful delivery and refund window (usually 7 days), the amount (minus commission) is transferred to your linked bank account.\n\nPayouts are processed twice a week (Mondays and Thursdays). You can track payout history in your Seller Dashboard.`,
-        lastUpdated: "April 06, 2026"
+        content: `# How do vendor payouts work?\n\nOpen vendor earnings, choose a verified bank account and request a withdrawal from your available balance. Staff send the transfer and record the result. You can follow the request in Withdrawal history.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "72",
         slug: "minimum-payout-threshold-for-sellers",
         title: "Minimum payout threshold for sellers",
-        content: `# Minimum payout threshold for sellers\n\nThe minimum amount for automatic payout is ₦5,000.\n\nAny balance below ₦5,000 will remain in your wallet until it reaches the threshold or you request a manual payout.`,
-        lastUpdated: "April 06, 2026"
+        content: `# Minimum payout threshold for sellers\n\nYou can request ₦5,000 or more, up to your available balance. You can have one pending request at a time.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "73",
         slug: "why-is-my-payout-delayed",
         title: "Why is my payout delayed?",
-        content: `# Why is my payout delayed?\n\nPossible reasons:\n- Pending deliveries still in refund window\n- High number of open disputes\n- Bank account verification issues\n- Public holidays or weekends\n\nYou can check payout status in Seller Dashboard → Payouts.`,
-        lastUpdated: "April 06, 2026"
+        content: `# Why is my payout delayed?\n\nOpen Withdrawal history to check the request. Pending means the transfer is awaiting processing. If it failed, the history shows the reason. Contact support with the withdrawal reference for an update.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "74",
         slug: "how-to-add-or-change-payout-bank-account",
         title: "How to add or change my payout bank account",
-        content: `# How to add or change my payout bank account\n\n1. Go to Seller Dashboard → **Payout Settings**.\n2. Tap **Manage Bank Account**.\n3. Enter new account details.\n4. Verify with OTP.\n\nChanges usually take effect within 24 hours.`,
-        lastUpdated: "April 06, 2026"
+        content: `# How to add or change my payout bank account\n\nOpen Manage payout accounts in vendor earnings. Select your bank and enter your 10-digit account number. Verify the account holder, then confirm and save.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "75",
         slug: "can-i-pay-with-cash-on-delivery",
         title: "Can I pay with cash on delivery?",
-        content: `# Can I pay with cash on delivery?\n\nYes, Cash on Delivery (COD) is available in selected major cities and towns.\n\nThis option appears at checkout when available for your delivery address. A small service fee may apply for COD orders.`,
-        lastUpdated: "April 06, 2026"
+        content: `# Can I pay with cash on delivery?\n\nCheckout takes payment online. Choose card or bank transfer on the hosted Korapay page.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "76",
         slug: "how-to-use-wallet-balance",
         title: "How to use wallet balance",
-        content: `# How to use wallet balance\n\nYour EkivaMart Wallet holds refunds and promotional credits.\n\nAt checkout, your wallet balance is automatically applied first. You can also manually add money to your wallet from the Profile section.`,
-        lastUpdated: "April 06, 2026"
+        content: `# How to use wallet balance\n\nCustomer checkout accepts card and bank transfer through Korapay. Vendor and ambassador balances are available in their respective earnings screens.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "77",
@@ -621,8 +621,8 @@ export const ekivaMartSupportData: SupportTopic[] = [
         id: "78",
         slug: "transaction-fees-explained",
         title: "Transaction fees explained",
-        content: `# Transaction fees explained\n\n- Platform commission: 8–15% (paid by seller)\n- Payment gateway fee: Usually 1.5% + ₦100 (included in total at checkout)\n- Cash on Delivery fee: Small additional charge (shown at checkout)\n\nBuyers only see the final amount with all fees included.`,
-        lastUpdated: "April 06, 2026"
+        content: `# Transaction fees explained\n\nReview the amount shown in the order summary before opening Korapay. For a question about a charge, contact support with your order number and payment reference.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "79",
@@ -635,8 +635,8 @@ export const ekivaMartSupportData: SupportTopic[] = [
         id: "80",
         slug: "can-i-get-an-instant-refund",
         title: "Can I get an instant refund?",
-        content: `# Can I get an instant refund?\n\nInstant refunds are available when:\n- You paid using EkivaMart Wallet\n- The seller agrees to an immediate refund\n- The order was cancelled before shipping\n\nFor card payments, refunds follow standard bank processing times.`,
-        lastUpdated: "April 06, 2026"
+        content: `# Can I get an instant refund?\n\nStaff review each request and send approved refunds manually. You can follow the request in My Orders.`,
+        lastUpdated: "December 03, 2026"
       }
     ]
   },
@@ -789,8 +789,8 @@ export const ekivaMartSupportData: SupportTopic[] = [
         id: "99",
         slug: "return-approved-but-no-refund-yet",
         title: "Return approved but I haven’t received refund",
-        content: `# Return approved but I haven’t received refund\n\nOnce the returned item reaches the seller and is inspected:\n- Refund is usually processed within 48 hours.\n- Card refunds take 3–7 business days to reflect.\n- Wallet refunds are faster.\n\nYou can track the refund status in the order details.`,
-        lastUpdated: "April 06, 2026"
+        content: `# Return approved but I haven’t received refund\n\nApproved means your request was accepted. Processed means staff sent the refund. Allow several days for it to reach your bank.`,
+        lastUpdated: "December 03, 2026"
       },
       {
         id: "100",

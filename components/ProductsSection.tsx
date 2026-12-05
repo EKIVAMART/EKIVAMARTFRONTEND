@@ -50,8 +50,8 @@ const EmptyState = ({ category }: { category: string }) => (
       <span className="font-semibold text-[#228b22]">{category}</span> collection
       at the moment.
     </p>
-    <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#eff4e9] to-[#f5eeff] rounded-full border border-purple-100">
-      <Sparkles size={14} className="text-purple-500 animate-pulse" />
+    <div className="inline-flex items-center gap-2 ek-plain-label">
+      <Sparkles size={14} className="text-purple-500" />
       <span className="text-[10px] font-bold text-[#1c711c] uppercase tracking-wider">New Stock Arriving Daily!</span>
     </div>
   </div>
@@ -444,7 +444,7 @@ export default function ProductsSection() {
                 <button
                   key={category}
                   onClick={() => setActiveCategory(category)}
-                  className={`flex-shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase transition-all duration-200 border ${activeCategory === category
+                  className={`flex-shrink-0 px-4 py-1.5 rounded-md text-xs font-semibold tracking-wide uppercase transition-all duration-200 border ${activeCategory === category
                       ? 'bg-gradient-to-r from-[#228b22] to-[#1c711c] text-white border-transparent shadow-md shadow-purple-500/30'
                       : 'bg-white text-gray-500 border-gray-200 hover:border-[#228b22] hover:text-[#228b22]'
                     }`}

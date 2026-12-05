@@ -40,3 +40,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ### Component credits
 
 The support orb, notification bell, verification-code input, policy navigation rail, and password eye use [Rare UI](https://rareui.com) by Swami Malode, adapted for EkivaMart. Password feedback and toast styling also draw on its patterns. Source notices and [license terms](THIRD_PARTY_NOTICES/rare-ui-LICENSE.txt) are included in this project.
+
+## Ambassador signup links
+
+The storefront handles `/signup?referralCode=…` for shoppers opening an ambassador link in a browser. To enable the same link in the signed mobile apps, set `EKIVAMART_APPLE_APP_ID_PREFIX` to the release app’s Apple application identifier prefix and `EKIVAMART_ANDROID_SHA256_FINGERPRINTS` to the comma-separated SHA-256 fingerprints of the distributed Android signing certificates. The domain serves both association documents under `/.well-known/` once their respective values are configured. Serve them directly over HTTPS on each referral hostname.

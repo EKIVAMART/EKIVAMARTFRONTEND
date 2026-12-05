@@ -1,15 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { CategoryImage, FEATURED_CHIPS } from './CategoryDropdown';
-import { useState, useEffect } from 'react';
+import { CategoryImage, FEATURED_CHIPS, type NavigationCategory } from './CategoryDropdown';
+import { useState } from 'react';
+import { useNavigationChildren } from '@/lib/use-navigation-children';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { logout } from '@/lib/features/auth/authSlice';
 import { authApi } from '@/lib/api';
 import { LayoutGrid, LogOut, User } from '@/components/ui/platform-icons';
 
 interface MobileCategorySidebarProps {
-  categories: any[];
+  categories: NavigationCategory[];
   open: boolean;
   onClose: () => void;
   onOpenLogin: () => void;
@@ -26,6 +27,7 @@ export default function MobileCategorySidebar({
   const [activeSlug, setActiveSlug] = useState<string>(FEATURED_SLUG);
   const activeCategory = categories.find((c) => c.slug === activeSlug);
 
+  const children = useNavigationChildren(open ? activeCategory : undefined);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
@@ -115,7 +117,7 @@ export default function MobileCategorySidebar({
                 <Link
                   href="/categories/shop"
                   onClick={onClose}
-                  className="block mb-3 rounded-full bg-brand-600 text-white text-center text-xs font-bold py-1.5 px-3 hover:bg-brand-700 transition-all"
+                  className="inline-flex min-h-10 items-center px-2 py-1.5 text-sm font-medium text-brand-800 underline-offset-4 hover:underline focus-visible:underline"
                 >
                   All Products
                 </Link>
@@ -126,7 +128,7 @@ export default function MobileCategorySidebar({
                       key={chip.name}
                       href={chip.href}
                       onClick={onClose}
-                      className="rounded-full bg-white border border-neutral-200 hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition-all"
+                      className="inline-flex min-h-10 items-center px-2 py-1.5 text-sm font-medium text-brand-800 underline-offset-4 hover:underline focus-visible:underline"
                     >
                       {chip.name}
                     </Link>
@@ -138,26 +140,26 @@ export default function MobileCategorySidebar({
                 <Link
                   href={`/categories/${activeCategory?.slug}`}
                   onClick={onClose}
-                  className="block mb-3 rounded-full bg-brand-600 text-white text-center text-xs font-bold py-1.5 px-3 hover:bg-brand-700 transition-all"
+                  className="inline-flex min-h-10 items-center px-2 py-1.5 text-sm font-medium text-brand-800 underline-offset-4 hover:underline focus-visible:underline"
                 >
                   All {activeCategory?.name}
                 </Link>
 
-                {activeCategory?.subcategories && activeCategory.subcategories.length > 0 ? (
+                {activeCategory && children.items.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
-                    {activeCategory.subcategories.map((sub: any) => (
+                    {children.items.map((sub) => (
                       <Link
                         key={sub.id}
                         href={`/categories/${activeCategory.slug}?subcategory=${sub.slug}`}
                         onClick={onClose}
-                        className="rounded-full bg-white border border-neutral-200 hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition-all"
+                        className="inline-flex min-h-10 items-center px-2 py-1.5 text-sm font-medium text-brand-800 underline-offset-4 hover:underline focus-visible:underline"
                       >
                         {sub.name}
                       </Link>
                     ))}
                   </div>
                 ) : (
-                  <span className="text-xs text-neutral-400 italic">No subcategories</span>
+                  <span className="text-xs text-neutral-400 italic">{children.message}</span>
                 )}
               </div>
             )}

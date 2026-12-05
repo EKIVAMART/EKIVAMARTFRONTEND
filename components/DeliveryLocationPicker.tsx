@@ -10,7 +10,6 @@ import {
 } from '@headlessui/react';
 import {
   Check,
-  ChevronDown,
   Loader2,
   MapPin,
   Send,
@@ -427,7 +426,7 @@ export function DeliveryLocationPicker({
                 aria-label={title}
                 required
                 disabled={!options?.length}
-                className={`${fieldBase} appearance-none pl-3 pr-8`}
+                className={`${fieldBase} pl-3 pr-8`}
                 value={value[key]}
                 onChange={(e) =>
                   onChange({
@@ -443,11 +442,6 @@ export function DeliveryLocationPicker({
                   <option key={s}>{s}</option>
                 ))}
               </select>
-              <ChevronDown
-                aria-hidden="true"
-                size={16}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-900"
-              />
             </span>
           </label>
         ))}

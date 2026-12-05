@@ -32,7 +32,7 @@ export function catalogRows(response: Awaited<ReturnType<typeof productApi.getAl
   if (!Array.isArray(rows)) throw new Error('Invalid catalogue response');
   return rows;
 }
-export const getCategories = () => cachedRequest('categories', async () => catalogRows(await categoryApi.getCategories({ limit: 100 })));
+export const getCategories = () => cachedRequest('categories', async () => catalogRows(await categoryApi.getCategories({ limit: 100 }, true)));
 export const getProducts = (offers = false, page = 1, limit = offers ? 10 : 20) => cachedRequest(
   `products:${offers}:${page}:${limit}`,
   async () => catalogRows(await productApi.getAllProducts({ status: 'active', limit, page, sortBy: offers ? 'discount' : 'createdAt', sortOrder: 'desc', skipAuth: true, ...(offers ? { minDiscount: 1 } : {}) }))

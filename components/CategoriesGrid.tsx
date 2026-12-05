@@ -33,7 +33,7 @@ const CategoriesGrid = () => {
     let isMounted = true;
     const fetchCats = async () => {
       try {
-        const res = await categoryApi.getCategories({ limit: 100 });
+        const res = await categoryApi.getCategories({ limit: 100 }, true);
         let data: any[] = [];
         if (res?.data && Array.isArray(res.data)) {
           data = res.data;
@@ -59,7 +59,7 @@ const CategoriesGrid = () => {
               id: item.id || item._id || slug,
               name: displayName || name,
               slug,
-              image: displayName ? `/images/departments/${slug}.webp` : item.imageUrl || item.image,
+              image: displayName ? `/images/category-collages/${slug}.webp` : item.imageUrl || item.image,
             };
           });
 

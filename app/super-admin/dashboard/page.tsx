@@ -6,6 +6,8 @@ import { useDashboardConfirmation } from '@/components/admin/useDashboardConfirm
 import React, { useCallback, useEffect, useState, useMemo, Suspense } from 'react';
 import Sidebar from '@/components/super-admin/Sidebar';
 import DashboardView from '@/components/super-admin/DashboardView';
+import { adminProductUpdate } from '@/lib/vendor-product-pricing';
+import AdminProgramme from '@/components/ambassador/AdminProgramme';
 import NotificationsView from '@/components/notifications/NotificationsView';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -116,6 +118,8 @@ type ProductRecord = {
   description?: string;
   brand?: string;
   sku?: string;
+  vendorPrice?: number;
+  additionalPrice?: number;
   price?: number | { amount?: number };
   compareAtPrice?: number | { amount?: number };
   costPerItem?: number | { amount?: number };
@@ -392,6 +396,8 @@ const normalizeProduct = (product: unknown): AdminProduct | null => {
     brand: record.brand || '',
     sku: record.sku || '',
     price,
+    vendorPrice: record.vendorPrice,
+    additionalPrice: record.additionalPrice,
     compareAtPrice,
     costPerItem: getMoneyAmount(record.costPerItem),
     category: getCategoryName(record.category),
@@ -681,7 +687,7 @@ function AdminPageContent() {
   const paramOrderId = searchParams ? searchParams.get('orderId') : null;
 
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'products' | 'vendors' | 'orders' | 'admins' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'engagement' | 'specialists' | 'deliveryRoutes'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'ambassadors' | 'dashboard' | 'products' | 'vendors' | 'orders' | 'admins' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'engagement' | 'specialists' | 'deliveryRoutes'>('dashboard');
 
   // Delivery routes hero search (shared with DeliveryRoutesManagement)
 
@@ -1493,9 +1499,11 @@ function AdminPageContent() {
         throw new Error(message);
       }
 
+      const payload = buildProductPayload(productFormData, categories);
+      const existing = editingItem && 'price' in editingItem ? editingItem : null;
       const response = formData.id
-        ? await productApi.updateProduct(formData.id, buildProductPayload(productFormData, categories))
-        : await productApi.createProduct(buildProductPayload(productFormData, categories));
+        ? await productApi.updateProduct(formData.id, adminProductUpdate(payload, existing))
+        : await productApi.createProduct(payload);
       const savedProduct = normalizeProduct(response?.data);
 
       if (savedProduct) {
@@ -1921,6 +1929,8 @@ function AdminPageContent() {
 
         {activeTab === 'dashboard' ? (
           <DashboardView onNavigate={(tab: string) => handleTabChange(tab)} />
+        ) : activeTab === 'ambassadors' ? (
+          <AdminProgramme />
         ) : activeTab === 'notifications' ? (
           <NotificationsView />
         ) : activeTab === 'engagement' ? (
@@ -2210,6 +2220,7 @@ function AdminPageContent() {
         />
 
         <OrderDetailsModal
+          canReviewRefunds={hasSuperAdminRole}
           isOpen={isModalOpen && activeTab === 'orders'}
           onClose={handleCloseOrderModal}
           order={editingItem}

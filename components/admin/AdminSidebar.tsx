@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { authApi } from '@/lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export type AdminTab = 'dashboard' | 'products' | 'vendors' | 'orders' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'specialists';
+export type AdminTab = 'ambassadors' | 'dashboard' | 'products' | 'vendors' | 'orders' | 'users' | 'waitlist' | 'taxes' | 'notifications' | 'blog' | 'specialists';
 
 interface AdminSidebarProps {
   activeTab: AdminTab | string;
@@ -89,6 +89,12 @@ export default function AdminSidebar({ activeTab, setActiveTab, isOpen, onClose 
             label="Users"
             active={activeTab === 'users'}
             onClick={() => { setActiveTab('users'); onClose?.(); }}
+          />
+          <SidebarLink
+            icon={<Users size={20} />}
+            label="Ambassadors"
+            active={activeTab === 'ambassadors'}
+            onClick={() => { setActiveTab('ambassadors'); onClose?.(); }}
           />
           <SidebarLink
             icon={<Clock size={20} />}

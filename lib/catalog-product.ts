@@ -5,6 +5,7 @@ export type RawCatalogProduct = Parameters<typeof mapProduct>[0];
 export type CatalogItem = ReturnType<typeof mapProduct> & {
   categoryKey: string;
   categoryName: string;
+  isInStock: boolean;
   sold: number;
   added: number;
   featured: boolean;
@@ -13,8 +14,15 @@ export type CatalogItem = ReturnType<typeof mapProduct> & {
 };
 
 export function mapCatalogProduct(raw: RawCatalogProduct, categoryName = ''): CatalogItem {
+  const product = mapProduct(raw);
+  const compare = product.compareAtPrice;
+  const discount = compare && compare > product.price
+    ? Math.round((compare - product.price) * 100 / compare) : undefined;
+  const inStock = raw.stock?.isInStock ?? raw.isInStock ?? raw.inStock;
   return {
-    ...mapProduct(raw),
+    ...product,
+    discountPercent: discount,
+    isInStock: typeof inStock === 'boolean' ? inStock : Number(raw.stock?.quantity ?? raw.stock ?? 0) > 0,
     categoryKey: String(
       raw.categoryId ??
         raw.category?.id ??

@@ -25,7 +25,7 @@ interface SectionData {
 }
 
 const Pill = ({ text }: { text: string }) => (
-  <span className="inline-flex items-center gap-1.5 bg-[#f5f7f3] border border-[#e2e7e1] text-[#228b22] text-xs font-semibold px-3 py-1.5 rounded-full">
+  <span className="inline-flex items-center gap-1.5 text-[#228b22] text-xs font-semibold ek-plain-label">
     {text}
   </span>
 );

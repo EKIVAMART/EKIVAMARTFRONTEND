@@ -3,17 +3,18 @@
 import ShoppingNavLink from './ShoppingNavLink';
 import { UserRound, Menu, Search } from '@/components/ui/platform-icons';
 import Image from 'next/image';
+import { festiveSeason } from '@/lib/seasonal-theme';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { useAppSelector, useCartCount } from '@/lib/hooks';
-import CategoryDropdown from './CategoryDropdown';
+import CategoryDropdown, { type NavigationCategory } from './CategoryDropdown';
 import MarketplaceNav from './MarketplaceNav';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import CategoryIcon from '@/components/ui/CategoryIcon';
 
 interface DesktopNavbarProps {
-  categories: any[];
+  categories: NavigationCategory[];
   onOpenLogin: () => void;
   onOpenProfile: () => void;
 }
@@ -51,9 +52,9 @@ export default function DesktopNavbar({ categories, onOpenLogin, onOpenProfile }
       <div className="border-b border-neutral-100 w-full bg-white">
         <div className="w-full px-4 md:px-12 flex justify-between items-center gap-6 py-3.5 mx-auto">
           {/* Logo */}
-          <Link href="/" className="flex shrink-0 items-center">
+          <Link href="/" className="season-logo flex shrink-0 items-center">
             <Image
-              src="/brand/ekivamart-logo.svg"
+              src={festiveSeason ? "/seasonal/storefront-logo.svg" : "/brand/ekivamart-logo.svg"}
               alt="EkivaMart"
               width={120}
               height={40}
@@ -64,7 +65,7 @@ export default function DesktopNavbar({ categories, onOpenLogin, onOpenProfile }
 
           {/* Search bar — clean border line, no shadow, no inner division line */}
           <div
-            className={`flex w-[40%] items-center overflow-hidden rounded-full border bg-white transition-all duration-200 ${
+            className={`flex w-[40%] items-center overflow-hidden rounded-md border bg-white transition-all duration-200 ${
               searchFocused ? '!border-brand-600' : 'border-neutral-300 hover:border-brand-300'
             }`}
           >
@@ -129,10 +130,12 @@ export default function DesktopNavbar({ categories, onOpenLogin, onOpenProfile }
 
       {/* ── Row 3: categories strip ── */}
       <div className="border-b border-neutral-100 w-full bg-white">
-        <div className="w-full px-4 md:px-12 flex items-center py-2 text-sm text-neutral-700 relative mx-auto">
+        <div className="ek-category-strip w-full flex items-center py-2 text-sm text-neutral-700 relative mx-auto">
           {/* Categories dropdown button */}
-          <div className="relative shrink-0">
+          <div className="shrink-0">
             <button
+              aria-expanded={categoriesOpen}
+              aria-controls="ek-category-menu"
               ref={catBtnRef}
               type="button"
               onClick={() => setCategoriesOpen((v) => !v)}

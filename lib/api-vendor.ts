@@ -981,49 +981,11 @@ export const vendorApi = {
    * Saves a bank account for payouts
    */
   async addBankAccount(data: {
-    accountName: string;
     accountNumber: string;
     bankName: string;
     bankCode: string;
     accountType: 'savings' | 'current';
   }): Promise<ApiResponse<VendorBankAccount>> {
-    if (USE_MOCK_VENDOR_API) {
-      const { status, draft } = getInitialMockData();
-
-      const isPrimary = draft.bankAccounts.length === 0;
-
-      const newAccount: VendorBankAccount = {
-        id: `bank-${Math.random().toString(36).substring(7)}`,
-        accountName: data.accountName,
-        accountNumber: `••••••${data.accountNumber.slice(-4)}`,
-        bankName: data.bankName,
-        bankCode: data.bankCode,
-        accountType: data.accountType,
-        isPrimary,
-        isVerified: false,
-      };
-
-      const newAccounts = [...draft.bankAccounts, newAccount];
-
-      const newDraft: VendorApplicationDraft = {
-        ...draft,
-        bankAccounts: newAccounts,
-      };
-
-      const newStatus: VendorApplicationStatus = {
-        ...status,
-        bankAccountsCount: newAccounts.length,
-        lastUpdatedAt: new Date().toISOString(),
-      };
-
-      saveMockData(newStatus, newDraft);
-
-      return {
-        success: true,
-        message: 'Bank account added successfully',
-        data: newAccount,
-      };
-    }
     const response = await axiosInstance.post<ApiResponse<VendorBankAccount>>(
       '/vendor/application/bank-accounts',
       data
@@ -1438,6 +1400,9 @@ export interface AdminVendorAuditLogEntry {
 }
 
 export interface AdminWithdrawal {
+  bankName?: string;
+  accountNumber?: string;
+  accountName?: string;
   id: string;
   vendorId: string;
   vendorStoreName?: string;
@@ -2723,7 +2688,7 @@ export const adminVendorApi = {
       limit?: number;
       isSuperAdmin?: boolean;
     } = {}
-  ): Promise<ApiResponse<{ withdrawals: AdminWithdrawal[]; total: number }>> {
+  ): Promise<ApiResponse<{ withdrawals: AdminWithdrawal[]; total?: number; pagination?: {total: number; totalPages: number} }>> {
     if (USE_MOCK_VENDOR_API) {
       const { withdrawals } = getInitialAdminMockData();
       let filtered = [...withdrawals];

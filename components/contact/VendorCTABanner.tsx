@@ -8,8 +8,8 @@ export default function VendorCTABanner() {
     <FadeInSection type="zoom" delay={0.15}>
       <div className="relative overflow-hidden rounded-3xl border border-[#bfd4bc]">
         <div className="absolute inset-0 bg-gradient-to-br from-[#203c29] via-[#203c29] to-[#228b22]" />
-        <div className="absolute -top-24 -right-16 w-72 h-72 rounded-full bg-[#1c711c] opacity-20 blur-[80px] pointer-events-none" />
-        <div className="absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-[#bfd4bc] opacity-10 blur-[60px] pointer-events-none" />
+
+
         <div
           className="absolute inset-0 opacity-[0.03] pointer-events-none"
           style={{ backgroundImage: 'repeating-linear-gradient(135deg, white 0px, white 1px, transparent 1px, transparent 32px)' }}
@@ -30,13 +30,13 @@ export default function VendorCTABanner() {
           <div className="flex-shrink-0 flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
             <Link
               href="/support/topics/becoming-a-vendor"
-              className="inline-flex items-center justify-center gap-2 bg-white text-[#286537] font-extrabold text-sm px-6 py-3.5 rounded-full hover:bg-[#e3ebdf] hover:scale-105 active:scale-95 transition-all shadow-lg whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 bg-white text-[#286537] font-extrabold text-sm px-6 py-3.5 rounded-md hover:bg-[#e3ebdf] hover:scale-105 active:scale-95 transition-all shadow-lg whitespace-nowrap"
             >
               Start Selling <ArrowRight size={15} />
             </Link>
             <Link
               href="/support"
-              className="inline-flex items-center justify-center gap-2 bg-white/10 border border-white/25 text-white font-bold text-sm px-6 py-3.5 rounded-full hover:bg-white/20 transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 bg-white/10 border border-white/25 text-white font-bold text-sm px-6 py-3.5 rounded-md hover:bg-white/20 transition-colors whitespace-nowrap"
             >
               Learn More
             </Link>

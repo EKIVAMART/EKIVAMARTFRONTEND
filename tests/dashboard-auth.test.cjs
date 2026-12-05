@@ -75,7 +75,7 @@ function setup(initialTokens, respond) {
   };
 }
 
-const refreshed = { accessToken: 'new-access', refreshToken: 'new-refresh' };
+const refreshed = { accessToken: 'new-access', refreshToken: 'new-refresh', sessionId: 'new-session' };
 
 test('the vendor list sends only the access token to the protected endpoint', async () => {
   const { adminVendorApi, requests } = setup(
@@ -106,59 +106,48 @@ test('the vendor list stays local when the session has no tokens', async () => {
   assert.deepEqual(requests, []);
 });
 
-test('logout sends the current refresh token alongside an expired access token', async () => {
+test('logout retries an expired bearer with the rotated session ID', async () => {
   const { authApi, requests } = setup(
-    { accessToken: 'expired-access', refreshToken: 'existing-refresh' },
-    () => ({ data: { success: true } })
-  );
-  await authApi.logoutCurrentSession();
-  assert.deepEqual(requests, [{
-    method: 'post',
-    url: '/auth/logout',
-    authorization: 'Bearer expired-access',
-    body: { refreshToken: 'existing-refresh' },
-  }]);
-});
-
-test('logout can revoke the current session using only the refresh token', async () => {
-  const { authApi, requests } = setup(
-    { refreshToken: 'existing-refresh' },
-    () => ({ data: { success: true } })
-  );
-  await authApi.logoutCurrentSession();
-  assert.deepEqual(requests, [{
-    method: 'post',
-    url: '/auth/logout',
-    authorization: undefined,
-    body: { refreshToken: 'existing-refresh' },
-  }]);
-});
-
-test('logout waits for a pending refresh before sending the rotated token', async () => {
-  let notifyRefresh;
-  let releaseRefresh;
-  const refreshStarted = new Promise((resolve) => { notifyRefresh = resolve; });
-  const finishRefresh = new Promise((resolve) => { releaseRefresh = resolve; });
-  const { adminVendorApi, authApi, requests } = setup(
-    { refreshToken: 'existing-refresh' },
-    async ({ url }) => {
-      if (url.endsWith('/auth/refresh')) {
-        notifyRefresh();
-        await finishRefresh;
-        return { data: { data: refreshed } };
-      }
-      return { data: { success: true } };
+    { accessToken: 'expired-access', refreshToken: 'existing-refresh', authSessionId: 'old-session' },
+    ({ url, authorization }) => {
+      if (url.endsWith('/auth/refresh')) return { data: { data: refreshed } };
+      return authorization === 'Bearer expired-access' ? { status: 401 } : {};
     }
   );
-  const listing = adminVendorApi.listVendors();
-  await refreshStarted;
-  const logout = authApi.logoutCurrentSession();
-  releaseRefresh();
-  await Promise.all([listing, logout]);
-  assert.deepEqual(requests.find(({ url }) => url === '/auth/logout'), {
+  await authApi.logoutCurrentSession();
+  assert.equal(requests.length, 3);
+  assert.deepEqual(requests[2], {
     method: 'post',
     url: '/auth/logout',
     authorization: 'Bearer new-access',
-    body: { refreshToken: 'new-refresh' },
+    body: { sessionId: 'new-session' },
+  });
+});
+
+test('logout resolves a legacy session without selecting another device', async () => {
+  const { authApi, requests } = setup(
+    { accessToken: 'existing-access', refreshToken: 'existing-refresh' },
+    ({ url }) => {
+      if (url.endsWith('/auth/refresh')) return { data: { data: refreshed } };
+      if (url === '/auth/sessions') return { data: { data: [{ id: 'other-device' }] } };
+      return {};
+    }
+  );
+  await authApi.logoutCurrentSession();
+  assert.deepEqual(requests[2].body, { sessionId: 'new-session' });
+});
+
+test('logout can recover a session without first sending a request without a bearer', async () => {
+  const { authApi, requests } = setup({ refreshToken: 'existing-refresh' }, ({ url }) =>
+    url.endsWith('/auth/refresh') ? { data: { data: refreshed } } : {}
+  );
+  await authApi.logoutCurrentSession();
+  assert.equal(requests.length, 3);
+  assert.equal(requests[1].authorization, 'Bearer new-access');
+  assert.deepEqual(requests[2], {
+    method: 'post',
+    url: '/auth/logout',
+    authorization: 'Bearer new-access',
+    body: { sessionId: 'new-session' },
   });
 });

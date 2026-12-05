@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from 'axios';
+import { API_BASE_URL } from '@/lib/api-base-url';
 import { logout, setTokens } from '@/lib/features/auth/authSlice';
 
 declare module 'axios' {
@@ -14,7 +15,7 @@ export const injectStore = (s: any) => {
   storeInstance = s;
 };
 
-export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://faflora-staging.onrender.com/api/v1').replace(/\/$/, '');
+export { API_BASE_URL } from '@/lib/api-base-url';
 
 // Create axios instance
 export const axiosInstance = axios.create({
@@ -33,6 +34,7 @@ const getToken = (key: 'accessToken' | 'refreshToken'): string | null =>
 interface SessionTokens {
   accessToken: string;
   refreshToken: string;
+  sessionId?: string;
 }
 
 let pendingRefresh: Promise<SessionTokens> | undefined;
@@ -74,11 +76,6 @@ export async function refreshSession(): Promise<SessionTokens> {
   return pendingRefresh;
 }
 
-export async function getRefreshTokenForLogout(): Promise<string | null> {
-  await pendingRefresh?.catch(() => undefined);
-  return getToken('refreshToken');
-}
-
 axiosInstance.interceptors.request.use(async (config: any) => {
   if (config.skipAuth || config.headers?.skipAuth || config.headers?.noAuth) {
     if (config.headers?.skipAuth) delete config.headers.skipAuth;
@@ -88,14 +85,20 @@ axiosInstance.interceptors.request.use(async (config: any) => {
 
   let token = getToken('accessToken');
   if (!token && config.requireAuth) {
-    token = (await refreshSession()).accessToken;
+    const { accessToken, sessionId } = await refreshSession();
+    token = accessToken;
     config._retry = true;
+    if (config.url === '/auth/logout') {
+      if (!sessionId) throw new Error('Could not determine the current session ID for logout.');
+      config.data = { sessionId };
+    }
   }
 
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
 
+  // For FormData requests, remove Content-Type so browser sets it with boundary
   if (typeof FormData !== 'undefined' && config.data instanceof FormData && config.headers) {
     delete config.headers['Content-Type'];
   }
@@ -111,7 +114,7 @@ axiosInstance.interceptors.response.use(
       error.response?.status !== 401 ||
       !request ||
       request._retry ||
-      ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].includes(request.url)
+      ['/auth/login', '/auth/register', '/auth/refresh'].includes(request.url)
     ) {
       throw error;
     }
@@ -122,8 +125,13 @@ axiosInstance.interceptors.response.use(
       throw error;
     }
 
-    const { accessToken } = await refreshSession();
+    const { accessToken, sessionId } = await refreshSession();
     request.headers.Authorization = `Bearer ${accessToken}`;
+
+    if (request.url === '/auth/logout') {
+      if (!sessionId) throw error;
+      request.data = { sessionId };
+    }
 
     return axiosInstance(request);
   }
