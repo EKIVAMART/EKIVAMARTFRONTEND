@@ -87,6 +87,7 @@ export interface ProductImage {
   order: number;
   isPrimary?: boolean;
   alt?: string;
+  uploadedAt?: string;
   file?: File;
 }
 

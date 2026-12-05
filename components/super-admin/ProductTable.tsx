@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import RecordActions from '@/components/admin/RecordActions';
 import Image, { StaticImageData } from 'next/image';
 import { ChevronLeft, ChevronRight } from '@/components/ui/platform-icons';
+import type { ProductImage } from './ActionModal';
 
 export interface Product {
   id: string;
@@ -9,6 +10,7 @@ export interface Product {
   price: number;
   stock: number;
   image: string | StaticImageData;
+  images?: ProductImage[];
   category?: string;
   subCategory?: string;
   status?:
@@ -61,6 +63,28 @@ const getStatusBadge = (status?: Product['status']) => {
     </span>
   );
 };
+
+const imageUploadDateFormat = new Intl.DateTimeFormat('en-NG', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: 'Africa/Lagos',
+  timeZoneName: 'short',
+});
+
+function ImageUploadDate({ images }: { images: Product['images'] }) {
+  const times = (images ?? []).map(image => Date.parse(image.uploadedAt ?? ''));
+  const latest = Math.max(...times.filter(Number.isFinite));
+  if (!Number.isFinite(latest)) return <span className="text-slate-500">Not recorded</span>;
+
+  return (
+    <time dateTime={new Date(latest).toISOString()}>
+      {imageUploadDateFormat.format(latest)}
+    </time>
+  );
+}
 
 export default function ProductTable({
   data,
@@ -240,6 +264,9 @@ export default function ProductTable({
               <th className="p-4 text-xs font-semibold text-gray-400 uppercase text-center">
                 Stock
               </th>
+              <th className="p-4 text-xs font-semibold text-gray-400 uppercase text-center">
+                Latest image upload
+              </th>
               <th className="p-4 text-xs font-semibold text-gray-400 uppercase text-right">
                 Actions
               </th>
@@ -296,6 +323,9 @@ export default function ProductTable({
                       {p.stock === 0 ? 'Out of stock' : `${p.stock} available`}
                     </span>
                   </td>
+                  <td className="p-4 text-center text-xs text-slate-700 whitespace-nowrap">
+                    <ImageUploadDate images={p.images} />
+                  </td>
                   <td className="p-4 text-right">
                     <RecordActions name={p.name} actions={[
                       onView && { label: 'View product', onSelect: () => onView(p, 'overview') },
@@ -312,7 +342,7 @@ export default function ProductTable({
           ) : (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={6}
                   className="p-8 text-center text-gray-500 font-medium"
                 >
                   No products found.
@@ -379,7 +409,10 @@ export default function ProductTable({
                       {p.stock} available
                     </span>
                   </div>
-
+                  <div className="flex flex-wrap gap-x-2 mt-2 text-xs text-slate-700">
+                    <span className="font-medium">Latest image upload</span>
+                    <ImageUploadDate images={p.images} />
+                  </div>
                 </div>
               </div>
               <div className="flex justify-end border-t border-slate-100 pt-3" onClick={(event) => event.stopPropagation()}>

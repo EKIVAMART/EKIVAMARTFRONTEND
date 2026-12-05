@@ -131,7 +131,7 @@ type ProductRecord = {
   stock?: number | { quantity?: number; isInStock?: boolean };
   quantity?: number;
   image?: string;
-  images?: Array<string | { url?: string; isPrimary?: boolean; order?: number; alt?: string }>;
+  images?: Array<string | { url?: string; isPrimary?: boolean; order?: number; alt?: string; uploadedAt?: string }>;
   status?: ProductStatus;
   condition?: ProductCondition;
   returnWindow?: ReturnWindow;
@@ -337,6 +337,7 @@ const getProductImagesFull = (images: ProductRecord['images']): ProductImage[] =
         order: image.order ?? idx,
         isPrimary: image.isPrimary,
         alt: image.alt || '',
+        uploadedAt: image.uploadedAt,
       };
     })
     .filter(img => Boolean(img.url))
@@ -1574,7 +1575,13 @@ function AdminPageContent() {
           'products'
         );
         toast.loading('Saving image data…', { id: toastId });
-        await productApi.updateProduct(productToPublishId, { images: uploaded });
+        const response = await productApi.updateProduct(productToPublishId, { images: uploaded });
+        const updatedProduct = normalizeProduct(response?.data);
+        if (updatedProduct) {
+          setProducts(prev => prev.map(p => p.id === updatedProduct.id ? updatedProduct : p));
+        } else {
+          await fetchProducts();
+        }
       } else {
         toast.error('Images are required to publish this product.', { id: toastId });
         setProductToPublishId(null);
