@@ -77,20 +77,6 @@ export const SessionsTab = ({ onClose }: { onClose: () => void }) => {
     }
   };
 
-  async function revoke(id: string) {
-    if (!window.confirm('Sign out this device?')) return;
-    setLoggingOut(true);
-    setError('');
-    try {
-      await authApi.logout(id);
-      setSessions(previous => previous.filter(session => session.id !== id));
-    } catch (err: any) {
-      setError(err.message || 'Could not sign out this device.');
-    } finally {
-      setLoggingOut(false);
-    }
-  }
-
   const getDeviceIcon = (deviceType: string | undefined) => {
     if (!deviceType) return Monitor;
     switch (deviceType.toLowerCase()) {
@@ -220,11 +206,6 @@ export const SessionsTab = ({ onClose }: { onClose: () => void }) => {
                       </div>
                     </div>
 
-                    {!session?.isCurrent && (
-                      <button type="button" disabled={loggingOut} onClick={() => revoke(session.id)} className="min-h-11 px-3 text-sm font-medium text-red-700 hover:bg-red-50 rounded-lg">
-                        Revoke
-                      </button>
-                    )}
                   </div>
                 </div>
               );

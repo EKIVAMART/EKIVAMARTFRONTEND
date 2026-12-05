@@ -9,7 +9,8 @@ import { Mail, Lock, Phone, User } from '@/components/ui/platform-icons';
 import PhoneInput from 'react-phone-number-input';
 import { isValidPhoneNumber } from 'react-phone-number-input';
 import toast from 'react-hot-toast';
-import { authApi, type ApiError } from '@/lib/api';
+import { authApi } from '@/lib/api';
+import { normalizeApiError } from '@/lib/api-error';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -52,21 +53,8 @@ const socialProviderLabels: Record<SocialProvider, string> = {
   google: 'Google',
 };
 
-const getErrorMessage = (error: unknown, fallback: string) => {
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  if (error && typeof error === 'object' && 'message' in error) {
-    const message = (error as { message?: unknown }).message;
-
-    if (typeof message === 'string') {
-      return message;
-    }
-  }
-
-  return fallback;
-};
+const getErrorMessage = (error: unknown, fallback: string) =>
+  normalizeApiError(error, typeof navigator !== 'undefined' && !navigator.onLine, fallback).message;
 
 interface SignupModalProps {
   initialCode?: string;
@@ -84,7 +72,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({
   const [referralCode, setReferralCode] = useState(normalizeCode(initialCode));
   const [verificationModalOpen, setVerificationModalOpen] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState('');
-  const [registrationError, setRegistrationError] = useState<ApiError | null>(null);
+  const [registrationError, setRegistrationError] = useState('');
   const [socialSubmitting, setSocialSubmitting] =
     useState<SocialProvider | null>(null);
 
@@ -110,7 +98,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({
   const password = watch('password');
 
   const onSubmit = async (data: SignupFormData) => {
-    setRegistrationError(null);
+    setRegistrationError('');
     try {
       const code = normalizeCode(referralCode);
       const response = await authApi.register({
@@ -129,13 +117,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({
       setRegisteredEmail(data.email);
       setVerificationModalOpen(true);
     } catch (error: unknown) {
-      const details = error && typeof error === 'object' ? error as ApiError : undefined;
-      setRegistrationError({
-        message: getErrorMessage(error, 'Registration failed before a diagnostic response was received.'),
-        code: details?.code,
-        statusCode: details?.statusCode,
-        requestId: details?.requestId,
-      });
+      setRegistrationError(getErrorMessage(error, 'We couldn’t create your account. Please try again.'));
     }
   };
 
@@ -165,14 +147,14 @@ export const SignupModal: React.FC<SignupModalProps> = ({
   };
 
   const handleSwitchToLogin = () => {
-    setRegistrationError(null);
+    setRegistrationError('');
     setReferralCode(normalizeCode(initialCode));
     reset();
     onSwitchToLogin();
   };
 
   const handleCloseSignup = () => {
-    setRegistrationError(null);
+    setRegistrationError('');
     setReferralCode(normalizeCode(initialCode));
     reset();
     onClose();
@@ -201,12 +183,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {registrationError && (
               <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                <p>{registrationError.message}</p>
-                {(registrationError.code || registrationError.statusCode || registrationError.requestId) && (
-                  <p className="mt-2 text-xs">
-                    {[registrationError.statusCode && `HTTP ${registrationError.statusCode}`, registrationError.code, registrationError.requestId && `Reference: ${registrationError.requestId}`].filter(Boolean).join(' · ')}
-                  </p>
-                )}
+                {registrationError}
               </div>
             )}
           {/* Name Fields */}
