@@ -45,6 +45,7 @@ function setup(initialTokens, respond) {
       process: { env: { NEXT_PUBLIC_API_URL: 'https://api.example.test' } },
       window: {},
       localStorage,
+      URL,
       URLSearchParams,
       require(name) {
         if (name === 'axios') {
@@ -70,7 +71,9 @@ function setup(initialTokens, respond) {
 
   return {
     requests,
+    http: load('lib/axios').default,
     authApi: load('lib/api').authApi,
+    ambassadorApi: load('lib/api-ambassador').ambassadorApi,
     adminVendorApi: load('lib/api-vendor').adminVendorApi,
   };
 }
@@ -166,5 +169,34 @@ test('logout uses the new tokens when a refresh is already underway', async () =
     url: '/auth/logout',
     authorization: 'Bearer new-access',
     body: { refreshToken: 'new-refresh' },
+  });
+});
+
+test('a missing ambassador endpoint is distinct from an account without an application', async () => {
+  const tokens = { accessToken: 'existing-access', refreshToken: 'existing-refresh' };
+  const missing = setup(tokens, () => ({
+    status: 404,
+    data: { message: 'Route GET /api/v1/ambassadors/applications/me not found' },
+  }));
+  await assert.rejects(missing.ambassadorApi.application(), {
+    statusCode: 404,
+    path: '/ambassadors/applications/me',
+    message: 'Ambassador applications are temporarily unavailable.',
+  });
+
+  const empty = setup(tokens, () => ({ data: { success: true, data: null } }));
+  assert.equal(await empty.ambassadorApi.application(), null);
+});
+
+test('direct API consumers receive a friendly message while retaining the HTTP status', async () => {
+  const { http } = setup({}, () => ({
+    status: 503,
+    data: { message: 'relation "referral_tiers" does not exist' },
+  }));
+  await assert.rejects(http.get('/referrals/program'), (error) => {
+    const message = 'This service is temporarily unavailable. Please try again later.';
+    return error.message === message
+      && error.response.status === 503
+      && error.response.data.message === message;
   });
 });

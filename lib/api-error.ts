@@ -14,9 +14,74 @@ const record = (value: unknown): RecordValue =>
   value && typeof value === 'object' ? value as RecordValue : {};
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined;
-const generic = /^(an? )?(unexpected |internal |unknown )?(server )?error( occurred)?[.!]?$/i;
 
-export function normalizeApiError(error: unknown, offline = false): ApiError {
+const REQUEST_FAILED = 'Something went wrong. Please try again.';
+const UNAVAILABLE = 'This service is temporarily unavailable. Please try again later.';
+const TECHNICAL_DETAILS = [
+  /^(an? )?(unexpected |internal |unknown )?(server )?error( occurred)?[.!]?$/i,
+  /^(?:(?:route|cannot)\s+)?(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)\s+(?:\/|https?:)/i,
+  /^(?:route|endpoint)\b.*\bnot found\b/i,
+  /^(?:no (?:access |refresh )?token provided|(?:invalid|expired|missing) (?:access |refresh )?token|missing authorization header|jwt (?:expired|malformed))\b/i,
+  /^(?:HTTP(?:\/\d+(?:\.\d+)?)?\s+\d{3}\b|request failed with status code\b|network (?:error|request failed)\b|failed to fetch\b|timeout of \d+\s*ms\b)/i,
+  /^(?:internal server error|bad gateway|service unavailable|gateway timeout|unexpected token|invalid input: expected|invalid response format|[\w]*error:|[<\[{])/i,
+  /(?:https?:\/\/|\b(?:SQLSTATE|ECONN\w+|ENOTFOUND|ETIMEDOUT|EAI_AGAIN)\b|\r|\n)/i,
+];
+
+function safeMessage(value: unknown): string | undefined {
+  const message = text(value);
+  return message && !TECHNICAL_DETAILS.some((pattern) => pattern.test(message))
+    ? message
+    : undefined;
+}
+
+function fieldMessage(value: unknown): string | undefined {
+  const message = text(value);
+  if (!message) return;
+  if (/^invalid input: expected .+, received undefined$/i.test(message)) return 'Required';
+  return safeMessage(message) || 'Check this field';
+}
+
+function fieldIssues(value: unknown): ApiError['errors'] {
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => {
+      const issue = record(item);
+      const field = text(issue.field);
+      const message = fieldMessage(issue.message);
+      return field && message ? [{ field, message }] : [];
+    });
+  }
+
+  if (!value || typeof value !== 'object') return;
+  return Object.fromEntries(Object.entries(record(value)).flatMap(([field, values]) => {
+    const messages = (Array.isArray(values) ? values : [values]).flatMap((value) => {
+      const message = fieldMessage(value);
+      return message ? [message] : [];
+    });
+    return messages.length ? [[field, messages]] : [];
+  }));
+}
+
+function validationMessage(errors: ApiError['errors']): string {
+  const issues = Array.isArray(errors)
+    ? errors
+    : Object.entries(errors ?? {}).flatMap(([field, messages]) =>
+        messages.map((message) => ({ field, message }))
+      );
+  return issues.slice(0, 2).map(({ field, message }) => {
+    const name = field.split('.').filter(segment => /[a-z]/i.test(segment)).pop() || '';
+    const words = name.replace(/([a-z\d])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase();
+    const label = words === 'lga' ? 'LGA' : words.charAt(0).toUpperCase() + words.slice(1);
+    const detail = message.replace(/\.$/, '');
+    if (!label || detail.toLowerCase().startsWith(label.toLowerCase() + ' ')) return detail;
+    return /^required$/i.test(detail) ? `${label} is required` : `${label}: ${detail}`;
+  }).join('. ');
+}
+
+export function normalizeApiError(
+  error: unknown,
+  offline = false,
+  fallback = REQUEST_FAILED
+): ApiError {
   const source = record(error);
   const response = record(source.response);
   const data = record(response.data);
@@ -26,56 +91,66 @@ export function normalizeApiError(error: unknown, offline = false): ApiError {
   const statusCode = typeof response.status === 'number' ? response.status
     : typeof source.statusCode === 'number' ? source.statusCode : undefined;
   const code = text(data.code) || text(nested.code) || text(source.code);
-  const serverMessage = text(data.message) || text(nested.message) || text(data.error)
-    || (statusCode ? text(source.message) : undefined);
+  const serverMessage = [data.message, nested.message, data.error, source.message, error]
+    .map(safeMessage)
+    .find(Boolean);
   const requestId = text(headers['x-request-id']) || text(headers['x-correlation-id']) || text(data.requestId) || text(source.requestId);
   let path: string | undefined;
-  try { if (text(config.url)) path = new URL(String(config.url), 'https://local.invalid').pathname; } catch { path = undefined; }
+  try {
+    const url = text(config.url) || text(source.path);
+    if (url) path = new URL(url, 'https://local.invalid').pathname;
+  } catch {
+    path = undefined;
+  }
   const details: ApiError = {
     message: '', statusCode, code, requestId, path,
-    method: text(config.method)?.toUpperCase(),
+    method: (text(config.method) || text(source.method))?.toUpperCase(),
   };
-  if (data.errors && typeof data.errors === 'object') details.errors = data.errors as ApiError['errors'];
+  if (statusCode === undefined || statusCode < 500) {
+    details.errors = fieldIssues(data.errors ?? source.errors);
+  }
   const retrySeconds = Number.parseInt(String(headers['retry-after']), 10);
   const retryDate = Date.parse(String(headers['retry-after']));
   if (statusCode === 429) details.retryAfter = Number.isFinite(retrySeconds)
     ? Math.max(0, retrySeconds)
-    : Number.isFinite(retryDate) ? Math.max(0, Math.ceil((retryDate - Date.now()) / 1000)) : undefined;
+    : Number.isFinite(retryDate) ? Math.max(0, Math.ceil((retryDate - Date.now()) / 1000))
+      : typeof source.retryAfter === 'number' ? source.retryAfter : undefined;
 
-  if (serverMessage && !generic.test(serverMessage) && !((statusCode === 400 || statusCode === 422) && details.errors)) {
-    details.message = serverMessage;
+  if (statusCode && statusCode >= 500) {
+    details.message = UNAVAILABLE;
   } else if (statusCode === 400 || statusCode === 422) {
-    const validation = Array.isArray(details.errors)
-      ? details.errors.map(item => `${item.field}: ${item.message}`).join('; ')
-      : details.errors ? Object.entries(details.errors).map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : String(messages)}`).join('; ') : '';
-    details.message = validation || `The server rejected the submitted details (HTTP ${statusCode}). No field-level reason was returned.`;
-  } else if (statusCode === 401) {
-    details.message = path === '/auth/login' ? 'The email or password was not accepted. Check your details and try again.' : 'Your session is missing or has expired. Sign in again.';
-  } else if (statusCode === 403) {
-    details.message = 'Your account does not have permission to perform this action.';
-  } else if (statusCode === 404) {
-    details.message = `The requested service${path ? ` (${path})` : ''} was not found (HTTP 404).`;
-  } else if (statusCode === 409) {
-    details.message = 'The request conflicts with an existing record (HTTP 409). The server did not specify which record.';
+    details.message = validationMessage(details.errors) || serverMessage
+      || 'Check the details you entered and try again.';
   } else if (statusCode === 429) {
-    details.message = `Too many attempts.${details.retryAfter ? ` Try again in ${details.retryAfter} seconds.` : ' Wait a moment before trying again.'}`;
-  } else if (statusCode && statusCode >= 500) {
-    details.message = `The server could not complete this request (HTTP ${statusCode}).${requestId ? ` Support reference: ${requestId}.` : ' No diagnostic reference was returned; server logs are needed to identify the cause.'}`;
+    details.message = details.retryAfter
+      ? `Too many attempts. Try again in ${details.retryAfter} seconds.`
+      : serverMessage || 'Too many attempts. Wait a moment and try again.';
+  } else if (statusCode) {
+    if (serverMessage) details.message = serverMessage;
+    else if (statusCode === 401) {
+      details.message = path === '/auth/login'
+        ? 'Check your email and password and try again.'
+        : 'Your session has expired. Please sign in again.';
+    } else if (statusCode === 403) {
+      details.message = 'Your account doesn’t have access to this.';
+    } else if (statusCode === 404) {
+      details.message = UNAVAILABLE;
+    } else if (statusCode === 409) {
+      details.message = 'This request couldn’t be completed. Refresh and try again.';
+    } else {
+      details.message = fallback;
+    }
   } else if (offline) {
     details.code = 'OFFLINE';
     details.message = 'Your device is offline. Reconnect to the internet and try again.';
   } else if (code === 'ECONNABORTED' || code === 'ETIMEDOUT') {
-    details.message = 'The server did not respond before the request timed out. Check whether the action completed before retrying.';
-  } else if (code === 'ERR_NETWORK' || source.request) {
+    details.message = 'The request timed out. Check whether it went through before trying again.';
+  } else if (code === 'ERR_NETWORK' || code === 'NO_RESPONSE' || source.request) {
     details.code = code || 'NO_RESPONSE';
-    details.message = 'No response was received from the API. The connection failed or the browser blocked it. The browser Network panel can identify which.';
-  } else if (statusCode) {
-    details.message = `The request was rejected with HTTP ${statusCode}. The server did not return a reason.`;
+    details.message = 'We couldn’t reach EkivaMart. Check your connection and try again.';
   } else {
     details.code = code || 'CLIENT_REQUEST_FAILED';
-    details.message = text(source.message) && !generic.test(String(source.message))
-      ? String(source.message)
-      : 'The request failed in the app without an HTTP response or a diagnostic message.';
+    details.message = serverMessage || fallback;
   }
   return details;
 }

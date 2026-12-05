@@ -1,6 +1,6 @@
 import type { AxiosRequestConfig } from 'axios';
 import http from './axios';
-import { normalizeApiError } from './api-error';
+import { normalizeApiError, type ApiError } from './api-error';
 import { getStorefrontJson } from './api-base-url';
 import type { ApiResponse } from './api';
 import type {
@@ -91,7 +91,13 @@ export const ambassadorApi = {
       url: '/ambassadors/institutions',
       params: { state },
     }),
-  application: () => get<Ambassador | null>('/ambassadors/applications/me'),
+  application: () =>
+    get<Ambassador | null>('/ambassadors/applications/me').catch((error: ApiError) => {
+      if (error.statusCode === 404) {
+        throw { ...error, message: 'Ambassador applications are temporarily unavailable.' };
+      }
+      throw error;
+    }),
   profile: () => get<Ambassador>(me),
   apply: (body: ApplicationInput) =>
     data<Ambassador>({
