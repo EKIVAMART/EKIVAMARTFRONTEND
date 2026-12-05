@@ -76,6 +76,11 @@ export async function refreshSession(): Promise<SessionTokens> {
   return pendingRefresh;
 }
 
+export async function getRefreshTokenForLogout(): Promise<string | null> {
+  await pendingRefresh?.catch(() => undefined);
+  return getToken('refreshToken');
+}
+
 axiosInstance.interceptors.request.use(async (config: any) => {
   if (config.skipAuth || config.headers?.skipAuth || config.headers?.noAuth) {
     if (config.headers?.skipAuth) delete config.headers.skipAuth;
@@ -85,13 +90,8 @@ axiosInstance.interceptors.request.use(async (config: any) => {
 
   let token = getToken('accessToken');
   if (!token && config.requireAuth) {
-    const { accessToken, sessionId } = await refreshSession();
-    token = accessToken;
+    token = (await refreshSession()).accessToken;
     config._retry = true;
-    if (config.url === '/auth/logout') {
-      if (!sessionId) throw new Error('Could not determine the current session ID for logout.');
-      config.data = { sessionId };
-    }
   }
 
   if (token && config.headers) {
@@ -114,7 +114,7 @@ axiosInstance.interceptors.response.use(
       error.response?.status !== 401 ||
       !request ||
       request._retry ||
-      ['/auth/login', '/auth/register', '/auth/refresh'].includes(request.url)
+      ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'].includes(request.url)
     ) {
       throw error;
     }
@@ -125,13 +125,8 @@ axiosInstance.interceptors.response.use(
       throw error;
     }
 
-    const { accessToken, sessionId } = await refreshSession();
+    const { accessToken } = await refreshSession();
     request.headers.Authorization = `Bearer ${accessToken}`;
-
-    if (request.url === '/auth/logout') {
-      if (!sessionId) throw error;
-      request.data = { sessionId };
-    }
 
     return axiosInstance(request);
   }
