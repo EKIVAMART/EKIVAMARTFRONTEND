@@ -13,6 +13,7 @@ import Image from 'next/image';
 import {
   departmentSlug,
   departments,
+  homepageDepartmentMinimum,
   homepageDepartments,
 } from '@/lib/data/departments';
 import { homeCollections } from '@/lib/data/home-collections';
@@ -132,7 +133,7 @@ export default function DiscoveryShelves({ initialItems, desktopRail }: {
   const stocked = departments.filter(
     (name) =>
       !fixedDepartments.has(departmentSlug(name)) &&
-      byDepartment.has(departmentSlug(name))
+      (byDepartment.get(departmentSlug(name))?.length ?? 0) >= homepageDepartmentMinimum
   );
   const rotation =
     Math.floor(saleTime / 86400000) % Math.max(1, stocked.length);
@@ -205,7 +206,7 @@ export default function DiscoveryShelves({ initialItems, desktopRail }: {
         <MarketplaceRail
           products
           title="Shop the sale"
-          href="/#special-offers"
+          href="/deals"
           linkLabel="See special offers"
         >
           {saleDepartments.map((name) => {

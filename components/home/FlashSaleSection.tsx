@@ -19,19 +19,17 @@ function Countdown({ seconds, campaign }: { seconds: number; campaign: boolean }
 }
 
 export default function FlashSaleSection() {
-  const [revision, setRevision] = useState(0);
-  const { campaign, loading: campaignLoading } = useHomeCampaign(revision);
+  const { campaign } = useHomeCampaign();
   const [ordinary, setOrdinary] = useState<CatalogItem[]>([]);
-  const [state, setState] = useState<'loading' | 'error' | 'ready'>('loading');
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
   useEffect(() => {
     const controller = new AbortController();
     fetchHomePage({ deals: true, limit: 12 }, AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]))
-      .then(page => { if (!controller.signal.aborted) { setOrdinary(page.items); setState('ready'); } })
-      .catch(() => { if (!controller.signal.aborted) setState('error'); });
+      .then(page => { if (!controller.signal.aborted) setOrdinary(page.items); })
+      .catch(() => {});
     return () => controller.abort();
-  }, [revision]);
+  }, []);
 
   const now = useOfferClock(Boolean(campaign) || ordinary.some(item => item.saleEnd > 0));
   const serverNow = now + (campaign?.clockOffset ?? 0);
@@ -42,8 +40,7 @@ export default function FlashSaleSection() {
   const seconds = hasCampaign && campaign ? Math.ceil((campaign.deadline - serverNow) / 1000)
     : Number.isFinite(earliest) ? Math.ceil((earliest - now) / 1000) : 0;
   const href = hasCampaign && campaign ? '/deals?campaign=' + encodeURIComponent(campaign.id) : '/deals';
-  const title = hasCampaign && campaign ? campaign.title : seconds ? 'Flash sales & deals' : items.length ? 'Deals' : 'Flash sales';
-  const loading = !items.length && (state === 'loading' || campaignLoading);
+  const title = hasCampaign && campaign ? campaign.title : seconds ? 'Flash sales & deals' : 'Deals';
   const count = items.length;
 
   useEffect(() => {
@@ -63,30 +60,26 @@ export default function FlashSaleSection() {
     const row = track.current;
     if (row) row.scrollBy({ left: direction * row.clientWidth, behavior: 'auto' });
   }
-  function retry() { setState('loading'); setRevision(value => value + 1); }
+  if (!count) return null;
 
   return (
-    <section className={'storefront-sale' + (count ? ' has-offers' : '')} id="special-offers" aria-labelledby="sale-heading">
+    <section className="storefront-sale has-offers" id="special-offers" aria-labelledby="sale-heading">
       <div className="sale-heading">
         <div className="sale-identity">
           <h2 id="sale-heading">{title}</h2>
-          {!count && <p role="status">{loading ? 'Checking offers…' : state === 'error' ? 'Offers couldn’t be loaded.' : 'There are no live offers right now.'}</p>}
         </div>
         <div className="sale-controls">
           {seconds > 0 && <Countdown seconds={seconds} campaign={hasCampaign} />}
-          {state === 'error' && !loading && !count && <button type="button" onClick={retry}>Try again</button>}
-          {!loading && <Link href={count ? href : '/categories/shop'}>{count ? 'View all deals' : 'Shop all products'}<ChevronRight size={16} aria-hidden="true" /></Link>}
+          <Link href={href}>View all deals<ChevronRight size={16} aria-hidden="true" /></Link>
         </div>
       </div>
-      {count > 0 && <>
-        <div className="sale-track" id="home-sale-products" ref={track} tabIndex={0} role="region" aria-label="Sale products">
-          {items.map(item => <ProductCard key={item.id} product={item} compact />)}
-        </div>
-        {(!edges.start || !edges.end) && <div className="sale-scroll">
-          <button type="button" aria-label="Previous sale products" aria-controls="home-sale-products" disabled={edges.start} onClick={() => slide(-1)}><ChevronLeft size={18} /></button>
-          <button type="button" aria-label="Next sale products" aria-controls="home-sale-products" disabled={edges.end} onClick={() => slide(1)}><ChevronRight size={18} /></button>
-        </div>}
-      </>}
+      <div className="sale-track" id="home-sale-products" ref={track} tabIndex={0} role="region" aria-label="Sale products">
+        {items.map(item => <ProductCard key={item.id} product={item} compact />)}
+      </div>
+      {(!edges.start || !edges.end) && <div className="sale-scroll">
+        <button type="button" aria-label="Previous sale products" aria-controls="home-sale-products" disabled={edges.start} onClick={() => slide(-1)}><ChevronLeft size={18} /></button>
+        <button type="button" aria-label="Next sale products" aria-controls="home-sale-products" disabled={edges.end} onClick={() => slide(1)}><ChevronRight size={18} /></button>
+      </div>}
     </section>
   );
 }

@@ -12,13 +12,15 @@ interface MarketplaceRailProps {
   products?: boolean;
   caption?: ReactNode;
   id?: string;
+  className?: string;
   loopCards?: ReactNode;
   loading?: boolean;
+  onEndReached?: () => void;
 }
 
 export default function MarketplaceRail({
   children, title = 'Shop by category', href = '/categories/shop',
-  linkLabel = 'Shop all products', products = false, caption, id, loopCards, loading = false,
+  linkLabel = 'Shop all products', products = false, caption, id, className, loopCards, loading = false, onEndReached,
 }: MarketplaceRailProps) {
   const uniqueId = useId();
   const titleId = products ? uniqueId + '-title' : 'categories-title';
@@ -35,7 +37,9 @@ export default function MarketplaceRail({
     function update() {
       if (!row) return;
       setAtStart(row.scrollLeft <= 1);
-      setAtEnd(row.scrollLeft + row.clientWidth >= row.scrollWidth - 1);
+      const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
+      setAtEnd(atEnd);
+      if (atEnd && row.clientWidth > 0) onEndReached?.();
     }
     const observer = new ResizeObserver(update);
     observer.observe(row);
@@ -45,7 +49,7 @@ export default function MarketplaceRail({
       observer.disconnect();
       row.removeEventListener('scroll', update);
     };
-  }, [loops, loading, cardCount]);
+  }, [loops, loading, cardCount, onEndReached]);
 
   useEffect(() => {
     const row = track.current;
@@ -55,7 +59,6 @@ export default function MarketplaceRail({
     if (!first || !copy) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const canHover = window.matchMedia('(any-hover: hover)');
     let frame = 0;
     let previous = 0;
     let remainder = 0;
@@ -69,10 +72,9 @@ export default function MarketplaceRail({
       frame = requestAnimationFrame(advance);
       const elapsed = previous ? Math.min(time - previous, 50) : 0;
       previous = time;
-      if (reducedMotion.matches || time < resumeAfter || row.matches(':focus-within, :active') ||
-          (canHover.matches && row.matches(':hover'))) return;
+      if (reducedMotion.matches || time < resumeAfter || row.matches(':focus-within, :active')) return;
 
-      const distance = remainder + elapsed * 0.048;
+      const distance = remainder + elapsed * 0.032;
       const pixels = Math.floor(distance);
       remainder = distance - pixels;
       if (!pixels) return;
@@ -83,16 +85,17 @@ export default function MarketplaceRail({
       }
     };
 
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
       previous = 0;
       if (entry.isIntersecting) frame = requestAnimationFrame(advance);
     });
-    observer.observe(row);
+    if (observer) observer.observe(row);
+    else frame = requestAnimationFrame(advance);
     row.addEventListener('pointerdown', defer, { passive: true });
     row.addEventListener('wheel', defer, { passive: true });
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       cancelAnimationFrame(frame);
       row.removeEventListener('pointerdown', defer);
       row.removeEventListener('wheel', defer);
@@ -106,7 +109,7 @@ export default function MarketplaceRail({
   }
 
   return (
-    <section className="ek-section" id={id} aria-labelledby={titleId} aria-busy={loading || undefined}>
+    <section className={className ? `ek-section ${className}` : 'ek-section'} id={id} aria-labelledby={titleId} aria-busy={loading || undefined}>
       <div className="ek-section-heading ek-rail-heading">
         <h2 id={titleId}>{title}</h2>
         <div className="ek-rail-actions">
