@@ -46,6 +46,8 @@ export function departmentSlug(value: string) {
   return aliases[slug] ?? slug;
 }
 
+export const homepageDepartmentMinimum = 5;
+
 export const homepageDepartments = [
   ['Fashion', 'Find your next everyday favourite.'],
   ['Footwear', 'Step into something new.'],

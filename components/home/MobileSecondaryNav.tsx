@@ -12,7 +12,7 @@ export default function MobileSecondaryNav({ onOpenCategories }: { onOpenCategor
       <button type="button" onClick={onOpenCategories} className={`${itemClass} ek-mobile-categories`} aria-label="Browse categories">
         <LayoutGrid size={19} strokeWidth={1.8} aria-hidden="true" /><span>Categories</span>
       </button>
-      <Link href="/#special-offers" aria-label="Offers" className={`${itemClass} ek-mobile-offers`}>
+      <Link href="/deals" aria-label="Offers" className={`${itemClass} ek-mobile-offers`}>
         <OffersLabel />
       </Link>
       <Link href="/become-a-vendor" className={`${itemClass} ek-mobile-sell`}>

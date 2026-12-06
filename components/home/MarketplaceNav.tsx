@@ -6,7 +6,7 @@ import ExploreMenu from './ExploreMenu';
 export default function MarketplaceNav() {
   return (
     <nav className="ek-market-nav" aria-label="Marketplace shortcuts">
-      <Link className="ek-market-nav-item ek-market-nav-offers" href="/#special-offers">
+      <Link className="ek-market-nav-item ek-market-nav-offers" href="/deals">
         <OffersLabel />
       </Link>
       <ExploreMenu />

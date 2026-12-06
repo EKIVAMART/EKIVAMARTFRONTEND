@@ -62,7 +62,12 @@ export default function HomeMerchandising({ initial }: { initial?: HomePage }) {
     </section>}
     <DiscoveryShelves initialItems={items} desktopRail={desktopRail} />
     <div className="storefront-feed">
-      {desktopRail ? <MarketplaceRail products title="Explore the marketplace" loading={loading && !items.length}>
+      {desktopRail ? <MarketplaceRail
+        products
+        title="Explore the marketplace"
+        loading={loading && !items.length}
+        onEndReached={hasNext && state === 'ready' ? load : undefined}
+      >
         {items.map(item => <ProductCard key={item.id} product={item} />)}
       </MarketplaceRail> : <>
 
@@ -88,8 +93,8 @@ export default function HomeMerchandising({ initial }: { initial?: HomePage }) {
         {loading && <p role="status">Loading products…</p>}
         {!loading && !items.length && !hasNext && <p role="status">There are no products available right now.</p>}
         {state === 'error' && <p role="status">Products couldn’t be loaded.</p>}
-        {hasNext && !loading && <button type="button" className="storefront-action" onClick={() => void load()}>
-          {state === 'error' ? 'Try again' : 'Load more products'}
+        {state === 'error' && hasNext && <button type="button" className="storefront-action" onClick={() => void load()}>
+          Try again
         </button>}
       </div>
       {!desktopRail && ended && feedCollections.slice(inserted).map(collection =>

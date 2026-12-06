@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { productApi } from '@/lib/api';
 import { departmentSlug, homepageDepartments } from '@/lib/data/departments';
 import { mapCatalogProduct, type CatalogItem, type RawCatalogProduct } from '@/lib/catalog-product';
-import { cachedRequest, cachedValue, seedCache, saveCache, catalogRows, getCategories, getProducts, enrichProducts } from '@/lib/catalog-cache';
+import { cachedRequest, cachedValue, seedCache, saveCache, catalogRows, getCategories, getProducts, enrichProducts, mergeProducts } from '@/lib/catalog-cache';
 export type CatalogShelf = { items: CatalogItem[]; state: 'loading' | 'ready' | 'error' };
 const pendingShelf: CatalogShelf = { items: [], state: 'loading' };
 export function useHomeShelves(initial?: RawCatalogProduct[], enabled = true) {
@@ -52,7 +52,7 @@ export function useHomeShelves(initial?: RawCatalogProduct[], enabled = true) {
         if (!category) return [];
         const name = homepageDepartments.find(([name]) => departmentSlug(name) === slug)?.[0] ?? '';
         const response = await productApi.getAllProducts({ categoryId: category.id, status: 'active', limit: 10, sortBy: 'createdAt', sortOrder: 'desc', skipAuth: true });
-        return catalogRows(response).map(row => mapCatalogProduct(row, name));
+        return mergeProducts([], catalogRows(response).map(row => mapCatalogProduct(row, name)));
       });
       if (active.current) setDepartments(current => ({ ...current, [slug]: { items, state: 'ready' } }));
     } catch {
