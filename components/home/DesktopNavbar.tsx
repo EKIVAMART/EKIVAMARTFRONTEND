@@ -11,7 +11,6 @@ import { useAppSelector, useCartCount } from '@/lib/hooks';
 import CategoryDropdown, { type NavigationCategory } from './CategoryDropdown';
 import MarketplaceNav from './MarketplaceNav';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
-import CategoryIcon from '@/components/ui/CategoryIcon';
 
 interface DesktopNavbarProps {
   categories: NavigationCategory[];
@@ -163,7 +162,14 @@ export default function DesktopNavbar({ categories, onOpenLogin, onOpenProfile }
                 href={`/categories/${category.slug}`}
                 className="inline-flex shrink-0 items-center gap-1.5 font-medium text-neutral-600 hover:text-brand-600 transition-colors whitespace-nowrap"
               >
-                <CategoryIcon name={category.name} size={16} strokeWidth={1.75} className="shrink-0" />
+                <Image
+                  src={`/images/category-illustrations/${category.slug}.webp`}
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="size-4 shrink-0 object-contain"
+                  unoptimized
+                />
                 <span>{category.name}</span>
               </Link>
             ))}

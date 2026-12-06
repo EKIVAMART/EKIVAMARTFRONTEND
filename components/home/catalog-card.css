@@ -5,7 +5,7 @@
 }
 .catalog-card:focus-within { border-color: #7b9b80 !important; }
 .catalog-card .catalog-photo { position: relative; aspect-ratio: 1.15; background: #f7f8f5 !important; }
-.catalog-photo > a { position: absolute; inset: 0; }
+.catalog-photo > a { position: absolute; inset: 0; overflow: hidden; }
 .catalog-photo img { object-fit: contain; }
 .catalog-save {
   position: absolute; right: 6px; top: 6px; display: grid; place-items: center;
@@ -16,7 +16,16 @@
 .catalog-info { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 12px 13px 10px; }
 .catalog-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
   text-decoration: none; font-size: .97rem; line-height: 1.3; font-weight: 600; color: var(--ek-ink); }
-.catalog-name:hover { text-decoration: underline; }
+.catalog-name:focus-visible { outline: 2px solid var(--ek-dark); outline-offset: 2px; }
+@media (hover: hover) {
+  .catalog-name:hover { color: var(--ek-dark); text-decoration: none; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .catalog-photo img { transition: transform 220ms ease-out; }
+  .catalog-photo > a:hover img { transform: scale(1.05); }
+  .catalog-name { transform-origin: left center; transition: transform 180ms ease-out, color 180ms ease-out; }
+  .catalog-name:hover { transform: scale(1.025); }
+}
 .catalog-price { display: flex; gap: 3px 8px; align-items: baseline; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
 .catalog-price strong { color: var(--ek-deep); font-size: 1rem; }
 .catalog-price del { color: #626d66; font-size: .8rem; }
