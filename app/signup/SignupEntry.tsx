@@ -29,7 +29,7 @@ export default function SignupEntry({ code }: { code: string }) {
             </div>
           )}
           <Link className="am-link" href="/ambassador">
-            Student Ambassador programme
+            Ambassador Program
           </Link>
         </div>
       </div>
