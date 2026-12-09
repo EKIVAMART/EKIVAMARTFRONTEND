@@ -237,7 +237,7 @@ export function Dashboard({
     <>
       <header className="am-account-head">
         <div>
-          <p className="am-kicker">Student Ambassador programme</p>
+          <p className="am-kicker">Ambassador Program</p>
           <h1>Ambassador dashboard</h1>
           <p className="am-identity">
             {person.firstName} {person.lastName}

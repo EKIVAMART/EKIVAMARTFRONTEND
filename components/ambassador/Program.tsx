@@ -43,7 +43,7 @@ export function DiscountRates() {
           <p>
             {program.value.oneTimePerCustomer
               ? 'The discount applies to each eligible unit on the shopper’s first qualifying order.'
-              : 'The discount follows the current programme terms.'}
+              : 'The discount follows the current program terms.'}
           </p>
           {program.value.tiers.length ? (
             <dl>
