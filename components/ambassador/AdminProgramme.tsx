@@ -513,7 +513,7 @@ function Reports() {
     }
   }
   return (
-    <Panel title="Program reports">
+    <Panel title="Programme reports">
       <div className="am-stack">
         <div className="am-grid">
           <label className="am-field">
@@ -573,12 +573,12 @@ export default function AdminProgramme() {
             <BookOpen size={21} />
           </div>
           <div>
-            <p className="am-kicker">Program administration</p>
-            <h1>Ambassador Program</h1>
+            <p className="am-kicker">Programme administration</p>
+            <h1>Ambassador programme</h1>
           </div>
         </header>
         <div className="am-staff-layout">
-          <nav className="am-rail" aria-label="Program administration">
+          <nav className="am-rail" aria-label="Programme administration">
             {navigation.map((group) => (
               <div key={group.title}>
                 <p>{group.title}</p>
@@ -596,7 +596,7 @@ export default function AdminProgramme() {
             ))}
           </nav>
           <label className="am-mobile-section am-field">
-            Program section
+            Programme section
             <select
               value={tab}
               onChange={(event) => setTab(event.target.value as Section)}
