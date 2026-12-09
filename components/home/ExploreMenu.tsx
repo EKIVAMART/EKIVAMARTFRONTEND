@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { ChevronDown, Compass } from '@/components/ui/platform-icons';
-import { NewspaperClippingIcon, SealCheckIcon, StorefrontIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import { GraduationCapIcon, NewspaperClippingIcon, SealCheckIcon, StorefrontIcon } from '@phosphor-icons/react';
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
 const destinations = [
-  { href: '/ambassador', label: 'Ambassador Program', Icon: UsersThreeIcon },
+  { href: '/ambassador', label: 'Student Ambassador programme', Icon: GraduationCapIcon },
   { href: '/stores', label: 'Featured stores', Icon: StorefrontIcon },
   { href: '/why-ekivamart', label: 'Why shop with EkivaMart?', Icon: SealCheckIcon },
   { href: '/blog', label: 'Blog', Icon: NewspaperClippingIcon },

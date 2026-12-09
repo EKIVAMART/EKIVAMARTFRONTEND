@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Check, Pencil, Store, Users } from 'lucide-react';
+import { ArrowRight, Check, GraduationCap, Pencil, Store } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/lib/hooks';
 import { setUser } from '@/lib/features/auth/authSlice';
 import { authApi } from '@/lib/api';
@@ -126,8 +126,8 @@ export function ProfileTab({ onClose }: { onClose: () => void }) {
 
       <div className="account-links">
         <Link className="account-programme" href="/ambassador" onClick={onClose}>
-          <Users size={26} strokeWidth={1.6} aria-hidden="true" />
-          <span><strong>Ambassador Program</strong><small>Applications, referrals and earnings</small></span>
+          <GraduationCap size={26} strokeWidth={1.6} aria-hidden="true" />
+          <span><strong>Student Ambassador programme</strong><small>Applications, referrals and earnings</small></span>
           <ArrowRight size={19} aria-hidden="true" />
         </Link>
         {role === 'vendor' && <Link className="account-vendor-link" href="/vendor/dashboard" onClick={onClose}>

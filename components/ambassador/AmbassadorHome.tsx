@@ -31,7 +31,7 @@ function Membership() {
       <section className="am-panel am-review-state">
         <header className="am-account-head">
           <div>
-            <p className="am-kicker">Ambassador Program</p>
+            <p className="am-kicker">Student Ambassador programme</p>
             <h1>
               {record.status === 'PENDING'
                 ? 'Application under review'
@@ -66,7 +66,7 @@ function Membership() {
     <>
       <header className="am-account-head">
         <div>
-          <p className="am-kicker">Ambassador Program</p>
+          <p className="am-kicker">Student Ambassador programme</p>
           <h1>Ambassador application</h1>
         </div>
       </header>
@@ -103,7 +103,7 @@ export default function AmbassadorHome() {
           <header className="am-join">
             <div className="am-join-copy">
               <p className="am-kicker">EkivaMart referrals</p>
-              <h1>Ambassador Program</h1>
+              <h1>Student Ambassador programme</h1>
               <p>
                 Introduce your campus and community to EkivaMart. Earn rewards
                 when the shoppers you refer make their first eligible purchase.
