@@ -286,7 +286,7 @@ export default function DashboardView({ onNavigate }: DashboardViewProps) {
             className="min-h-9 border border-slate-300 bg-white px-3 text-sm text-slate-800">
             <option value="">All stores</option>
             {vendorOptions.map((vendor) => <option key={vendor.vendorId || vendor.id} value={vendor.vendorId || vendor.id}>
-              {vendor.storeName || vendor.name}
+              {vendor.storeName || vendor.name}{vendor.amountOwed > 0 ? ' · Owes ' + fmtNGN(vendor.amountOwed) : ''}
             </option>)}
           </select>
           <label className="ml-2 text-xs text-slate-600" htmlFor="overview-period">Activity period</label>
@@ -302,8 +302,14 @@ export default function DashboardView({ onNavigate }: DashboardViewProps) {
         {[
           ['Gross sales', kpiData?.platformGmv, 'Paid goods, excluding refunded items'],
           ['Platform commission', kpiData?.platformCommissionEarned, 'Customer-paid commission accrued'],
+          ...(kpiData?.referralRewardsCost != null
+            ? [['Referral rewards', kpiData.referralRewardsCost, 'Paid and pending ambassador rewards']] : []),
+          ...(kpiData?.platformNetCommission != null
+            ? [['Net commission', kpiData.platformNetCommission, 'After discounts and referral rewards']] : []),
+          ...(kpiData?.platformCommissionPending != null
+            ? [['Pending commission', kpiData.platformCommissionPending, 'Includes orders still within their return window']] : []),
           ['Vendor earnings', kpiData?.vendorEarningsTotal, 'Accrued from eligible sales'],
-          ['Pending escrow', kpiData?.pendingVendorEscrow, 'Accrued earnings awaiting release'],
+          ['Pending escrow', kpiData?.pendingVendorEscrow, 'Awaiting delivery or return window closure'],
         ].map(([label, metric, context]: any) => <Metric key={label} label={label} value={loadingKpi ? '—' : errorKpi ? 'Unavailable' : fmtNGN(metric?.filtered)} context={`${context}${selectedPeriod !== 'all_time' && !loadingKpi && !errorKpi ? ` · ${fmtNGN(metric?.totalAllTime)} lifetime` : ''}`} />)}
       </div>
       {errorKpi && <button onClick={()=>void fetchKpiOverview()} className="text-sm text-emerald-800">{errorKpi} · Retry</button>}

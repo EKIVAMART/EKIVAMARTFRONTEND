@@ -79,6 +79,7 @@ export const addItemToCartApi = createAsyncThunk(
         toast.success(res.message || 'Product added to cart');
         dispatch(fetchCart());
         dispatch(fetchCartCount());
+        dispatch(fetchCartSummary());
         return res.data;
       }
       return rejectWithValue(res?.message || 'Failed to add item to cart');
@@ -263,16 +264,21 @@ const cartSlice = createSlice({
       state.activeCount = 0;
       state.savedCount = 0;
       state.total = 0;
+      state.cartRequestId = undefined;
+      state.summaryRequestId = undefined;
+      state.loading = false;
       state.summary = null;
     },
   },
   extraReducers: (builder) => {
     builder
       // fetchCart
-      .addCase(fetchCart.pending, (state) => {
+      .addCase(fetchCart.pending, (state, action) => {
+        state.cartRequestId = action.meta.requestId;
         state.loading = true;
       })
       .addCase(fetchCart.fulfilled, (state, action) => {
+        if (state.cartRequestId !== action.meta.requestId) return;
         state.loading = false;
         state.activeItems = action.payload?.activeItems || [];
         state.savedItems = action.payload?.savedItems || [];
@@ -286,7 +292,8 @@ const cartSlice = createSlice({
         state.savedCount = action.payload?.savedCount ?? 0;
         state.total = state.activeCount + state.savedCount;
       })
-      .addCase(fetchCart.rejected, (state) => {
+      .addCase(fetchCart.rejected, (state, action) => {
+        if (state.cartRequestId !== action.meta.requestId) return;
         state.loading = false;
       })
 
@@ -298,7 +305,12 @@ const cartSlice = createSlice({
       })
 
       // fetchCartSummary
+      .addCase(fetchCartSummary.pending, (state, action) => {
+        state.summaryRequestId = action.meta.requestId;
+        state.summary = null;
+      })
       .addCase(fetchCartSummary.fulfilled, (state, action) => {
+        if (state.summaryRequestId !== action.meta.requestId) return;
         state.summary = action.payload;
       });
   },

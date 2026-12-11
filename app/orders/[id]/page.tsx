@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/platform-icons';
 import { startCheckoutPayment } from '@/lib/checkout-payment';
 import { resultPath, canPayOrder, paymentStartError, paymentStartMessages } from '@/lib/payment-state';
+import { canRequestRefund } from '@/lib/refund-window';
 import { money, amountValue, parseAmount } from '@/lib/referrals';
 import { UnitPrice, DiscountRows } from '@/components/ambassador/ReferralPrices';
 import { ordersApi, ExpectedDelivery } from '@/lib/api';
@@ -51,6 +52,28 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
   const [submittingCancel, setSubmittingCancel] = useState(false);
 
   const [showRefundModal, setShowRefundModal] = useState(false);
+  const [closedOrder, setClosedOrder] = useState<string>();
+  const deadline = order?.returnDeadline;
+  const orderId = order?.id;
+  useEffect(() => {
+    if (!deadline || !orderId) return;
+    const end = Date.parse(deadline);
+    if (!Number.isFinite(end)) return;
+    let timer: ReturnType<typeof setTimeout>;
+    function checkDeadline() {
+      const remaining = end - Date.now();
+      if (remaining < 0) {
+        setClosedOrder(orderId);
+        setShowRefundModal(false);
+        return;
+      }
+      // Return windows can exceed the maximum delay of a single JS timer.
+      timer = setTimeout(checkDeadline, Math.min(remaining + 1, 2_147_483_647));
+    }
+    checkDeadline();
+    return () => clearTimeout(timer);
+  }, [deadline, orderId]);
+  const showRefund = order && closedOrder !== order.id && canRequestRefund(order);
   const [refundReason, setRefundReason] = useState('');
   const [refundAmount, setRefundAmount] = useState('');
   const [submittingRefund, setSubmittingRefund] = useState(false);
@@ -134,7 +157,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
 
   const handleRequestRefund = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!refundReason.trim() || submittingRefund) return;
+    if (!refundReason.trim() || submittingRefund || !showRefund || !canRequestRefund(order)) return;
     const amount = refundAmount.trim() ? parseAmount(refundAmount) : undefined;
     const total = amountValue(order.totalAmount ?? order.total);
     if (amount === null || (amount !== undefined && (amount <= 0 || total === undefined || amount > total))) {
@@ -153,6 +176,10 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
         toast.error(res?.message || 'Failed to request refund');
       }
     } catch (err: any) {
+      if (err.statusCode === 400 && /return window.*closed/i.test(err.message)) {
+        setClosedOrder(order.id);
+        setShowRefundModal(false);
+      }
       toast.error(err.message || 'Failed to request refund');
     } finally {
       setSubmittingRefund(false);
@@ -264,7 +291,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
               <RotateCcw size={15} /> Reorder Products
             </button>
             {/* Refund Button */}
-            {['confirmed', 'processing', 'shipped', 'delivered'].includes(order.status) && order.paymentStatus === 'completed' && ['none', 'rejected'].includes(order.refundStatus) && (
+            {showRefund && (
               <button
                 onClick={() => setShowRefundModal(true)}
                 className="px-5 py-2.5 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl font-bold text-sm transition"
@@ -424,6 +451,11 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
           </div>
         )}
 
+        {showRefund && order.status === 'delivered' && deadline && (
+          <p className="mb-4 text-sm text-slate-700">
+            Refunds available until {new Date(deadline).toLocaleString('en-NG', { dateStyle: 'long', timeStyle: 'short' })}.
+          </p>
+        )}
         {/* Refund Status Banner */}
         {order.refundStatus && order.refundStatus !== 'none' && (
           <div className="bg-purple-50 border border-purple-200 rounded-3xl p-6 shadow-sm mb-8 space-y-3">
@@ -608,7 +640,7 @@ export default function OrderDetailsPage({ params }: OrderDetailsPageProps) {
       )}
 
       {/* ── Request Refund Dialog ──────────────────────────────────────── */}
-      {showRefundModal && (
+      {showRefundModal && showRefund && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]">
           <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6">
             <h3 className="font-bold text-lg text-slate-800 mb-2">Request Refund</h3>

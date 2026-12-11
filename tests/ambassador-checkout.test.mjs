@@ -1,25 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { runInNewContext } from 'node:vm';
-import ts from 'typescript';
+import { createRequire } from 'node:module';
+import { moduleAt } from './module-at.mjs';
 
-function moduleAt(path, globals = {}) {
-  const source = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
-    },
-  });
-  const exports = {};
-  runInNewContext(outputText, { exports, URL, Response, ...globals });
-  return exports;
-}
 const { hostedUrl, canPayOrder, settledPayment, rememberAttempt, lookupAttempt } = moduleAt(
   'lib/payment-state.ts'
 );
 const {
+  referralMeter,
   codeHint,
   normalizeCode,
   withdrawalAmount,
@@ -218,4 +206,71 @@ test('association files only identify a configured release app', async () => {
     EKIVAMART_ANDROID_SHA256_FINGERPRINTS: hex.toLowerCase(),
   }).json();
   assert.equal(entry.target.sha256_cert_fingerprints[0], hex);
+});
+
+test('referral meter follows eligible spend and server savings only', () => {
+  const unlock = {
+    threshold: 12000,
+    eligibleSubtotal: 8000,
+    amountToUnlock: 4000,
+    potentialDiscount: 600,
+    unlocked: false,
+  };
+  const referral = { eligible: true, discountTotal: 0, reason: null, unlock };
+  assert.equal(referralMeter(), null);
+  assert.equal(referralMeter({ ...referral, unlock: null }), null);
+  assert.equal(referralMeter({ ...referral, eligible: false }), null);
+  assert.equal(referralMeter({ ...referral, unlock: { ...unlock, potentialDiscount: 0 } }), null);
+  assert.deepEqual({ ...referralMeter(referral) }, {
+    progress: 2 / 3, unlocked: false, potentialDiscount: 600, amountToUnlock: 4000,
+  });
+  const unlocked = { ...unlock, unlocked: true, threshold: 0, amountToUnlock: 0, potentialDiscount: 1200 };
+  assert.deepEqual({ ...referralMeter({ ...referral, discountTotal: 1200, unlock: unlocked }) }, {
+    progress: 1, unlocked: true, potentialDiscount: 1200, amountToUnlock: 0,
+  });
+});
+
+test('price band updates omit a blank threshold and preserve an explicit zero', async () => {
+  const requests = [];
+  const { staffApi } = moduleAt('lib/api-ambassador.ts', {
+    require: path => path === './axios'
+      ? { default: { request: async ({ data }) => {
+          requests.push(data);
+          return { data: { success: true, data: {} } };
+        } } }
+      : { normalizeApiError: error => error },
+  });
+  const tiers = [{ maxPrice: null, additionalPrice: 100, ambassadorReward: 50, customerDiscount: 50 }];
+  await staffApi.saveTiers(tiers);
+  await staffApi.saveTiers(tiers, 0);
+  await staffApi.saveTiers(tiers, 8250);
+  assert.equal(Object.hasOwn(requests[0], 'unlockThreshold'), false);
+  assert.equal(requests[1].unlockThreshold, 0);
+  assert.equal(requests[2].unlockThreshold, 8250);
+});
+
+test('refunds respect the deadline and legacy orders without one', () => {
+  const { canRequestRefund } = moduleAt('lib/refund-window.ts');
+  const order = { status: 'delivered', refundStatus: 'none' };
+  assert.equal(canRequestRefund(order), true);
+  assert.equal(canRequestRefund({ ...order, returnDeadline: new Date(Date.now() - 1000).toISOString() }), false);
+  assert.equal(canRequestRefund({ ...order, returnDeadline: new Date(Date.now() + 60000).toISOString() }), true);
+  assert.equal(canRequestRefund({ ...order, refundStatus: 'requested' }), false);
+});
+
+test('late cart responses cannot replace newer selections or summary totals', () => {
+  const require = createRequire(import.meta.url);
+  const cart = moduleAt('lib/features/cart/cartSlice.ts', {
+    require: path => path === '@reduxjs/toolkit' ? require(path) : {},
+  });
+  let state = cart.default(undefined, cart.fetchCart.pending('old'));
+  state = cart.default(state, cart.fetchCart.pending('new'));
+  state = cart.default(state, cart.fetchCart.fulfilled({ activeItems: [{ productId: 'item' }] }, 'new'));
+  state = cart.default(state, cart.fetchCart.fulfilled({ activeItems: [] }, 'old'));
+  assert.equal(state.activeItems.length, 1);
+  state = cart.default(state, cart.fetchCartSummary.pending('old'));
+  state = cart.default(state, cart.fetchCartSummary.pending('new'));
+  state = cart.default(state, cart.fetchCartSummary.fulfilled({ total: 8800 }, 'new'));
+  state = cart.default(state, cart.fetchCartSummary.fulfilled({ total: 10000 }, 'old'));
+  assert.equal(state.summary.total, 8800);
 });

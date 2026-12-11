@@ -179,12 +179,12 @@ export const staffApi = {
       requireAuth: true,
     }),
   tiers: () =>
-    get<{ tiers: PriceTier[] } | PriceTier[]>('/admin/referral-program/tiers'),
-  saveTiers: (tiers: PriceTier[]) =>
+    get<{ tiers: PriceTier[]; unlockThreshold?: number } | PriceTier[]>('/admin/referral-program/tiers'),
+  saveTiers: (tiers: PriceTier[], unlockThreshold?: number) =>
     data<unknown>({
       method: 'put',
       url: '/admin/referral-program/tiers',
-      data: { tiers },
+      data: unlockThreshold === undefined ? { tiers } : { tiers, unlockThreshold },
       requireAuth: true,
     }),
   report: (period: string, from: string) =>

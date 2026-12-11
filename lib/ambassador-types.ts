@@ -35,6 +35,7 @@ export interface ApplicationInput {
 }
 
 export interface ReferralProgram {
+  unlockThreshold?: number;
   tiers: { upToPrice: number | null; customerDiscount: number }[];
   oneTimePerCustomer: boolean;
 }
@@ -100,7 +101,16 @@ export interface Withdrawal {
   paidAt: string | null;
 }
 
+export interface ReferralUnlock {
+  threshold: number;
+  eligibleSubtotal: number;
+  amountToUnlock: number;
+  potentialDiscount: number;
+  unlocked: boolean;
+}
+
 export interface ReferralSummary {
+  unlock?: ReferralUnlock | null;
   eligible: boolean;
   discountTotal: number;
   reason: 'NOT_REFERRED' | 'ALREADY_USED' | 'AMBASSADOR_SUSPENDED' | null;

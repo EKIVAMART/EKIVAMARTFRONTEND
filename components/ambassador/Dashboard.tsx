@@ -291,6 +291,11 @@ export function Dashboard({
             {overview.value && (
               <>
                 <ReferralOverview stats={overview.value} />
+                <p className="am-info">
+                  Earn on each referred shopper’s orders through the order that uses their discount.
+                  Later orders earn nothing. Some low-priced items earn no reward. All rewards for an
+                  order stay pending together until the entire order’s return window closes.
+                </p>
                 <section className="am-panel am-statement">
                   <div className="am-section-heading">
                     <h2>Earnings statement</h2>

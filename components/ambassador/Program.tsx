@@ -9,8 +9,8 @@ export function Program() {
     <div className="am-stack">
       <p>
         Share your referral link with new shoppers. When they sign up by email
-        with your code, eligible items receive a discount at checkout. Your
-        reward becomes payable after delivery and the return window.
+        with your code, they can unlock a one-time discount. You earn on eligible items
+        in each order through the order that uses the discount.
       </p>
       <DiscountRates />
     </div>
@@ -42,9 +42,14 @@ export function DiscountRates() {
         <>
           <p>
             {program.value.oneTimePerCustomer
-              ? 'The discount applies to each eligible unit on the shopper’s first qualifying order.'
+              ? 'Each shopper can use the discount once. It applies to all eligible items in that order.'
               : 'The discount follows the current program terms.'}
           </p>
+          {typeof program.value.unlockThreshold === 'number' && (
+            <p>{program.value.unlockThreshold === 0
+              ? 'Eligible items qualify with no minimum spend.'
+              : `Spend ${money(program.value.unlockThreshold)} on eligible items to unlock the discount. Delivery does not count.`}</p>
+          )}
           {program.value.tiers.length ? (
             <dl>
               {program.value.tiers.map((tier, i, tiers) => (
@@ -60,7 +65,7 @@ export function DiscountRates() {
                             ' and up to '
                           : 'Up to ') + money(tier.upToPrice)}
                   </dt>
-                  <dd>{money(tier.customerDiscount)} off per unit</dd>
+                  <dd>{tier.customerDiscount > 0 ? money(tier.customerDiscount) + ' off per unit' : 'No discount'}</dd>
                 </div>
               ))}
             </dl>

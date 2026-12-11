@@ -3,7 +3,7 @@ import { festiveSeason } from '@/lib/seasonal-theme';
 import { SeasonCartArt } from '@/components/seasonal/SeasonalDetails';
 import { startCheckoutPayment } from '@/lib/checkout-payment';
 import { paymentStartError, paymentStartMessages, resultPath } from '@/lib/payment-state';
-import { UnitPrice, DiscountRows } from '@/components/ambassador/ReferralPrices';
+import { UnitPrice, DiscountRows, ReferralMeter } from '@/components/ambassador/ReferralPrices';
 import './checkout.css';
 import { amountValue, money } from '@/lib/referrals';
 
@@ -119,8 +119,11 @@ export default function CartPage() {
   const [editingAddress, setEditingAddress] = useState<SavedAddressItem | null>(null);
   const destination = (useSavedAddress && selectedAddress) || shippingAddress;
   const { state, lga = '', town = '' } = destination;
+  const customerId = useAppSelector(state => state.auth.user?.id ?? '');
   const cartKey = JSON.stringify(activeItems.map(item => [item.productId, item.quantity, item.isSelected, item.product?.price]));
-  const summaryKey = JSON.stringify([state, lga, town, cartKey]);
+  const [priceRevision, setPriceRevision] = useState(0);
+  const [conflict, setConflict] = useState('');
+  const summaryKey = JSON.stringify([state, lga, town, cartKey, priceRevision, customerId]);
   const [priced, setPriced] = useState<{ key: string; data?: CartSummaryResponse; error?: string } | null>(null);
   const summary = priced?.key === summaryKey ? priced.data : undefined;
   const coverageError = (priced?.key === summaryKey && priced.error) || summary?.deliveryError ||
@@ -128,7 +131,7 @@ export default function CartPage() {
   useEffect(() => {
     if (!isAuthenticated) return;
     let current = true;
-    const params = state && lga && town ? { state, lga, town } : {};
+    const params = state && lga && town ? { state, lga, town } : state ? { state } : {};
     cartApi.getCartSummary(params).then(result => {
       if (!current) return;
       setPriced({ key: summaryKey, data: result.data });
@@ -162,7 +165,6 @@ export default function CartPage() {
     };
   };
 
-  const customerId = useAppSelector(state => state.auth.user?.id ?? '');
   const placingOrder = useRef(false);
 
   useEffect(() => {
@@ -476,6 +478,7 @@ export default function CartPage() {
       return;
     }
 
+    setConflict('');
     placingOrder.current = true;
     let reservedId: string | undefined;
     let submittedCheckout = false;
@@ -520,6 +523,14 @@ export default function CartPage() {
         return;
       }
       const status = err && typeof err === 'object' && 'statusCode' in err && typeof err.statusCode === 'number' ? err.statusCode : 0;
+      if (submittedCheckout && status === 409) {
+        setConflict(message);
+        setQuoteData(null);
+        setPriceRevision((revision) => revision + 1);
+        void dispatch(fetchCart());
+        toast.error(message, { id: checkoutToast });
+        return;
+      }
       if (submittedCheckout && (!status || status === 408 || status >= 500)) {
         window.location.replace('/orders?checkout=check');
         return;
@@ -972,6 +983,7 @@ export default function CartPage() {
                           );
                         })}
                     </ul>
+                    {conflict && <p role="alert" className="mb-3 text-sm text-amber-900">{conflict}</p>}
                     <div className="ek-costs">
                       <div>
                         <span>Subtotal</span>
@@ -990,13 +1002,13 @@ export default function CartPage() {
                       <DiscountRows
                         referral={quoteData ? quoteData.referral : summary?.referral}
                         total={
-                          quoteData ? quoteData.discountAmount : summary?.discountAmount
+                          quoteData ? quoteData.discountAmount : summary?.discountTotal ?? summary?.discountAmount
                         }
                       />
                     </div>
                     <div className="ek-total">
                       <span>Order total</span>
-                      <strong>{money(quoteData?.total ?? summary?.total ?? 0)}</strong>
+                      <strong>{quoteData ? money(quoteData.total) : conflict ? '—' : money(summary?.total ?? 0)}</strong>
                     </div>
                     <button
                       type="submit"
@@ -1304,7 +1316,11 @@ export default function CartPage() {
                           ₦{summary.subtotal.toLocaleString()}
                         </span>
                       </div>
-                      <DiscountRows referral={summary.referral} total={summary.discountAmount}/>
+                      {selectedCount > 0 && <ReferralMeter referral={summary.referral} />}
+                      <DiscountRows
+                        referral={summary.referral}
+                        total={summary.discountTotal ?? summary.discountAmount}
+                      />
 
                       {/* Dynamic Delivery Row */}
                       <div className="flex justify-between text-gray-600 text-sm font-medium items-center">

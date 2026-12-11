@@ -24,13 +24,13 @@ const steps = [
     Icon: ShoppingCartSimpleIcon,
     title: 'Your referral shops',
     description:
-      'The shopper signs up by email with your code. They’ll see the discount on eligible items at checkout.',
+      'The shopper signs up by email with your code. Their cart shows how close they are to unlocking their one-time discount.',
   },
   {
     Icon: WalletIcon,
     title: 'Earn and track rewards',
     description:
-      'Your reward becomes payable after the qualifying order is delivered and its return window closes. Follow your referral and earnings activity in your dashboard.',
+      'Earn on eligible items in each order up to and including the order that uses the discount. All rewards for an order arrive together after its full return window closes.',
   },
 ];
 

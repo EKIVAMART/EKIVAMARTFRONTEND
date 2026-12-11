@@ -1,5 +1,5 @@
 import type { ReferralLine, ReferralSummary } from '@/lib/ambassador-types';
-import { amountValue, discounts, money } from '@/lib/referrals';
+import { amountValue, discounts, money, referralMeter } from '@/lib/referrals';
 
 export function UnitPrice({
   line,
@@ -33,7 +33,7 @@ export function DiscountRows({
     <>
       {firstOrder > 0 && (
         <div className="flex justify-between gap-3 text-sm font-semibold text-emerald-800">
-          <span>First-order referral discount</span>
+          <span>Referral discount</span>
           <span>−{money(firstOrder)}</span>
         </div>
       )}
@@ -44,5 +44,25 @@ export function DiscountRows({
         </div>
       )}
     </>
+  );
+}
+
+export function ReferralMeter({ referral }: { referral?: ReferralSummary }) {
+  const meter = referralMeter(referral);
+  if (!meter) return null;
+  const savings = money(meter.potentialDiscount);
+  return (
+    <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
+      {meter.unlocked ? (
+        <strong>Referral Bonanza Unlocked: −{savings}</strong>
+      ) : (
+        <>
+          <p>You have <strong>{savings}</strong> in referral savings waiting. Add{' '}
+            <strong>{money(meter.amountToUnlock)}</strong> more in eligible items to unlock it.</p>
+          <progress aria-label="Referral savings progress" className="mt-2 block h-2 w-full accent-emerald-700"
+            value={meter.progress} max={1} />
+        </>
+      )}
+    </div>
   );
 }

@@ -9,7 +9,8 @@ import {
 } from '@/components/ui/platform-icons';
 import { toast } from 'react-hot-toast';
 import { adminVendorApi, AdminVendorProfile, AdminVendorDocument, AdminVendorBankAccount, AdminVendorAuditLogEntry, AdminWithdrawal, AdminFlaggedReview, AdminCommissionConfig } from '@/lib/api-vendor';
-import { authApi, categoryApi } from '@/lib/api';
+import { money } from '@/lib/referrals';
+import { authApi, categoryApi, superAdminPayoutsApi } from '@/lib/api';
 import RecordActions from '@/components/admin/RecordActions';
 import VendorEarningsPanel from '@/components/super-admin/VendorEarningsPanel';
 
@@ -32,6 +33,8 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
 
   // Listing States
   const [vendors, setVendors] = useState<AdminVendorProfile[]>([]);
+  const [vendorDebts, setVendorDebts] = useState<Map<string, number>>(new Map());
+  const [debtError, setDebtError] = useState(false);
   const [withdrawals, setWithdrawals] = useState<AdminWithdrawal[]>([]);
   const [commissions, setCommissions] = useState<AdminCommissionConfig[]>([]);
   const [reviews, setReviews] = useState<AdminFlaggedReview[]>([]);
@@ -182,6 +185,40 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
     };
     fetchAdmins();
   }, []);
+
+  // Payout balances and withdrawal requests have independent pagination.
+  useEffect(() => {
+    if (!isSuperAdmin || activeSection !== 'withdrawals' || processingPayout) return;
+    let current = true;
+    async function loadBalances() {
+      const debts = new Map<string, number>();
+      let page = 1;
+      while (current) {
+        const response = await superAdminPayoutsApi.getVendors({ page, limit: 100 });
+        if (!current) return;
+        const rows = response?.data?.vendors ?? response?.data?.items;
+        if (!response?.success || !Array.isArray(rows)) throw new Error('Balances unavailable');
+        for (const row of rows) {
+          if (row.amountOwed > 0) debts.set(row.vendorId ?? row.id, row.amountOwed);
+        }
+        const pagination = response.data.pagination;
+        const pages = pagination?.totalPages ?? Math.ceil(pagination?.total / (pagination?.limit || 100));
+        if (!rows.length || !(page < pages)) break;
+        page += 1;
+      }
+      if (current) {
+        setVendorDebts(debts);
+        setDebtError(false);
+      }
+    }
+    loadBalances().catch(() => {
+      if (current) {
+        setVendorDebts(new Map());
+        setDebtError(true);
+      }
+    });
+    return () => { current = false; };
+  }, [activeSection, isSuperAdmin, processingPayout]);
 
   // Fetch categories and all vendors for dropdown selections & mapping
   useEffect(() => {
@@ -966,7 +1003,11 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
             </select></label>
             <label>Store <select value={payoutFilters.vendorId} onChange={event => filterPayouts('vendorId', event.target.value)}>
               <option value="">All stores</option>
-              {allVendorsList.map(vendor => <option key={vendor.id} value={vendor.id}>{vendor.storeName}</option>)}
+              {allVendorsList.map(vendor => (
+                <option key={vendor.id} value={vendor.id}>
+                  {vendor.storeName}{vendorDebts.has(vendor.id) ? ' · Owes ' + money(vendorDebts.get(vendor.id)!) : ''}
+                </option>
+              ))}
             </select></label>
             <label>From <input type="date" value={payoutFilters.startDate} max={payoutFilters.endDate || undefined}
               onChange={event => filterPayouts('startDate', event.target.value)} /></label>
@@ -975,6 +1016,9 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
           </div>
         )}
 
+        {isSuperAdmin && activeSection === 'withdrawals' && debtError && (
+          <p role="alert" className="px-4 py-2 text-sm text-amber-900">Vendor amounts owed are unavailable.</p>
+        )}
         {/* APPLICATIONS TAB STRIP */}
         {activeSection === 'applications' && (
           <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-3" role="group" aria-label="Filter applications by status">
@@ -1254,6 +1298,11 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                       <td className="p-4 text-xs font-extrabold text-slate-600 uppercase tracking-tight">{withdrawal.reference}</td>
                       <td className="p-4">
                         <span className="font-bold text-slate-800 text-sm">{withdrawal.vendorStoreName || 'Unknown Store'}</span>
+                        {vendorDebts.has(withdrawal.vendorId) && (
+                          <strong className="mt-1 block rounded bg-amber-50 px-2 py-1 text-xs text-amber-900">
+                            Owes {money(vendorDebts.get(withdrawal.vendorId)!)} for refunds
+                          </strong>
+                        )}
                       </td>
                       <td className="p-4 text-center font-black text-slate-800 text-sm">
                         {Number(withdrawal.amount).toLocaleString()} NGN

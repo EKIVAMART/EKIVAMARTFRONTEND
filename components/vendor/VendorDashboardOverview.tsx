@@ -368,7 +368,7 @@ export default function VendorDashboardOverview({ vendorDashboardApi }: Props) {
             <p className="text-lg font-black text-emerald-600 mt-0.5">{fmt(netRevenue)}</p>
           </div>
           <div>
-            <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Pending Escrow Funds</span>
+            <span className="text-slate-400 font-bold uppercase tracking-wider text-[10px]">Earnings on hold</span>
             <p className="text-lg font-black text-brand-600 mt-0.5">{fmt(pendingEarnings)}</p>
           </div>
         </div>

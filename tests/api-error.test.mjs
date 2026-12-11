@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { normalizeApiError } from '../lib/api-error.ts';
+import { moduleAt } from './module-at.mjs';
+
+const { normalizeApiError } = moduleAt('lib/api-error.ts');
 
 const responseError = (status, data, headers = {}) => ({
   response: { status, data, headers },
@@ -115,4 +117,16 @@ test('missing fields keep a useful label without showing the validation library 
     }],
   }));
   assert.equal(result.message, 'Phone number is required');
+});
+
+test('checkout conflicts and closed returns retain the server status and message', () => {
+  for (const [status, message] of [
+    [409, 'Your referral discount has already been used. Please review your order total.'],
+    [409, 'Insufficient stock'],
+    [400, 'The return window for this order has closed'],
+  ]) {
+    const result = normalizeApiError(responseError(status, { message }));
+    assert.equal(result.statusCode, status);
+    assert.equal(result.message, message);
+  }
 });

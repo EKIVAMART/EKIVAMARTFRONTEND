@@ -36,7 +36,7 @@ const formatDate = (dateStr?: string) => {
   }
 };
 
-type EarningsStatusFilter = 'all' | 'pending' | 'available' | 'withdrawn' | 'refunded';
+type EarningsStatusFilter = 'all' | 'pending' | 'available' | 'refunded';
 type Withdrawal = { id: string; amount: number; reference: string; status: string; bankAccount: string; requestedAt: string; failureReason?: string };
 
 
@@ -68,7 +68,7 @@ export default function VendorEarningsView() {
   const [walletError, setWalletError] = useState('');
   const withdrawalLock = useRef(false);
   const loadVersion = useRef(0);
-  const loadEarnings = async () => {
+  const loadEarnings = async (pendingConflict = false) => {
     const version = ++loadVersion.current;
     setLoading(true);
     try {
@@ -114,7 +114,7 @@ export default function VendorEarningsView() {
         ? pendingRes.value.data?.withdrawals : undefined;
       const bankData = bankRes.status === 'fulfilled' && bankRes.value?.success ? bankRes.value.data : undefined;
       const accounts = Array.isArray(bankData) ? bankData : bankData?.items;
-      setPendingWithdrawalExists(Array.isArray(pending) && pending.length > 0);
+      setPendingWithdrawalExists(pendingConflict || (Array.isArray(pending) && pending.length > 0));
       setBankAccounts(Array.isArray(accounts) ? accounts : []);
       const ready = Number.isFinite(balances?.availableBalance ?? balances?.available) &&
         Array.isArray(pending) && Array.isArray(accounts);
@@ -131,18 +131,20 @@ export default function VendorEarningsView() {
     return () => { loadVersion.current++; };
   }, [page, filterStatus, startDate, endDate, withdrawalPage, withdrawalStatus]);
 
-  const availableBalance = summary?.availableBalance ?? summary?.available;
+  const balance = summary?.availableBalance ?? summary?.available;
+  const availableBalance = typeof balance === 'number' ? Math.max(0, balance) : undefined;
+  const amountOwed = summary?.amountOwed ?? 0;
   const pendingEscrow = summary?.pendingBalance ?? summary?.pendingEscrow;
   const pendingWithdrawalAmount = summary?.pendingWithdrawalAmount ?? summary?.pendingWithdrawals ?? summary?.processingBalance;
   const totalWithdrawn = summary?.totalWithdrawn ?? summary?.withdrawn;
   const lifetimeEarnings = summary?.lifetimeEarnings ?? summary?.totalEarnings;
-  const canWithdraw = !loading && !walletError && availableBalance >= 5000 && !pendingWithdrawalExists;
+  const canWithdraw = !loading && !walletError && (availableBalance ?? 0) >= 5000 && !pendingWithdrawalExists && amountOwed <= 0;
   const selectedAccount = bankAccounts.find(bank => bank.id === selectedBankId);
 
   const handleWithdrawSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (withdrawalLock.current || !canWithdraw) return;
-    const amountNum = withdrawalAmount(withdrawAmount, 5000, availableBalance);
+    const amountNum = withdrawalAmount(withdrawAmount, 5000, availableBalance ?? 0);
     if (amountNum === null) {
       toast.error('Enter an amount between ₦5,000 and your available balance, with up to two decimal places.');
       return;
@@ -154,6 +156,7 @@ export default function VendorEarningsView() {
 
     withdrawalLock.current = true;
     setSubmittingWithdrawal(true);
+    let pendingConflict = false;
     const toastId = toast.loading('Submitting withdrawal request...');
     try {
       const res = await vendorEarningsApi.requestWithdrawal({
@@ -170,9 +173,11 @@ export default function VendorEarningsView() {
         toast.error(res?.message || 'Failed to request withdrawal', { id: toastId });
       }
     } catch (err: any) {
+      pendingConflict = err?.statusCode === 409;
+      if (pendingConflict) setShowWithdrawModal(false);
       toast.error(err?.message || 'Failed to submit withdrawal request', { id: toastId });
     } finally {
-      await loadEarnings();
+      await loadEarnings(pendingConflict);
       withdrawalLock.current = false;
       setSubmittingWithdrawal(false);
     }
@@ -187,22 +192,15 @@ export default function VendorEarningsView() {
             Earnings & Escrow Tracking
           </h2>
           <p className="text-xs text-slate-500 font-medium mt-1">
-            Track your withdrawable balance, pending escrow funds held during fulfillment, payouts, and itemized commissions.
+            Track your balance, payouts and commissions.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
-            disabled={loading || Boolean(walletError) || submittingWithdrawal}
+            disabled={!canWithdraw || submittingWithdrawal}
             onClick={() => {
-              if (!canWithdraw) {
-                if (pendingWithdrawalExists) {
-                  toast.error('You already have a pending withdrawal request in review.');
-                } else {
-                  toast.error('Minimum withdrawal balance is ₦5,000.');
-                }
-                return;
-              }
+              if (!canWithdraw) return;
               setSelectedBankId((bankAccounts.find(bank => bank.isPrimary) ?? bankAccounts[0])?.id ?? '');
               setShowWithdrawModal(true);
             }}
@@ -227,16 +225,23 @@ export default function VendorEarningsView() {
       </div>
 
       {walletError && <p role="alert">{walletError}</p>}
+      {amountOwed > 0 && (
+        <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          You owe {fmt(amountOwed)} for a refunded order. We’ll take it from your next sales.
+          Withdrawals are paused until the balance is cleared.
+        </p>
+      )}
+      {pendingWithdrawalExists && <p role="status">You already have a pending withdrawal.</p>}
       {/* Summary Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {/* Available Balance */}
         <div className="bg-white border border-slate-200/70 rounded-lg p-5 text-slate-800 flex flex-col justify-between">
           <div>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Available Balance</p>
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Available to withdraw</p>
             <p className="text-2xl font-semibold mt-2 tracking-tight">{fmt(availableBalance)}</p>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-            <span>Withdrawable</span>
+            <span>Minimum withdrawal {fmt(5000)}</span>
 
           </div>
         </div>
@@ -245,14 +250,14 @@ export default function VendorEarningsView() {
         <div className="bg-white border border-slate-200/70 rounded-lg p-5 flex flex-col justify-between hover:border-amber-200 transition-colors">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pending Escrow</span>
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">On hold</span>
               <div className="w-8 h-8 flex items-center justify-center text-slate-500">
                 <Clock size={16} />
               </div>
             </div>
             <p className="text-2xl font-semibold text-slate-800 mt-2 tracking-tight">{fmt(pendingEscrow)}</p>
           </div>
-          <p className="text-[10px] text-slate-400 font-medium mt-3">Held during fulfillment</p>
+          <p className="text-[10px] text-slate-400 font-medium mt-3">Released after delivery once the return window closes and any refund is resolved.</p>
         </div>
 
         {/* Pending Withdrawal */}
@@ -312,7 +317,7 @@ export default function VendorEarningsView() {
 
           {/* Status Filter Tabs (Includes Refunded) */}
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold text-slate-600 overflow-x-auto">
-            {(['all', 'pending', 'available', 'withdrawn', 'refunded'] as EarningsStatusFilter[]).map((st) => (
+            {(['all', 'pending', 'available', 'refunded'] as EarningsStatusFilter[]).map((st) => (
               <button
                 key={st}
                 onClick={() => {
@@ -344,7 +349,7 @@ export default function VendorEarningsView() {
             <p className="text-xs font-bold text-slate-400">Loading itemized earnings...</p>
           </div>
         ) : earningsError ? (
-          <p role="alert" className="p-6">Could not load earnings history. <button onClick={loadEarnings}>Retry</button></p>
+          <p role="alert" className="p-6">Could not load earnings history. <button onClick={() => void loadEarnings()}>Retry</button></p>
         ) : earningsList.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -445,7 +450,7 @@ export default function VendorEarningsView() {
         <label>Status <select value={withdrawalStatus} onChange={event => { setWithdrawalStatus(event.target.value); setWithdrawalPage(1); }}>
           <option value="">All</option><option value="pending">Pending</option><option value="completed">Completed</option><option value="failed">Failed</option>
         </select></label>
-        {historyError && <p role="alert">{historyError} <button onClick={loadEarnings}>Retry</button></p>}
+        {historyError && <p role="alert">{historyError} <button onClick={() => void loadEarnings()}>Retry</button></p>}
         {!loading && !historyError && !withdrawalsList.length && <p>No withdrawals for this status.</p>}
         {withdrawalsList.map(row => {
           const destination = bankAccounts.find(bank => bank.id === row.bankAccount);
