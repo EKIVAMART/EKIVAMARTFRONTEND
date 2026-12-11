@@ -46,7 +46,7 @@ export default function AboutUs() {
         </div>
         <div className="ek-about-purpose">
           <article className={`${styles.purposeCard} ${styles.vision}`}>
-            <div className={styles.purposeLabel}><BinocularsIcon size={32} fill="none" aria-hidden="true" /><span>Our vision</span></div>
+            <div className={styles.purposeLabel}><BinocularsIcon size={33} fill="none" aria-hidden="true" /><span>Our vision</span></div>
             <h3>Local ambition.<br />Limitless possibility.</h3>
             <p>We imagine an Africa where a business’s location never limits its potential. Where independent stores can reach beyond their neighbourhoods, and shoppers can discover the talent and products around them.</p>
             <div className={styles.signature}>Rooted locally. Looking further.</div>
@@ -86,7 +86,7 @@ export default function AboutUs() {
 <p>Build your storefront, publish your products and manage orders from your vendor dashboard.</p>
       </section>
 
-      <section className="ek-about-section" aria-labelledby="about-team">
+      {/* <section className="ek-about-section" aria-labelledby="about-team">
         <div className="ek-about-heading">
           <span className="ek-about-kicker">The people behind EkivaMart</span>
           <h2 id="about-team">Meet the team</h2>
@@ -104,7 +104,7 @@ export default function AboutUs() {
             </li>
           ))}
         </ul>
-      </section>
+      </section> */}
 
       <section className="ek-about-section ek-about-contact" aria-labelledby="about-help">
         <div>
