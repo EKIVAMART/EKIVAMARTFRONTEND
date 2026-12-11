@@ -117,3 +117,11 @@ export function tierError(tiers: PriceTier[]) {
   }
   return null;
 }
+
+export function referralMeter(referral?: ReferralSummary) {
+  const unlock = referral?.unlock;
+  if (!referral?.eligible || !unlock || !(unlock.potentialDiscount > 0)) return null;
+  const { threshold, eligibleSubtotal, amountToUnlock, potentialDiscount, unlocked } = unlock;
+  const progress = threshold > 0 ? Math.min(1, Math.max(0, eligibleSubtotal / threshold)) : 0;
+  return { unlocked, progress: unlocked ? 1 : progress, amountToUnlock, potentialDiscount };
+}

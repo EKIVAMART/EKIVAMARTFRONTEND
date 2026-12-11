@@ -25,7 +25,12 @@ function blank(): Draft {
     customerDiscount: '',
   };
 }
-function Editor({ tiers, onSave }: { tiers: PriceTier[]; onSave: () => void }) {
+function Editor({ tiers, unlockThreshold, onSave }: {
+  tiers: PriceTier[];
+  unlockThreshold?: number;
+  onSave: () => void;
+}) {
+  const [threshold, setThreshold] = useState('');
   const [rows, setRows] = useState<Draft[]>(() =>
     tiers.map((t) => ({
       maxPrice: t.maxPrice === null ? '' : String(t.maxPrice),
@@ -48,6 +53,11 @@ function Editor({ tiers, onSave }: { tiers: PriceTier[]; onSave: () => void }) {
       ambassadorReward: parseAmount(row.ambassadorReward) ?? NaN,
       customerDiscount: parseAmount(row.customerDiscount) ?? NaN,
     }));
+    const amount = threshold.trim() ? parseAmount(threshold) : undefined;
+    if (amount === null) {
+      setError('Enter a non-negative unlock amount with up to two decimal places.');
+      return;
+    }
     const invalid = tierError(next);
     setError(invalid ?? '');
     if (invalid) return;
@@ -58,7 +68,7 @@ function Editor({ tiers, onSave }: { tiers: PriceTier[]; onSave: () => void }) {
     lock.current = true;
     setBusy(true);
     try {
-      await staffApi.saveTiers(next);
+      await staffApi.saveTiers(next, amount);
       onSave();
     } catch (e) {
       setError(errorText(e));
@@ -70,6 +80,19 @@ function Editor({ tiers, onSave }: { tiers: PriceTier[]; onSave: () => void }) {
   }
   return (
     <form className="am-stack" onSubmit={save}>
+      {typeof unlockThreshold === 'number' && (
+        <label className="am-field">
+          Unlock amount (₦)
+          <input
+            inputMode="decimal"
+            disabled={busy || confirm}
+            value={threshold}
+            placeholder={String(unlockThreshold)}
+            onChange={(event) => setThreshold(event.target.value)}
+          />
+          <small>Leave blank to keep {unlockThreshold.toLocaleString('en-NG')} naira. Enter 0 to remove the minimum.</small>
+        </label>
+      )}
       {rows.map((row, i) => (
         <fieldset className="am-panel" disabled={busy || confirm} key={i}>
           <legend>Price band {i + 1}</legend>
@@ -167,6 +190,7 @@ export function TierEditor() {
         <Feedback resource={table} />
         {table.value && (
           <Editor
+            unlockThreshold={Array.isArray(table.value) ? undefined : table.value.unlockThreshold}
             tiers={Array.isArray(table.value) ? table.value : table.value.tiers}
             onSave={() => {
               setSaved(true);

@@ -73,6 +73,8 @@ export interface Address {
 
 // Redux State Types
 export interface CartState {
+  cartRequestId?: string
+  summaryRequestId?: string
   activeItems: any[]
   savedItems: any[]
   activeProductIds: string[]

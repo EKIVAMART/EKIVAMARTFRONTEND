@@ -68,7 +68,7 @@ export function ReferralCode({
               money(max) +
               ' per eligible unit' +
               (program.value?.oneTimePerCustomer
-                ? ' on your first order.'
+                ? ' with your one-time referral discount.'
                 : '.')
             : 'Enter a code if an ambassador referred you.'}
       </p>

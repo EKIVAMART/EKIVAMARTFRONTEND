@@ -91,6 +91,9 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
 
   // Refund Review State
   const [reviewAction, setRefundAction] = useState<'approve' | 'reject'>('approve');
+  const refundAmount = order?.refundAmount?.amount ?? order?.refundAmount;
+  const orderTotal = order?.totalAmount?.amount ?? order?.totalAmount;
+  const partialRefund = Number.isFinite(refundAmount) && refundAmount > 0 && refundAmount < orderTotal;
   const refundAction = order?.refundStatus === 'approved' ? 'process' : reviewAction;
   const [rejectionNote, setRejectionNote] = useState('');
   const [submittingRefundReview, setSubmittingRefundReview] = useState(false);
@@ -371,6 +374,12 @@ export default function OrderDetailsModal({ isOpen, onClose, order: basicOrder, 
                           Reason: &ldquo;{order.refundReason || 'No reason provided'}&rdquo;.
                         </p>
 
+                        {partialRefund && (
+                          <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+                            If the remaining items no longer qualify, subtract the referral discount from
+                            this partial refund manually before paying the customer.
+                          </p>
+                        )}
                         <form onSubmit={handleRefundReview} className="space-y-4">
                           <div className="flex gap-4">
                             {order.refundStatus === 'approved' && <p>Send the money back from the Korapay dashboard or your bank first, then press Process.</p>}

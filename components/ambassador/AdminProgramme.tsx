@@ -97,6 +97,7 @@ const amountFields = new Set([
   'customerDiscount',
   'ambassadorReward',
   'rewardAmount',
+  'unlockThreshold',
   'maxPrice',
 ]);
 function RecordFields({ row }: { row: AdminRow }) {
@@ -110,7 +111,7 @@ function RecordFields({ row }: { row: AdminRow }) {
     <dl className="am-record">
       {visible.map(([key, value]) => (
         <div key={key}>
-          <dt>{fieldName(key)}</dt>
+          <dt>{key === 'unlockThreshold' ? 'Unlock amount' : fieldName(key)}</dt>
           <dd>
             {key === 'status' && typeof value === 'string' ? (
               <Status value={value} />

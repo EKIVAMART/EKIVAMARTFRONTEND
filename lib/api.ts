@@ -1274,6 +1274,7 @@ export interface DeliveryBreakdown {
 }
 
 export interface CartSummaryResponse {
+  discountTotal?: number;
   referral?: ReferralSummary;
   discountAmount?: number;
   subtotal: number;
@@ -2472,6 +2473,7 @@ export interface OrderItem extends ReferralLine {
 }
 
 export interface OrderData {
+  returnDeadline?: string | null;
   referral?: ReferralSummary;
   paymentIntentId?: string;
   id: string;

@@ -106,7 +106,7 @@ export default function AmbassadorHome() {
               <h1>Ambassador Program</h1>
               <p>
                 Introduce your campus and community to EkivaMart. Earn rewards
-                when the shoppers you refer make their first eligible purchase.
+                on eligible purchases until each shopper uses their discount.
               </p>
               <ApplicationActions />
               <a className="am-join-guide-link" href="#how-it-works">See how referrals work</a>
