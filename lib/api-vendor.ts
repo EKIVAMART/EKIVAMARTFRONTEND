@@ -1905,7 +1905,26 @@ const paginateMockArray = <T>(arr: T[], page: number, limit: number) => {
   };
 };
 
+export interface AdminCreateVendorInput {
+  email: string;
+  firstName: string;
+  lastName: string;
+  storeName: string;
+  vendorType: 'individual' | 'registered_business' | 'brand' | 'reseller' | 'dropshipper';
+  sellerVerified: boolean;
+}
+
+export interface AdminCreatedVendor {
+  vendorId: string;
+  accountCreated: boolean;
+}
+
 export const adminVendorApi = {
+  async createVendor(input: AdminCreateVendorInput): Promise<ApiResponse<AdminCreatedVendor>> {
+    const response = await axiosInstance.post<ApiResponse<AdminCreatedVendor>>('/admin/vendors', input);
+    return response.data;
+  },
+
   // F1: List All Vendors
   async listVendors(params: {
     status?: string;

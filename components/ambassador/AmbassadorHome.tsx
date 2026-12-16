@@ -118,6 +118,14 @@ export default function AmbassadorHome() {
             </div>
           </header>
         )}
+        <Panel title="What we expect from ambassadors">
+          <p>
+            As an EkivaMart Ambassador, you’re required to regularly post videos
+            promoting EkivaMart on popular social media platforms and tag
+            EkivaMart’s official account in each post. We review tagged posts
+            regularly to make sure ambassadors are meeting this requirement.
+          </p>
+        </Panel>
         {signedIn ? (
           <details
             id="how-it-works"
