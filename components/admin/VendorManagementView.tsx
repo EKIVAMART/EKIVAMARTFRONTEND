@@ -5,12 +5,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, Filter, ArrowUpDown, ChevronLeft, ChevronRight, Eye, Check, X, Ban,
   Award, Shield, FileText, Settings, UserCheck, DollarSign, Clock, AlertTriangle,
-  HelpCircle, MoreVertical, RefreshCw, Trash2, ShieldAlert, BookOpen, AlertCircle, Briefcase
+  HelpCircle, MoreVertical, RefreshCw, Trash2, ShieldAlert, BookOpen, AlertCircle, Briefcase, Plus
 } from '@/components/ui/platform-icons';
 import { toast } from 'react-hot-toast';
 import { adminVendorApi, AdminVendorProfile, AdminVendorDocument, AdminVendorBankAccount, AdminVendorAuditLogEntry, AdminWithdrawal, AdminFlaggedReview, AdminCommissionConfig } from '@/lib/api-vendor';
 import { money } from '@/lib/referrals';
 import { authApi, categoryApi, superAdminPayoutsApi } from '@/lib/api';
+import AddVendorDialog from '@/components/admin/AddVendorDialog';
 import RecordActions from '@/components/admin/RecordActions';
 import VendorEarningsPanel from '@/components/super-admin/VendorEarningsPanel';
 
@@ -24,6 +25,8 @@ type SubSectionType = 'applications' | 'withdrawals' | 'commissions' | 'reviews'
 
 export default function VendorManagementView({ isSuperAdmin, currentUserId }: VendorManagementViewProps) {
   // Navigation States
+  const [addVendorOpen, setAddVendorOpen] = useState(false);
+  const [vendorListRevision, setVendorListRevision] = useState(0);
   const [activeSection, setActiveSection] = useState<SubSectionType>('applications');
   const [activeTab, setActiveTab] = useState<TabType>(isSuperAdmin ? 'pending' : 'assigned');
 
@@ -423,7 +426,7 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
   useEffect(() => {
     void fetchData();
     return () => { listVersion.current++; };
-  }, [isSuperAdmin, activeSection, activeTab, page, searchQuery, vendorTypeFilter, trustLevelFilter, selectedAuditVendorId, currentUserId, payoutFilters]);
+  }, [isSuperAdmin, activeSection, activeTab, page, searchQuery, vendorTypeFilter, trustLevelFilter, selectedAuditVendorId, currentUserId, payoutFilters, vendorListRevision]);
 
   // Reset page when switching categories
   useEffect(() => {
@@ -858,6 +861,23 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
 
   return (
     <div className="space-y-5">
+      {addVendorOpen && (
+        <AddVendorDialog
+          onClose={() => setAddVendorOpen(false)}
+          onCreated={({ vendorId }) => {
+            setAddVendorOpen(false);
+            setActiveTab('approved');
+            setSearchQuery('');
+            setVendorTypeFilter('all');
+            setTrustLevelFilter('all');
+            setPage(1);
+            setVendorListRevision((revision) => revision + 1);
+            void fetchStats();
+            void handleViewVendor(vendorId);
+          }}
+        />
+      )}
+
 
       {isSuperAdmin && activeSection === 'applications' && stats && (
         <div className="grid grid-cols-3 border border-slate-200 bg-white">
@@ -954,6 +974,17 @@ export default function VendorManagementView({ isSuperAdmin, currentUserId }: Ve
                   className="outline-none border-none p-0 text-xs font-semibold text-slate-700 w-full placeholder:text-gray-400 focus:!ring-0"
                 />
               </div>
+            )}
+
+            {activeSection === 'applications' && (
+              <button
+                type="button"
+                onClick={() => setAddVendorOpen(true)}
+                className="inline-flex min-h-10 items-center gap-2 rounded-md bg-emerald-800 px-4 text-sm font-semibold text-white hover:bg-emerald-900"
+              >
+                <Plus size={16} aria-hidden="true" />
+                Add vendor
+              </button>
             )}
 
             {/* Bulk Actions for Super Admin in Applications Queue */}
